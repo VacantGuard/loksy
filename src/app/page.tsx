@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
@@ -58,19 +59,34 @@ export default function HomePage() {
                 step: "01",
                 title: "Schedule install",
                 body: "Pick a date on the calendar. We bring and mount the lockbox wherever you need it in Chicago.",
+                image: "/how/install.jpg",
+                alt: "Technician mounting a lockbox on a Chicago door",
               },
               {
                 step: "02",
                 title: "Track status",
                 body: "Ordered → installed → active. Every box shows up with its address in your owner terminal.",
+                image: "/how/track.jpg",
+                alt: "Owner terminal showing lockbox status on a laptop",
               },
               {
                 step: "03",
                 title: "Manage access",
                 body: "Share codes and key holders yourself. Request service when something needs a tech.",
+                image: "/how/manage.jpg",
+                alt: "Entering an access code on a mounted lockbox keypad",
               },
             ].map((item) => (
               <li key={item.step}>
+                <div className="relative mb-5 aspect-[4/3] overflow-hidden bg-mist">
+                  <Image
+                    src={item.image}
+                    alt={item.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover"
+                  />
+                </div>
                 <p className="font-display text-sm font-bold text-brass">{item.step}</p>
                 <h3 className="mt-2 text-xl font-semibold text-ink">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate md:text-base">
