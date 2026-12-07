@@ -14,8 +14,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e8edf2" },
-    { media: "(prefers-color-scheme: dark)", color: "#10141a" },
+    { media: "(prefers-color-scheme: light)", color: "#eef1f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#14233d" },
   ],
 };
 
@@ -58,18 +58,22 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/how/install.jpg",
-        width: 1152,
-        height: 864,
-        alt: "Loksy technician installing a lockbox in Chicago",
+        url: "/brand/loksy-logo.png",
+        width: 1024,
+        height: 1024,
+        alt: "Loksy — virtual locks for Chicago addresses",
       },
     ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
-    images: ["/how/install.jpg"],
+    images: ["/brand/loksy-logo.png"],
+  },
+  icons: {
+    icon: "/brand/loksy-logo.png",
+    apple: "/brand/loksy-logo.png",
   },
   robots: {
     index: true,

@@ -1,9 +1,11 @@
 export const SITE_NAME = "Loksy";
-export const SITE_TAGLINE = "Chicago virtual locks";
+export const SITE_TAGLINE = "Chicago's #1 lockbox management";
 export const SITE_DESCRIPTION =
-  "Loksy virtual locks give Chicago owners digital key access at every address — mint codes, share virtual keys, and manage everything from one owner terminal.";
+  "Loksy is Chicago's #1 option for lockbox management. We install lockboxes so you don't have to — and manage them for you with live codes and virtual keys from one owner terminal.";
 
 export const SITE_KEYWORDS = [
+  "Chicago lockbox management",
+  "lockbox install Chicago",
   "Chicago virtual lock",
   "virtual lockbox Chicago",
   "digital lock access Chicago",

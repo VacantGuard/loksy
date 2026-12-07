@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/app/actions/auth";
+import { BrandLogo } from "@/components/brand-logo";
 import type { Admin } from "@/lib/auth";
 
 const LINKS = [
@@ -31,12 +32,7 @@ export function AdminNav({ admin }: { admin: Admin }) {
     <aside className="sticky top-0 z-30 flex w-full flex-col border-b border-steel/20 bg-steel text-white lg:static lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:border-steel/40">
       <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-5 lg:block">
         <div>
-          <Link
-            href="/admin"
-            className="font-display text-xl font-bold tracking-tight"
-          >
-            Loksy
-          </Link>
+          <BrandLogo href="/admin" size="sidebar" onDark />
           <p className="hidden text-xs text-brass-soft lg:mt-2 lg:block">
             Admin terminal
           </p>

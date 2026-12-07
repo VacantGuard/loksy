@@ -7,6 +7,7 @@ import { VirtualLock } from "@/components/virtual-lock";
 import { CapabilityShowcase } from "@/components/capability-showcase";
 import { HowSteps } from "@/components/how-steps";
 import { FaqAccordion } from "@/components/faq-accordion";
+import { BrandLogo } from "@/components/brand-logo";
 import { getLivePricing } from "@/lib/db";
 import { formatMoney, newLockTotal } from "@/lib/pricing";
 
@@ -35,32 +36,32 @@ export default async function HomePage() {
   return (
     <div className="flex flex-1 flex-col">
       <HomeJsonLd />
-      <section className="relative min-h-[100svh] overflow-hidden hero-atmosphere text-white">
+      <section className="relative min-h-[100svh] overflow-hidden hero-atmosphere text-ink">
         <div className="pointer-events-none absolute inset-0 city-grain" aria-hidden />
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-[58%] opacity-40 md:opacity-55"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[58%] opacity-30 md:opacity-45"
           aria-hidden
         >
           <LockboxHeroArt />
         </div>
-        <SiteHeader />
+        <SiteHeader tone="light" />
 
-        <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-4 pb-[max(4rem,env(safe-area-inset-bottom))] pt-24 sm:px-5 sm:pb-16 sm:pt-28 md:justify-center md:px-8 md:pb-24 md:pt-24">
-          <p className="animate-rise font-display text-4xl font-extrabold tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl">
-            Loksy
-          </p>
-          <h1 className="animate-rise-delay mt-4 max-w-xl text-xl font-semibold leading-tight text-white sm:text-3xl md:text-4xl">
-            Virtual locks for every Chicago address you manage.
+        <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-start px-4 pb-16 pt-24 sm:px-5 sm:pb-20 sm:pt-28 md:px-8 md:pb-24 md:pt-28">
+          <div className="animate-rise">
+            <BrandLogo href={false} size="hero" priority />
+          </div>
+          <h1 className="animate-rise-delay mt-5 max-w-2xl text-xl font-semibold leading-tight text-ink sm:text-3xl md:text-4xl">
+            Chicago&apos;s #1 option for lockbox management.
           </h1>
-          <p className="animate-rise-delay-2 mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-base md:text-lg">
-            Buy a digital lock, mint live codes, and hand out virtual keys from one
-            owner terminal — built for locals, not a multi-service marketplace.
+          <p className="animate-rise-delay-2 mt-4 max-w-lg text-sm leading-relaxed text-slate sm:text-base md:text-lg">
+            We install lockboxes so you don&apos;t have to — and manage them for
+            you with live codes and virtual keys from one owner terminal.
           </p>
           <div className="animate-rise-delay-2 btn-row-mobile mt-8 flex flex-wrap gap-3 sm:flex-row">
             <a href="#schedule" className="btn-primary cta-pulse">
               Activate a virtual lock
             </a>
-            <Link href="/login" className="btn-secondary">
+            <Link href="/login" className="btn-secondary-light">
               Owner sign in
             </Link>
           </div>
@@ -286,9 +287,9 @@ export default async function HomePage() {
 
       <footer className="bg-ink px-5 py-10 text-white/60 md:px-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="font-display text-lg font-bold text-white">Loksy</p>
-            <p className="mt-1 text-sm">
+          <div className="flex items-center gap-3">
+            <BrandLogo href="/" size="footer" onDark />
+            <p className="text-sm">
               Chicago virtual locks · Owner terminal
             </p>
           </div>
@@ -350,13 +351,13 @@ function LockboxHeroArt() {
         stroke="#4a657a"
         strokeWidth="2"
       />
-      <circle cx="320" cy="210" r="34" fill="#145760" stroke="#f0c14a" strokeWidth="4" />
-      <rect x="312" y="210" width="16" height="38" rx="4" fill="#f0c14a" />
+      <circle cx="320" cy="210" r="34" fill="#1c2f52" stroke="#e85a1c" strokeWidth="4" />
+      <rect x="312" y="210" width="16" height="38" rx="4" fill="#e85a1c" />
       <rect x="230" y="330" width="180" height="18" rx="4" fill="#2f4556" />
       <rect x="230" y="368" width="140" height="12" rx="3" fill="#2a3f4e" />
       <rect x="230" y="396" width="160" height="12" rx="3" fill="#2a3f4e" />
-      <path d="M120 560h400" stroke="#3a5163" strokeWidth="2" opacity="0.5" />
-      <path d="M80 600h480" stroke="#3a5163" strokeWidth="2" opacity="0.35" />
+      <path d="M120 560h400" stroke="#9aabbc" strokeWidth="2" opacity="0.7" />
+      <path d="M80 600h480" stroke="#9aabbc" strokeWidth="2" opacity="0.45" />
     </svg>
   );
 }
