@@ -4,7 +4,11 @@ import { requireOwner } from "@/lib/auth";
 import { getLockbox } from "@/lib/db";
 import { StatusBadge } from "@/components/status-badge";
 import { VirtualLock } from "@/components/virtual-lock";
-import { setBoxStatus } from "@/app/actions/terminal";
+import { RelocateLockboxForm } from "@/components/relocate-lockbox-form";
+import {
+  removeOwnedLockbox,
+  setBoxStatus,
+} from "@/app/actions/terminal";
 
 export const metadata = {
   title: "Virtual lock",
@@ -12,10 +16,13 @@ export const metadata = {
 
 export default async function BoxDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ relocated?: string }>;
 }) {
   const { id } = await params;
+  const query = await searchParams;
   const owner = await requireOwner();
   const box = await getLockbox(owner.id, id);
   if (!box) notFound();
@@ -40,6 +47,12 @@ export default async function BoxDetailPage({
         </div>
         <StatusBadge status={box.status} />
       </div>
+
+      {query.relocated === "1" ? (
+        <p className="mt-4 rounded-md border border-ok/20 bg-ok/10 px-3 py-2 text-sm text-ok">
+          Lock relocated — setup is scheduled for the new address. Unlock code clears until it goes live again.
+        </p>
+      ) : null}
 
       <div className="mt-8">
         <VirtualLock
@@ -87,6 +100,30 @@ export default async function BoxDetailPage({
           ))}
         </div>
       </div>
+
+      <section className="mt-10 border-t border-steel/10 pt-8">
+        <h2 className="text-xl font-semibold text-ink">Relocate</h2>
+        <p className="mt-2 text-sm text-slate">
+          Move this lock to another Chicago address. Your existing purchase stays with the lock — no new checkout.
+        </p>
+        <RelocateLockboxForm box={box} />
+      </section>
+
+      <section className="mt-10 border-t border-steel/10 pt-8">
+        <h2 className="text-xl font-semibold text-ink">Remove lock</h2>
+        <p className="mt-2 text-sm text-slate">
+          Removes this virtual lock from your account and cancels any open setup for it.
+        </p>
+        <form action={removeOwnedLockbox} className="mt-4">
+          <input type="hidden" name="lockboxId" value={box.id} />
+          <button
+            type="submit"
+            className="rounded-md border border-danger/30 px-4 py-2.5 text-sm font-semibold text-danger hover:bg-danger/5"
+          >
+            Remove from account
+          </button>
+        </form>
+      </section>
 
       <div className="mt-10">
         <div className="flex items-center justify-between gap-3">

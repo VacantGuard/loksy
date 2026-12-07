@@ -5,8 +5,10 @@ import { startCheckout, type BillingActionState } from "@/app/actions/billing";
 
 export function BillingCheckout({
   paymentsConfigured,
+  purchaseMode = false,
 }: {
   paymentsConfigured: boolean;
+  purchaseMode?: boolean;
 }) {
   const [state, action, pending] = useActionState<BillingActionState, FormData>(
     startCheckout,
@@ -15,10 +17,14 @@ export function BillingCheckout({
 
   return (
     <form action={action} className="mt-8 border border-steel/10 bg-loksy-white p-5">
-      <p className="font-semibold text-ink">Pay with Stripe</p>
+      <p className="font-semibold text-ink">
+        {purchaseMode ? "Complete purchase" : "Pay with Stripe"}
+      </p>
       <p className="mt-2 text-sm text-slate">
         {paymentsConfigured
-          ? "Starts Stripe Checkout for the install flat fee (and subscription when Price IDs are set)."
+          ? purchaseMode
+            ? "Starts Stripe Checkout for this virtual lock activation (and subscription when Price IDs are set)."
+            : "Starts Stripe Checkout for the activation flat fee (and subscription when Price IDs are set)."
           : "Stripe is not connected yet — this runs in sample mode and returns you here without charging."}
       </p>
       {state.error ? (
@@ -30,8 +36,12 @@ export function BillingCheckout({
         {pending
           ? "Starting checkout…"
           : paymentsConfigured
-            ? "Continue to Stripe Checkout"
-            : "Try sample checkout"}
+            ? purchaseMode
+              ? "Purchase virtual lock"
+              : "Continue to Stripe Checkout"
+            : purchaseMode
+              ? "Complete sample purchase"
+              : "Try sample checkout"}
       </button>
     </form>
   );

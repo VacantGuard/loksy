@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
-import { listLockboxes } from "@/lib/db";
+import { getLockbox, listLockboxes } from "@/lib/db";
 import { formatMoney, PRICING } from "@/lib/pricing";
 import { getPaymentsConfig } from "@/lib/integrations/config";
 import { BillingCheckout } from "@/components/billing-checkout";
@@ -11,21 +12,65 @@ export const metadata = {
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paid?: string; canceled?: string; checkout?: string }>;
+  searchParams: Promise<{
+    paid?: string;
+    canceled?: string;
+    checkout?: string;
+    purchase?: string;
+    box?: string;
+  }>;
 }) {
   const owner = await requireOwner();
   const params = await searchParams;
   const boxes = await listLockboxes(owner.id);
-  const activeOrOrdered = boxes.length;
+  const boxCount = boxes.length;
   const payments = getPaymentsConfig();
+
+  const purchaseBox =
+    params.box && params.purchase === "1"
+      ? await getLockbox(owner.id, params.box)
+      : null;
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="font-display text-3xl font-bold text-ink">Billing</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">
+        {purchaseBox ? "Purchase virtual lock" : "Billing"}
+      </h1>
       <p className="mt-2 text-sm text-slate">
-        Flat fee per install plus a monthly owner subscription. Dollar amounts are
-        placeholders until pricing is finalized.
+        {purchaseBox
+          ? "Your new lock is reserved — complete purchase to keep it live on your account."
+          : "Activation fee per virtual lock plus a monthly owner subscription. Amounts are placeholders until pricing is finalized."}
       </p>
+
+      <p className="mt-4 text-sm text-steel">
+        You currently own{" "}
+        <strong className="font-display text-lg text-ink">{boxCount}</strong>{" "}
+        virtual lock{boxCount === 1 ? "" : "s"}.
+      </p>
+
+      {purchaseBox ? (
+        <div className="mt-6 border border-lake/25 bg-lake/5 px-4 py-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-lake">
+            New lock ready for purchase
+          </p>
+          <p className="mt-1 font-semibold text-ink">{purchaseBox.label}</p>
+          <p className="mt-1 text-sm text-slate">
+            {purchaseBox.addressLine1}, {purchaseBox.city}, {purchaseBox.state}{" "}
+            {purchaseBox.zip}
+          </p>
+          <p className="mt-3 text-sm text-steel">
+            Due now:{" "}
+            <strong>{formatMoney(PRICING.flatFeeAmount)}</strong> activation
+            {payments.configured ? "" : " (sample checkout until Stripe is connected)"}
+          </p>
+          <Link
+            href={`/terminal/boxes/${purchaseBox.id}`}
+            className="mt-3 inline-block text-sm text-lake hover:underline"
+          >
+            View lock details
+          </Link>
+        </div>
+      ) : null}
 
       {params.paid || params.checkout === "sample" ? (
         <p className="mt-4 rounded-md border border-ok/20 bg-ok/10 px-3 py-2 text-sm text-ok">
@@ -36,7 +81,7 @@ export default async function BillingPage({
       ) : null}
       {params.canceled ? (
         <p className="mt-4 rounded-md border border-steel/15 bg-mist/40 px-3 py-2 text-sm text-steel">
-          Checkout canceled.
+          Checkout canceled — your lock stays on the account; you can purchase anytime.
         </p>
       ) : null}
 
@@ -50,10 +95,9 @@ export default async function BillingPage({
           </p>
           <p className="mt-2 text-sm text-slate">{PRICING.flatFeeNote}</p>
           <p className="mt-4 text-sm text-steel">
-            Estimated for {activeOrOrdered} lockbox
-            {activeOrOrdered === 1 ? "" : "es"}:{" "}
+            Estimated for {boxCount} lock{boxCount === 1 ? "" : "s"}:{" "}
             <strong>
-              {formatMoney(PRICING.flatFeeAmount * Math.max(activeOrOrdered, 1))}
+              {formatMoney(PRICING.flatFeeAmount * Math.max(boxCount, 1))}
             </strong>{" "}
             <span className="text-fog">(placeholder math)</span>
           </p>
@@ -79,7 +123,10 @@ export default async function BillingPage({
         </div>
       </div>
 
-      <BillingCheckout paymentsConfigured={payments.configured} />
+      <BillingCheckout
+        paymentsConfigured={payments.configured}
+        purchaseMode={Boolean(purchaseBox)}
+      />
 
       <p className="mt-4 text-sm text-fog">Signed in as {owner.email}</p>
     </div>

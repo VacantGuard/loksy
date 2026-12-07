@@ -68,7 +68,7 @@ export function SignupForm({
     <form action={action} className="space-y-4">
       {hasInstallIntent ? (
         <div className="rounded-md border border-lake/25 bg-lake/5 px-3 py-3 text-sm text-steel">
-          After signup you&apos;ll land in the owner terminal to confirm install for{" "}
+          After signup you&apos;ll continue to purchase for{" "}
           <strong className="text-ink">{defaults?.addressLine1}</strong> on{" "}
           <strong className="text-ink">{defaults?.preferredDate}</strong>.
           <input type="hidden" name="intentDate" value={defaults?.preferredDate} />
@@ -108,7 +108,7 @@ export function SignupForm({
         {pending
           ? "Creating account…"
           : hasInstallIntent
-            ? "Create account & continue install"
+            ? "Create account & continue to purchase"
             : "Create owner account"}
       </button>
       <p className="text-sm text-fog">

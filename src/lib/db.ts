@@ -412,6 +412,105 @@ export async function updateLockboxStatus(
   return box;
 }
 
+export async function removeLockbox(
+  ownerId: string,
+  id: string,
+): Promise<boolean> {
+  const store = await getStore();
+  const box = store.lockboxes.find((b) => b.id === id && b.ownerId === ownerId);
+  if (!box) return false;
+
+  store.lockboxes = store.lockboxes.filter(
+    (b) => !(b.id === id && b.ownerId === ownerId),
+  );
+
+  for (const request of store.installRequests) {
+    if (
+      request.lockboxId === id &&
+      request.ownerId === ownerId &&
+      request.status === "scheduled"
+    ) {
+      request.status = "canceled";
+    }
+  }
+
+  for (const order of store.orders) {
+    if (
+      order.lockboxId === id &&
+      order.ownerId === ownerId &&
+      order.status === "open"
+    ) {
+      order.status = "canceled";
+    }
+  }
+
+  await saveStore(store);
+  return true;
+}
+
+export async function relocateLockbox(input: {
+  ownerId: string;
+  lockboxId: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  state: string;
+  zip: string;
+  preferredDate: string;
+  preferredWindow: string;
+  notes?: string;
+  label?: string;
+}): Promise<{ request: InstallRequest; lockbox: Lockbox } | null> {
+  const store = await getStore();
+  const box = store.lockboxes.find(
+    (b) => b.id === input.lockboxId && b.ownerId === input.ownerId,
+  );
+  if (!box) return null;
+
+  const now = new Date().toISOString();
+
+  for (const request of store.installRequests) {
+    if (
+      request.lockboxId === box.id &&
+      request.ownerId === input.ownerId &&
+      request.status === "scheduled"
+    ) {
+      request.status = "canceled";
+    }
+  }
+
+  box.label = input.label?.trim() || box.label;
+  box.addressLine1 = input.addressLine1.trim();
+  box.addressLine2 = input.addressLine2?.trim() || undefined;
+  box.city = input.city.trim();
+  box.state = input.state.trim();
+  box.zip = input.zip.trim();
+  box.status = "ordered";
+  box.installDate = input.preferredDate;
+  box.masterCode = undefined;
+  box.updatedAt = now;
+
+  const request: InstallRequest = {
+    id: randomUUID(),
+    ownerId: input.ownerId,
+    lockboxId: box.id,
+    addressLine1: box.addressLine1,
+    addressLine2: box.addressLine2,
+    city: box.city,
+    state: box.state,
+    zip: box.zip,
+    preferredDate: input.preferredDate,
+    preferredWindow: input.preferredWindow,
+    notes: input.notes?.trim() || undefined,
+    status: "scheduled",
+    createdAt: now,
+  };
+
+  store.installRequests.push(request);
+  await saveStore(store);
+  return { request, lockbox: box };
+}
+
 export async function addKeyHolder(
   ownerId: string,
   lockboxId: string,
