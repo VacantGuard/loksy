@@ -4,9 +4,12 @@ import { promises as fs } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
+import { PRICING } from "./pricing";
 import type {
   InstallRequest,
   Lockbox,
+  Order,
+  Payment,
   StoreData,
   SupportRequest,
   User,
@@ -27,9 +30,16 @@ async function seedStore(): Promise<StoreData> {
 
   const lincolnId = randomUUID();
   const wickerId = randomUUID();
+  const lincolnInstallId = randomUUID();
+  const wickerInstallId = randomUUID();
+  const lincolnOrderId = randomUUID();
+  const wickerOrderId = randomUUID();
+  const subOrderId = randomUUID();
   const upcoming = new Date();
   upcoming.setDate(upcoming.getDate() + 3);
   const upcomingDate = upcoming.toISOString().slice(0, 10);
+  const paidAt = new Date("2026-11-10T16:20:00.000Z").toISOString();
+  const subPaidAt = new Date("2026-12-01T12:00:00.000Z").toISOString();
 
   const store: StoreData = {
     users: [
@@ -90,10 +100,20 @@ async function seedStore(): Promise<StoreData> {
         updatedAt: now,
       },
     ],
-    supportRequests: [],
-    installRequests: [
+    supportRequests: [
       {
         id: randomUUID(),
+        ownerId,
+        lockboxId: lincolnId,
+        subject: "Code reset for cleaner",
+        message: "Need a temporary code for the Friday cleaning crew.",
+        status: "open",
+        createdAt: now,
+      },
+    ],
+    installRequests: [
+      {
+        id: lincolnInstallId,
         ownerId,
         lockboxId: lincolnId,
         addressLine1: "2140 N Halsted St",
@@ -107,7 +127,7 @@ async function seedStore(): Promise<StoreData> {
         createdAt: now,
       },
       {
-        id: randomUUID(),
+        id: wickerInstallId,
         ownerId,
         lockboxId: wickerId,
         addressLine1: "1569 N Milwaukee Ave",
@@ -121,15 +141,97 @@ async function seedStore(): Promise<StoreData> {
         createdAt: now,
       },
     ],
+    orders: [
+      {
+        id: lincolnOrderId,
+        ownerId,
+        lockboxId: lincolnId,
+        installRequestId: lincolnInstallId,
+        kind: "install",
+        description: "Install & setup · Lincoln Park unit",
+        amount: PRICING.flatFeeAmount,
+        currency: PRICING.currency,
+        status: "fulfilled",
+        createdAt: paidAt,
+      },
+      {
+        id: wickerOrderId,
+        ownerId,
+        lockboxId: wickerId,
+        installRequestId: wickerInstallId,
+        kind: "install",
+        description: "Install & setup · Wicker Park storefront",
+        amount: PRICING.flatFeeAmount,
+        currency: PRICING.currency,
+        status: "open",
+        createdAt: now,
+      },
+      {
+        id: subOrderId,
+        ownerId,
+        kind: "subscription",
+        description: "Loksy owner plan · Dec 2026",
+        amount: PRICING.subscriptionAmount,
+        currency: PRICING.currency,
+        status: "fulfilled",
+        createdAt: subPaidAt,
+      },
+    ],
+    payments: [
+      {
+        id: randomUUID(),
+        ownerId,
+        orderId: lincolnOrderId,
+        amount: PRICING.flatFeeAmount,
+        currency: PRICING.currency,
+        status: "succeeded",
+        method: "sample",
+        externalId: "sample-checkout-lincoln",
+        description: "Install fee · Lincoln Park unit",
+        createdAt: paidAt,
+      },
+      {
+        id: randomUUID(),
+        ownerId,
+        orderId: subOrderId,
+        amount: PRICING.subscriptionAmount,
+        currency: PRICING.currency,
+        status: "succeeded",
+        method: "sample",
+        externalId: "sample-checkout-sub-dec",
+        description: "Owner plan · Dec 2026",
+        createdAt: subPaidAt,
+      },
+      {
+        id: randomUUID(),
+        ownerId,
+        orderId: wickerOrderId,
+        amount: PRICING.flatFeeAmount,
+        currency: PRICING.currency,
+        status: "pending",
+        method: "sample",
+        description: "Install fee · Wicker Park storefront",
+        createdAt: now,
+      },
+    ],
   };
 
   return store;
 }
 
+function normalizeStore(raw: StoreData): StoreData {
+  return {
+    ...raw,
+    supportRequests: raw.supportRequests ?? [],
+    orders: raw.orders ?? [],
+    payments: raw.payments ?? [],
+  };
+}
+
 async function readFromDisk(): Promise<StoreData | null> {
   try {
     const raw = await fs.readFile(DATA_FILE, "utf8");
-    return JSON.parse(raw) as StoreData;
+    return normalizeStore(JSON.parse(raw) as StoreData);
   } catch {
     return null;
   }
@@ -270,8 +372,22 @@ export async function createInstallRequest(input: {
     updatedAt: now,
   };
 
+  const order: Order = {
+    id: randomUUID(),
+    ownerId: input.ownerId,
+    lockboxId,
+    installRequestId: request.id,
+    kind: "install",
+    description: `Install & setup · ${lockbox.label}`,
+    amount: PRICING.flatFeeAmount,
+    currency: PRICING.currency,
+    status: "open",
+    createdAt: now,
+  };
+
   store.installRequests.push(request);
   store.lockboxes.push(lockbox);
+  store.orders.push(order);
   await saveStore(store);
   return { request, lockbox };
 }
@@ -406,11 +522,32 @@ export async function updateInstallRequestStatus(
       box.installDate = box.installDate ?? request.preferredDate;
       box.updatedAt = new Date().toISOString();
     }
+    for (const order of store.orders) {
+      if (order.installRequestId === id && order.status === "open") {
+        order.status = "fulfilled";
+      }
+    }
   }
   if (status === "canceled" && request.lockboxId) {
     store.lockboxes = store.lockboxes.filter(
       (b) => !(b.id === request.lockboxId && b.status === "ordered"),
     );
+    for (const order of store.orders) {
+      if (order.installRequestId === id && order.status === "open") {
+        order.status = "canceled";
+      }
+    }
+    for (const payment of store.payments) {
+      if (
+        payment.orderId &&
+        store.orders.some(
+          (o) => o.id === payment.orderId && o.installRequestId === id,
+        ) &&
+        payment.status === "pending"
+      ) {
+        payment.status = "failed";
+      }
+    }
   }
   await saveStore(store);
   return request;
@@ -449,4 +586,107 @@ export async function verifyPassword(
   password: string,
 ): Promise<boolean> {
   return bcrypt.compare(password, user.passwordHash);
+}
+
+export async function listAllLockboxes(): Promise<Lockbox[]> {
+  const store = await getStore();
+  return [...store.lockboxes].sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt),
+  );
+}
+
+export async function listAllOrders(): Promise<Order[]> {
+  const store = await getStore();
+  return [...store.orders].sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  );
+}
+
+export async function listAllPayments(): Promise<Payment[]> {
+  const store = await getStore();
+  return [...store.payments].sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  );
+}
+
+export async function listAllSupportRequests(): Promise<SupportRequest[]> {
+  const store = await getStore();
+  return [...store.supportRequests].sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  );
+}
+
+export async function listOwnerOrders(ownerId: string): Promise<Order[]> {
+  const store = await getStore();
+  return store.orders
+    .filter((o) => o.ownerId === ownerId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function listOwnerPayments(ownerId: string): Promise<Payment[]> {
+  const store = await getStore();
+  return store.payments
+    .filter((p) => p.ownerId === ownerId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function recordCheckoutPayment(input: {
+  ownerId: string;
+  amount: number;
+  description: string;
+  method: Payment["method"];
+  externalId?: string;
+  status?: Payment["status"];
+  orderId?: string;
+}): Promise<Payment> {
+  const store = await getStore();
+  const now = new Date().toISOString();
+
+  let orderId = input.orderId;
+  if (!orderId) {
+    const openInstall = store.orders.find(
+      (o) =>
+        o.ownerId === input.ownerId &&
+        o.kind === "install" &&
+        o.status === "open",
+    );
+    orderId = openInstall?.id;
+  }
+
+  const payment: Payment = {
+    id: randomUUID(),
+    ownerId: input.ownerId,
+    orderId,
+    amount: input.amount,
+    currency: PRICING.currency,
+    status: input.status ?? "succeeded",
+    method: input.method,
+    externalId: input.externalId,
+    description: input.description,
+    createdAt: now,
+  };
+
+  store.payments.push(payment);
+
+  if (orderId && payment.status === "succeeded") {
+    const order = store.orders.find((o) => o.id === orderId);
+    if (order && order.status === "open") {
+      order.status = "fulfilled";
+    }
+  }
+
+  await saveStore(store);
+  return payment;
+}
+
+export async function updateSupportStatusAsAdmin(
+  id: string,
+  status: SupportRequest["status"],
+): Promise<SupportRequest | null> {
+  const store = await getStore();
+  const request = store.supportRequests.find((r) => r.id === id);
+  if (!request) return null;
+  request.status = status;
+  await saveStore(store);
+  return request;
 }

@@ -64,9 +64,43 @@ export type InstallRequest = {
   createdAt: string;
 };
 
+export type OrderKind = "install" | "subscription";
+export type OrderStatus = "open" | "fulfilled" | "canceled";
+
+export type Order = {
+  id: string;
+  ownerId: string;
+  lockboxId?: string;
+  installRequestId?: string;
+  kind: OrderKind;
+  description: string;
+  amount: number;
+  currency: string;
+  status: OrderStatus;
+  createdAt: string;
+};
+
+export type PaymentStatus = "pending" | "succeeded" | "failed" | "refunded";
+export type PaymentMethod = "stripe" | "sample";
+
+export type Payment = {
+  id: string;
+  ownerId: string;
+  orderId?: string;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+  method: PaymentMethod;
+  externalId?: string;
+  description: string;
+  createdAt: string;
+};
+
 export type StoreData = {
   users: User[];
   lockboxes: Lockbox[];
   supportRequests: SupportRequest[];
   installRequests: InstallRequest[];
+  orders: Order[];
+  payments: Payment[];
 };
