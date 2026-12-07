@@ -6,7 +6,7 @@ type BrandLogoProps = {
   href?: string | false;
   /** Visual size of the mark */
   size?: "nav" | "hero" | "footer" | "sidebar";
-  /** Kept for API compatibility; transparent PNG no longer needs a plate. */
+  /** Use the light (white ink) mark on dark surfaces. */
   onDark?: boolean;
   priority?: boolean;
   className?: string;
@@ -22,16 +22,18 @@ const SIZES = {
 export function BrandLogo({
   href = "/",
   size = "nav",
+  onDark = false,
   priority = false,
   className = "",
 }: BrandLogoProps) {
   const dims = SIZES[size];
+  const src = onDark ? "/brand/loksy-logo-light.png" : "/brand/loksy-logo.png";
   const mark = (
     <span
       className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${dims.box} ${className}`}
     >
       <Image
-        src="/brand/loksy-logo.png"
+        src={src}
         alt="Loksy"
         width={dims.px}
         height={dims.px}
