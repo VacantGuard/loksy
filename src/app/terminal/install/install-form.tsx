@@ -2,8 +2,13 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
-import { requestInstall, type ActionState } from "@/app/actions/terminal";
+import {
+  relocateOwnedLockbox,
+  requestInstall,
+  type ActionState,
+} from "@/app/actions/terminal";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
+import { formatMoney, PRICING } from "@/lib/pricing";
 
 function addDays(d: Date, n: number) {
   const next = new Date(d);
@@ -24,20 +29,46 @@ const WINDOWS = [
   { value: "evening", label: "Evening · 4–7" },
 ];
 
+type OwnedLockOption = {
+  id: string;
+  label: string;
+  addressLine1: string;
+  city: string;
+  state: string;
+  zip: string;
+};
+
+type Mode = "new" | "owned";
+
 export function InstallForm({
   needsPurchase,
   existingCount,
+  ownedLocks,
 }: {
   needsPurchase: boolean;
   existingCount: number;
+  ownedLocks: OwnedLockOption[];
 }) {
+  const [mode, setMode] = useState<Mode>(needsPurchase ? "new" : "new");
+  const [ownedLockId, setOwnedLockId] = useState(ownedLocks[0]?.id || "");
   const [selected, setSelected] = useState("");
   const [min, setMin] = useState("");
   const [max, setMax] = useState("");
-  const [state, action, pending] = useActionState<ActionState, FormData>(
-    requestInstall,
-    {},
-  );
+
+  const [newState, newAction, newPending] = useActionState<
+    ActionState,
+    FormData
+  >(requestInstall, {});
+  const [ownedState, ownedAction, ownedPending] = useActionState<
+    ActionState,
+    FormData
+  >(relocateOwnedLockbox, {});
+
+  const pending = newPending || ownedPending;
+  const state = mode === "owned" ? ownedState : newState;
+  const action = mode === "owned" ? ownedAction : newAction;
+  const selectedOwned = ownedLocks.find((box) => box.id === ownedLockId);
+  const usingOwned = mode === "owned" && existingCount > 0;
 
   useEffect(() => {
     const today = new Date();
@@ -58,25 +89,119 @@ export function InstallForm({
         </Link>
       </p>
       <h1 className="font-display mt-4 text-3xl font-bold text-ink">
-        {needsPurchase ? "Activate virtual lock" : "Add another virtual lock"}
+        {needsPurchase ? "Activate virtual lock" : "Add or relocate a lock"}
       </h1>
       <p className="mt-2 text-sm text-slate">
         {needsPurchase
           ? "Reserve your first digital lock for a Chicago address — after you activate, you'll continue to purchase."
-          : `You already own ${existingCount} lock${existingCount === 1 ? "" : "s"}. Each additional lock is a one-time $5 fee. Or relocate an existing lock from its detail page (no new fee).`}
+          : "Choose whether you're buying another lock or moving one you already own."}
       </p>
 
       {existingCount > 0 ? (
-        <p className="mt-3 text-sm text-steel">
-          Prefer to move a lock you already own?{" "}
-          <Link href="/terminal" className="font-medium text-lake hover:underline">
-            Open a lock and relocate it
-          </Link>
-          .
-        </p>
+        <fieldset className="mt-6 space-y-3">
+          <legend className="text-sm font-semibold text-steel">
+            How are you placing this lock?
+          </legend>
+          <label
+            className={`flex cursor-pointer gap-3 rounded-md border px-4 py-3 ${
+              mode === "new"
+                ? "border-lake bg-lake/10"
+                : "border-steel/15 bg-loksy-white"
+            }`}
+          >
+            <input
+              type="radio"
+              name="placementMode"
+              value="new"
+              checked={mode === "new"}
+              onChange={() => setMode("new")}
+              className="mt-1"
+            />
+            <span>
+              <span className="block font-semibold text-ink">
+                Buy a new virtual lock
+              </span>
+              <span className="mt-1 block text-sm text-slate">
+                Adds another lock to your account for a one-time{" "}
+                {formatMoney(PRICING.additionalBoxAmount)} fee, then continues
+                to checkout.
+              </span>
+            </span>
+          </label>
+          <label
+            className={`flex cursor-pointer gap-3 rounded-md border px-4 py-3 ${
+              mode === "owned"
+                ? "border-lake bg-lake/10"
+                : "border-steel/15 bg-loksy-white"
+            }`}
+          >
+            <input
+              type="radio"
+              name="placementMode"
+              value="owned"
+              checked={mode === "owned"}
+              onChange={() => setMode("owned")}
+              className="mt-1"
+            />
+            <span>
+              <span className="block font-semibold text-ink">
+                Use a lock I already own
+              </span>
+              <span className="mt-1 block text-sm text-slate">
+                Relocate an existing lock to a new address — no new purchase
+                fee.
+              </span>
+            </span>
+          </label>
+        </fieldset>
+      ) : null}
+
+      {usingOwned ? (
+        <div className="mt-4 border border-steel/10 bg-mist/30 px-4 py-3 text-sm text-steel">
+          Relocating keeps the lock you already paid for. Unlock codes clear
+          until the lock is live at the new address.
+        </div>
+      ) : existingCount > 0 && mode === "new" ? (
+        <div className="mt-4 border border-lake/20 bg-lake/5 px-4 py-3 text-sm text-steel">
+          This creates a <strong className="text-ink">new</strong> virtual lock
+          and charges the{" "}
+          <strong className="text-ink">
+            {formatMoney(PRICING.additionalBoxAmount)}
+          </strong>{" "}
+          additional-lock fee at checkout.
+        </div>
       ) : null}
 
       <form action={action} className="mt-8 space-y-4">
+        {usingOwned ? (
+          <>
+            <input type="hidden" name="lockboxId" value={ownedLockId} />
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-steel">
+                Which lock are you moving?
+              </span>
+              <select
+                className="input-field"
+                value={ownedLockId}
+                onChange={(e) => setOwnedLockId(e.target.value)}
+                required
+              >
+                {ownedLocks.map((box) => (
+                  <option key={box.id} value={box.id}>
+                    {box.label} — {box.addressLine1}, {box.city}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {selectedOwned ? (
+              <p className="text-sm text-fog">
+                Currently at {selectedOwned.addressLine1}, {selectedOwned.city},{" "}
+                {selectedOwned.state} {selectedOwned.zip}
+              </p>
+            ) : null}
+          </>
+        ) : null}
+
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-steel">
             Label (optional)
@@ -84,6 +209,8 @@ export function InstallForm({
           <input
             className="input-field"
             name="label"
+            defaultValue={usingOwned ? selectedOwned?.label : undefined}
+            key={usingOwned ? `label-${ownedLockId}` : "label-new"}
             placeholder="e.g. Back door unit B"
           />
         </label>
@@ -148,13 +275,19 @@ export function InstallForm({
         <button
           type="submit"
           className="btn-primary"
-          disabled={pending || !selected}
+          disabled={
+            pending || !selected || (usingOwned && !ownedLockId)
+          }
         >
           {pending
-            ? "Continuing to checkout…"
-            : needsPurchase
-              ? "Activate & purchase"
-              : "Add lock · $5 fee"}
+            ? usingOwned
+              ? "Relocating…"
+              : "Continuing to checkout…"
+            : usingOwned
+              ? "Relocate owned lock"
+              : needsPurchase
+                ? "Activate & purchase"
+                : `Buy new lock · ${formatMoney(PRICING.additionalBoxAmount)}`}
         </button>
       </form>
     </div>
