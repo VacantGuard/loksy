@@ -1,10 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { ScheduleCalendar } from "@/components/schedule-calendar";
 import { HomeJsonLd } from "@/components/json-ld";
 import { VirtualLock } from "@/components/virtual-lock";
+import { CapabilityShowcase } from "@/components/capability-showcase";
+import { HowSteps } from "@/components/how-steps";
+import { FaqAccordion } from "@/components/faq-accordion";
 import { getLivePricing } from "@/lib/db";
 import { formatMoney, newLockTotal } from "@/lib/pricing";
 
@@ -93,7 +95,28 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="how" className="section-band px-4 py-16 sm:px-5 sm:py-20 md:px-8 md:py-24">
+      <section
+        id="capabilities"
+        className="section-band px-4 py-16 sm:px-5 sm:py-20 md:px-8 md:py-24"
+      >
+        <div className="mx-auto max-w-6xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
+            Capabilities
+          </p>
+          <h2 className="font-display mt-3 max-w-2xl text-3xl font-bold text-ink md:text-4xl">
+            One owner terminal for every lock you run.
+          </h2>
+          <p className="mt-3 max-w-xl text-base text-slate md:text-lg">
+            Explore what membership unlocks — tap a panel to focus, or let it
+            cycle through on its own.
+          </p>
+          <div className="mt-10">
+            <CapabilityShowcase />
+          </div>
+        </div>
+      </section>
+
+      <section id="how" className="bg-loksy-white px-4 py-16 sm:px-5 sm:py-20 md:px-8 md:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
             How it works
@@ -105,49 +128,9 @@ export default async function HomePage() {
             Schedule setup for your address, flip the virtual lock live, then run codes
             from one Loksy owner account.
           </p>
-
-          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-            {[
-              {
-                step: "01",
-                title: "Book activation",
-                body: "Pick a date and Chicago address. We line up setup so your virtual lock is ready for that place.",
-                image: "/how/install.jpg",
-                alt: "Scheduling a Loksy virtual lock activation",
-              },
-              {
-                step: "02",
-                title: "Go live",
-                body: "Ordered → set up → active. Every virtual lock shows with its address in your owner terminal.",
-                image: "/how/track.jpg",
-                alt: "Owner terminal showing virtual lock status",
-              },
-              {
-                step: "03",
-                title: "Issue virtual keys",
-                body: "Mint codes for key holders yourself. Revoke or rotate anytime without swapping hardware.",
-                image: "/how/manage.jpg",
-                alt: "Managing virtual key codes in Loksy",
-              },
-            ].map((item) => (
-              <li key={item.step}>
-                <div className="relative mb-5 aspect-[4/3] overflow-hidden bg-mist">
-                  <Image
-                    src={item.image}
-                    alt={item.alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
-                  />
-                </div>
-                <p className="font-display text-sm font-bold text-brass">{item.step}</p>
-                <h3 className="mt-2 text-xl font-semibold text-ink">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate md:text-base">
-                  {item.body}
-                </p>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-12">
+            <HowSteps />
+          </div>
         </div>
       </section>
 
@@ -165,16 +148,19 @@ export default async function HomePage() {
               lockbox network or shopping a national field-service marketplace.
             </p>
           </div>
-          <ul className="space-y-3 text-sm text-white/80 md:text-base">
-            <li className="border-t border-white/15 pt-3">
-              Individuals managing one home or a few properties
-            </li>
-            <li className="border-t border-white/15 pt-3">
-              Small businesses and contractors sharing site access
-            </li>
-            <li className="border-t border-white/15 pt-3">
-              Chicago-first virtual locks tied to addresses you choose
-            </li>
+          <ul className="space-y-1 text-sm text-white/80 md:text-base">
+            {[
+              "Individuals managing one home or a few properties",
+              "Small businesses and contractors sharing site access",
+              "Chicago-first virtual locks tied to addresses you choose",
+            ].map((line) => (
+              <li
+                key={line}
+                className="border-t border-white/15 py-3 transition hover:border-brass-soft/50 hover:text-white"
+              >
+                {line}
+              </li>
+            ))}
           </ul>
         </div>
       </section>
@@ -222,56 +208,46 @@ export default async function HomePage() {
             relocation.
           </p>
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {pricing.lockboxLabel}
-              </p>
-              <p className="font-display mt-2 text-4xl font-bold text-ink">
-                {formatMoney(pricing.lockboxAmount)}
-              </p>
-              <p className="mt-2 text-sm text-slate">{pricing.lockboxNote}</p>
-            </div>
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {pricing.installFeeLabel}
-              </p>
-              <p className="font-display mt-2 text-4xl font-bold text-ink">
-                {formatMoney(pricing.installFeeAmount)}
-              </p>
-              <p className="mt-2 text-sm text-slate">{pricing.installFeeNote}</p>
-            </div>
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {pricing.conversionFeeLabel}
-              </p>
-              <p className="font-display mt-2 text-4xl font-bold text-ink">
-                {formatMoney(pricing.conversionFeeAmount)}
-              </p>
-              <p className="mt-2 text-sm text-slate">{pricing.conversionFeeNote}</p>
-            </div>
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {pricing.subscriptionLabel}
-              </p>
-              <p className="font-display mt-2 text-4xl font-bold text-ink">
-                {formatMoney(pricing.subscriptionAmount)}
-                <span className="text-lg font-medium text-fog">
-                  /{pricing.subscriptionPeriod}
-                </span>
-              </p>
-              <p className="mt-2 text-sm text-slate">{pricing.subscriptionNote}</p>
-            </div>
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {pricing.relocationBenefitLabel}
-              </p>
-              <p className="font-display mt-2 text-4xl font-bold text-ink">
-                Included
-              </p>
-              <p className="mt-2 text-sm text-slate">
-                {pricing.relocationBenefitNote}
-              </p>
-            </div>
+            {[
+              {
+                label: pricing.lockboxLabel,
+                amount: formatMoney(pricing.lockboxAmount),
+                note: pricing.lockboxNote,
+              },
+              {
+                label: pricing.installFeeLabel,
+                amount: formatMoney(pricing.installFeeAmount),
+                note: pricing.installFeeNote,
+              },
+              {
+                label: pricing.conversionFeeLabel,
+                amount: formatMoney(pricing.conversionFeeAmount),
+                note: pricing.conversionFeeNote,
+              },
+              {
+                label: pricing.subscriptionLabel,
+                amount: `${formatMoney(pricing.subscriptionAmount)}/${pricing.subscriptionPeriod}`,
+                note: pricing.subscriptionNote,
+              },
+              {
+                label: pricing.relocationBenefitLabel,
+                amount: "Included",
+                note: pricing.relocationBenefitNote,
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="border-t border-steel/10 pt-4 transition hover:border-lake"
+              >
+                <p className="text-sm font-semibold uppercase tracking-wide text-fog">
+                  {item.label}
+                </p>
+                <p className="font-display mt-2 text-4xl font-bold text-ink">
+                  {item.amount}
+                </p>
+                <p className="mt-2 text-sm text-slate">{item.note}</p>
+              </div>
+            ))}
           </div>
           <p className="mt-8 text-sm text-steel">
             New lock total:{" "}
@@ -304,14 +280,7 @@ export default async function HomePage() {
           <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
             Chicago virtual locks — common questions.
           </h2>
-          <dl className="mt-10 space-y-8">
-            {FAQS.map((item) => (
-              <div key={item.q}>
-                <dt className="text-lg font-semibold text-ink">{item.q}</dt>
-                <dd className="mt-2 text-base leading-relaxed text-slate">{item.a}</dd>
-              </div>
-            ))}
-          </dl>
+          <FaqAccordion items={FAQS} />
         </div>
       </section>
 
@@ -326,6 +295,9 @@ export default async function HomePage() {
           <nav className="flex flex-wrap gap-4 text-sm">
             <a href="/#virtual-locks" className="hover:text-brass-soft">
               Virtual locks
+            </a>
+            <a href="/#capabilities" className="hover:text-brass-soft">
+              Capabilities
             </a>
             <a href="/#how" className="hover:text-brass-soft">
               How it works
