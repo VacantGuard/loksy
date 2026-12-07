@@ -8,6 +8,7 @@ import type { Admin } from "@/lib/auth";
 const LINKS = [
   { href: "/admin", label: "Install requests" },
   { href: "/admin/lockboxes", label: "All lockboxes" },
+  { href: "/admin/integrations", label: "Integrations" },
 ] as const;
 
 function isActive(pathname: string, href: string) {

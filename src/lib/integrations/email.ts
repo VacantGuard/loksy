@@ -1,0 +1,63 @@
+import "server-only";
+
+import { getEmailConfig } from "./config";
+
+export type EmailResult =
+  | { ok: true; mode: "live"; id: string }
+  | { ok: true; mode: "sample"; id: string }
+  | { ok: false; error: string };
+
+export async function sendEmail(input: {
+  to: string;
+  subject: string;
+  text: string;
+  html?: string;
+}): Promise<EmailResult> {
+  const config = getEmailConfig();
+  if (!config.configured) {
+    const id = `sample-email-${Date.now()}`;
+    console.info("[loksy:email:sample]", {
+      id,
+      to: input.to,
+      subject: input.subject,
+      text: input.text,
+    });
+    return { ok: true, mode: "sample", id };
+  }
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: config.from,
+        to: [input.to],
+        subject: input.subject,
+        text: input.text,
+        html: input.html || `<p>${input.text.replace(/\n/g, "<br/>")}</p>`,
+      }),
+    });
+
+    const data = (await res.json().catch(() => ({}))) as {
+      id?: string;
+      message?: string;
+    };
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data.message || `Resend error (${res.status})`,
+      };
+    }
+
+    return { ok: true, mode: "live", id: data.id || `resend-${Date.now()}` };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Email send failed",
+    };
+  }
+}

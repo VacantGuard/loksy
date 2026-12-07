@@ -1,15 +1,23 @@
 import { requireOwner } from "@/lib/auth";
 import { listLockboxes } from "@/lib/db";
 import { formatMoney, PRICING } from "@/lib/pricing";
+import { getPaymentsConfig } from "@/lib/integrations/config";
+import { BillingCheckout } from "@/components/billing-checkout";
 
 export const metadata = {
   title: "Billing",
 };
 
-export default async function BillingPage() {
+export default async function BillingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ paid?: string; canceled?: string; checkout?: string }>;
+}) {
   const owner = await requireOwner();
+  const params = await searchParams;
   const boxes = await listLockboxes(owner.id);
   const activeOrOrdered = boxes.length;
+  const payments = getPaymentsConfig();
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -18,6 +26,19 @@ export default async function BillingPage() {
         Flat fee per install plus a monthly owner subscription. Dollar amounts are
         placeholders until pricing is finalized.
       </p>
+
+      {params.paid || params.checkout === "sample" ? (
+        <p className="mt-4 rounded-md border border-ok/20 bg-ok/10 px-3 py-2 text-sm text-ok">
+          {params.checkout === "sample"
+            ? "Sample checkout completed — no charge (Stripe not connected)."
+            : "Payment flow returned successfully."}
+        </p>
+      ) : null}
+      {params.canceled ? (
+        <p className="mt-4 rounded-md border border-steel/15 bg-mist/40 px-3 py-2 text-sm text-steel">
+          Checkout canceled.
+        </p>
+      ) : null}
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <div className="border border-steel/10 bg-loksy-white p-5">
@@ -49,20 +70,18 @@ export default async function BillingPage() {
           </p>
           <p className="mt-2 text-sm text-slate">{PRICING.subscriptionNote}</p>
           <p className="mt-4 text-sm text-steel">
-            Status: <strong>Not connected</strong> — payment provider placeholder.
+            Stripe:{" "}
+            <strong>{payments.configured ? "Connected" : "Not connected"}</strong>
+            {payments.configured && !payments.pricesConfigured
+              ? " — using one-time placeholder amount until Price IDs are set."
+              : null}
           </p>
         </div>
       </div>
 
-      <div className="mt-8 border border-dashed border-steel/20 px-5 py-6 text-sm text-slate">
-        <p className="font-semibold text-ink">Coming next</p>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Stripe (or similar) checkout for flat fee + subscription</li>
-          <li>Invoices and payment history</li>
-          <li>Final published dollar amounts</li>
-        </ul>
-        <p className="mt-3 text-fog">Signed in as {owner.email}</p>
-      </div>
+      <BillingCheckout paymentsConfigured={payments.configured} />
+
+      <p className="mt-4 text-sm text-fog">Signed in as {owner.email}</p>
     </div>
   );
 }

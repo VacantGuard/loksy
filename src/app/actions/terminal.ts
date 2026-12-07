@@ -11,6 +11,10 @@ import {
   updateInstallRequestStatus,
   updateLockboxStatus,
 } from "@/lib/db";
+import {
+  notifyInstallScheduled,
+  notifySupportReceived,
+} from "@/lib/integrations/notify";
 
 export type ActionState = {
   error?: string;
@@ -37,7 +41,7 @@ export async function requestInstall(
     return { error: "Address, city, ZIP, date, and time window are required." };
   }
 
-  const { lockbox } = await createInstallRequest({
+  await createInstallRequest({
     ownerId: owner.id,
     addressLine1,
     addressLine2: addressLine2 || undefined,
@@ -48,6 +52,14 @@ export async function requestInstall(
     preferredWindow,
     notes: notes || undefined,
     label: label || undefined,
+  });
+
+  await notifyInstallScheduled({
+    ownerEmail: owner.email,
+    ownerName: owner.name,
+    address: `${addressLine1}, ${city}, ${state} ${zip}`,
+    preferredDate,
+    preferredWindow,
   });
 
   revalidatePath("/terminal");
@@ -165,6 +177,12 @@ export async function submitSupport(
     subject,
     message,
     lockboxId: lockboxId || undefined,
+  });
+
+  await notifySupportReceived({
+    ownerEmail: owner.email,
+    ownerName: owner.name,
+    subject,
   });
 
   revalidatePath("/terminal/support");
