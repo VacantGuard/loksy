@@ -4,7 +4,7 @@ import { listLockboxes } from "@/lib/db";
 import { StatusBadge } from "@/components/status-badge";
 
 export const metadata = {
-  title: "Lockboxes",
+  title: "Virtual locks",
 };
 
 export default async function TerminalHomePage() {
@@ -15,21 +15,21 @@ export default async function TerminalHomePage() {
     <div className="mx-auto max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink">Your lockboxes</h1>
+          <h1 className="font-display text-3xl font-bold text-ink">Your virtual locks</h1>
           <p className="mt-2 text-sm text-slate">
-            Addresses and status for every box on your owner account.
+            Digital locks at every address — tap in to unlock codes and manage keys.
           </p>
         </div>
-        <Link href="/terminal/install" className="btn-primary !py-2.5 !px-4 text-sm">
-          Request install
+        <Link href="/terminal/install" className="btn-primary !px-4 !py-2.5 text-sm">
+          Activate lock
         </Link>
       </div>
 
       {boxes.length === 0 ? (
         <div className="mt-10 border border-dashed border-steel/20 px-5 py-12 text-center">
-          <p className="text-slate">No lockboxes yet.</p>
+          <p className="text-slate">No virtual locks yet.</p>
           <Link href="/terminal/install" className="btn-lake mt-4 inline-flex">
-            Schedule your first install
+            Activate your first lock
           </Link>
         </div>
       ) : (
@@ -41,7 +41,12 @@ export default async function TerminalHomePage() {
                 className="flex flex-col gap-2 py-5 transition hover:bg-white/60 md:flex-row md:items-center md:justify-between md:gap-6"
               >
                 <div>
-                  <p className="font-semibold text-ink">{box.label}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold text-ink">{box.label}</p>
+                    <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-lake">
+                      Virtual
+                    </span>
+                  </div>
                   <p className="mt-1 text-sm text-slate">
                     {box.addressLine1}
                     {box.addressLine2 ? `, ${box.addressLine2}` : ""}
@@ -52,7 +57,7 @@ export default async function TerminalHomePage() {
                 <div className="flex items-center gap-3">
                   <StatusBadge status={box.status} />
                   <span className="text-sm text-fog">
-                    {box.keyHolders.length} key holder
+                    {box.keyHolders.length} virtual key
                     {box.keyHolders.length === 1 ? "" : "s"}
                   </span>
                 </div>

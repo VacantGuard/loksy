@@ -237,6 +237,105 @@ body {
   }
 }
 
+.virtual-lock-shell {
+  background:
+    radial-gradient(120% 80% at 10% 0%, rgba(31, 122, 136, 0.12), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(212, 160, 23, 0.1), transparent 50%),
+    var(--white);
+}
+
+.virtual-lock-grid {
+  background-image:
+    linear-gradient(rgba(36, 48, 64, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36, 48, 64, 0.04) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(circle at center, black 35%, transparent 75%);
+}
+
+.virtual-lock-body {
+  width: 7.5rem;
+  height: 8.5rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.virtual-lock-body:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.virtual-lock-body:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.virtual-lock-shackle {
+  position: absolute;
+  left: 50%;
+  top: 0.35rem;
+  width: 3.1rem;
+  height: 2.6rem;
+  margin-left: -1.55rem;
+  border: 0.45rem solid #9aabbc;
+  border-bottom: 0;
+  border-radius: 1.6rem 1.6rem 0 0;
+  transform-origin: 12% 100%;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.virtual-lock-body.is-open .virtual-lock-shackle {
+  transform: rotate(-42deg) translate(-0.15rem, -0.15rem);
+  border-color: var(--brass);
+}
+
+.virtual-lock-face {
+  position: absolute;
+  left: 50%;
+  top: 2.35rem;
+  width: 5.4rem;
+  height: 5.2rem;
+  margin-left: -2.7rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(160deg, #243040, #10141a 70%);
+  box-shadow: 0 14px 30px -18px rgba(16, 20, 26, 0.8);
+}
+
+.virtual-lock-keyhole {
+  position: absolute;
+  left: 50%;
+  top: 1.55rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-left: -0.425rem;
+  border-radius: 999px;
+  background: var(--brass);
+  box-shadow: 0 1.1rem 0 -0.22rem var(--brass);
+}
+
+.virtual-lock-pulse {
+  position: absolute;
+  inset: -0.35rem;
+  border-radius: 1.05rem;
+  border: 1px solid color-mix(in oklab, var(--lake) 55%, white);
+  animation: lock-ring 2.2s ease-out infinite;
+}
+
+@keyframes lock-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
 .btn-lake:hover {
   background: var(--lake-deep);
 }

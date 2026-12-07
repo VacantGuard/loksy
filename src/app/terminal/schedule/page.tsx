@@ -4,7 +4,7 @@ import { listInstallRequests, listLockboxes } from "@/lib/db";
 import { setInstallStatus } from "@/app/actions/terminal";
 
 export const metadata = {
-  title: "Scheduled installs",
+  title: "Scheduled setups",
 };
 
 const WINDOW_LABELS: Record<string, string> = {
@@ -40,15 +40,15 @@ export default async function SchedulePage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold text-ink">
-            Scheduled installs
+            Scheduled setups
           </h1>
           <p className="mt-2 text-sm text-slate">
-            Upcoming jobs sync to Loksy ops; status updates show here when
+            Virtual lock activations sync to Loksy ops; status updates show here when
             admins complete or cancel them.
           </p>
         </div>
         <Link href="/terminal/install" className="btn-primary !px-4 !py-2.5 text-sm">
-          Request install
+          Activate lock
         </Link>
       </div>
 

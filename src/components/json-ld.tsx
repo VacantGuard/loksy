@@ -30,21 +30,21 @@ export function HomeJsonLd() {
         },
         priceRange: "$$",
         knowsAbout: [
-          "lockbox installation",
-          "key lockbox supply",
+          "virtual locks",
+          "digital lock access",
           "property access management",
-          "Chicago lockbox service",
+          "Chicago virtual lock service",
         ],
       },
       {
         "@type": "Service",
-        "@id": `${url}/#lockbox-install`,
-        name: "Lockbox supply and install",
+        "@id": `${url}/#virtual-lock`,
+        name: "Virtual lock activation",
         serviceType: BUSINESS.serviceType,
         provider: { "@id": `${url}/#business` },
         areaServed: "Chicago, IL",
         description:
-          "Loksy brings and mounts a lockbox wherever you need it in Chicago, then gives the account owner a terminal for status, codes, and service.",
+          "Loksy activates a virtual lock at your Chicago address and gives the account owner a terminal for live codes, virtual keys, and service.",
         url: `${url}/#schedule`,
       },
       {
@@ -56,7 +56,7 @@ export function HomeJsonLd() {
         publisher: { "@id": `${url}/#business` },
         potentialAction: {
           "@type": "ReserveAction",
-          name: "Schedule lockbox install",
+          name: "Activate virtual lock",
           target: `${url}/#schedule`,
         },
       },
@@ -66,10 +66,10 @@ export function HomeJsonLd() {
         mainEntity: [
           {
             "@type": "Question",
-            name: "What does Loksy do in Chicago?",
+            name: "What is a Loksy virtual lock?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Loksy supplies lockboxes and installs them anywhere the customer wants in Chicago, then provides an owner-only terminal to track status, manage access codes, and request service.",
+              text: "A digital lock tied to a Chicago address. Owners mint a master code, issue virtual keys, and manage access from an owner-only terminal.",
             },
           },
           {
@@ -77,15 +77,15 @@ export function HomeJsonLd() {
             name: "Who is Loksy for?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Individuals and businesses — homeowners, landlords, shops, and crews — under the same owner-account model. It is not limited to Realtor association lockbox networks.",
+              text: "Individuals and businesses — homeowners, landlords, shops, and crews — under the same owner-account model.",
             },
           },
           {
             "@type": "Question",
-            name: "How do I schedule a lockbox install?",
+            name: "How do I get a virtual lock?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Use the calendar on the Loksy website to pick a date and install window, enter the Chicago address, then create your owner account to confirm the job.",
+              text: "Use the calendar on the Loksy website to pick a setup window and Chicago address, then create your owner account to activate the lock in your terminal.",
             },
           },
           {
@@ -93,7 +93,7 @@ export function HomeJsonLd() {
             name: "Is Loksy a multi-service marketplace?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "No. Loksy is lockbox-only: supply, install, and owner management on one brand and domain.",
+              text: "No. Loksy is lock-access only: virtual locks, codes, and owner management on one brand and domain.",
             },
           },
         ],

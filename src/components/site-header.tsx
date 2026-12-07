@@ -31,8 +31,8 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
             href="/#schedule"
             className="btn-primary !min-h-0 shrink-0 !px-3 !py-2 text-sm cta-pulse md:!px-4 md:!py-2.5"
           >
-            <span className="sm:hidden">Schedule</span>
-            <span className="hidden sm:inline">Schedule install</span>
+            <span className="sm:hidden">Activate</span>
+            <span className="hidden sm:inline">Activate lock</span>
           </a>
         </nav>
       </div>

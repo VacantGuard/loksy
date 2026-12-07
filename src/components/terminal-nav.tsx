@@ -6,10 +6,10 @@ import { logout } from "@/app/actions/auth";
 import type { Owner } from "@/lib/auth";
 
 const LINKS = [
-  { href: "/terminal", label: "Lockboxes", short: "Boxes" },
-  { href: "/terminal/schedule", label: "Scheduled installs", short: "Schedule" },
-  { href: "/terminal/install", label: "Request install", short: "Install" },
-  { href: "/terminal/access", label: "Codes & key holders", short: "Access" },
+  { href: "/terminal", label: "Virtual locks", short: "Locks" },
+  { href: "/terminal/schedule", label: "Scheduled setups", short: "Schedule" },
+  { href: "/terminal/install", label: "Activate lock", short: "Activate" },
+  { href: "/terminal/access", label: "Virtual keys", short: "Keys" },
   { href: "/terminal/support", label: "Support", short: "Support" },
   { href: "/terminal/billing", label: "Billing", short: "Billing" },
 ] as const;

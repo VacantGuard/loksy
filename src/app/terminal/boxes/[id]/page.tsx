@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { getLockbox } from "@/lib/db";
 import { StatusBadge } from "@/components/status-badge";
+import { VirtualLock } from "@/components/virtual-lock";
 import { setBoxStatus } from "@/app/actions/terminal";
 
 export const metadata = {
-  title: "Lockbox detail",
+  title: "Virtual lock",
 };
 
 export default async function BoxDetailPage({
@@ -22,11 +23,14 @@ export default async function BoxDetailPage({
   return (
     <div className="mx-auto max-w-3xl">
       <Link href="/terminal" className="text-sm font-medium text-lake hover:text-lake-deep">
-        ← All lockboxes
+        ← All virtual locks
       </Link>
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink">{box.label}</h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lake">
+            Virtual lock
+          </p>
+          <h1 className="font-display mt-1 text-3xl font-bold text-ink">{box.label}</h1>
           <p className="mt-2 text-slate">
             {box.addressLine1}
             {box.addressLine2 ? `, ${box.addressLine2}` : ""}
@@ -37,6 +41,14 @@ export default async function BoxDetailPage({
         <StatusBadge status={box.status} />
       </div>
 
+      <div className="mt-8">
+        <VirtualLock
+          label={box.label}
+          code={box.masterCode}
+          status={box.status}
+        />
+      </div>
+
       <dl className="mt-8 grid gap-4 sm:grid-cols-2">
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wide text-fog">Status</dt>
@@ -44,21 +56,13 @@ export default async function BoxDetailPage({
         </div>
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wide text-fog">
-            Install date
+            Activation date
           </dt>
           <dd className="mt-1 text-ink">{box.installDate || "TBD"}</dd>
         </div>
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wide text-fog">
-            Master code
-          </dt>
-          <dd className="mt-1 font-mono text-lg text-ink">
-            {box.masterCode || "Assigned after activation"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-fog">
-            Key holders
+            Virtual keys
           </dt>
           <dd className="mt-1 text-ink">{box.keyHolders.length}</dd>
         </div>
@@ -86,13 +90,13 @@ export default async function BoxDetailPage({
 
       <div className="mt-10">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold text-ink">Key holders</h2>
+          <h2 className="text-xl font-semibold text-ink">Virtual keys</h2>
           <Link href="/terminal/access" className="text-sm font-medium text-lake">
-            Manage access
+            Mint keys
           </Link>
         </div>
         {box.keyHolders.length === 0 ? (
-          <p className="mt-3 text-sm text-slate">No key holders yet.</p>
+          <p className="mt-3 text-sm text-slate">No virtual keys yet.</p>
         ) : (
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
             {box.keyHolders.map((holder) => (

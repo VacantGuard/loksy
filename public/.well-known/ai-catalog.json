@@ -1,20 +1,20 @@
 {
   "version": "1.0",
   "name": "Loksy",
-  "description": "Chicago lockbox supply and install for individuals and businesses, with an owner-only management terminal.",
+  "description": "Chicago virtual locks for individuals and businesses, with an owner-only management terminal for codes and virtual keys.",
   "url": "/",
   "llms_txt": "/llms.txt",
   "sitemap": "/sitemap.xml",
   "primary_action": {
-    "name": "Schedule lockbox install",
+    "name": "Activate virtual lock",
     "url": "/#schedule",
-    "description": "Book a Chicago lockbox install date and address."
+    "description": "Book a Chicago virtual lock activation date and address."
   },
   "services": [
     {
-      "name": "Lockbox supply and install",
+      "name": "Virtual lock activation",
       "area_served": "Chicago, IL",
-      "url": "/#how"
+      "url": "/#virtual-locks"
     }
   ],
   "audiences": ["individuals", "businesses", "landlords", "property owners"],

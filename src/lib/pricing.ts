@@ -1,13 +1,14 @@
 /** Placeholder amounts until real pricing is set. */
 export const PRICING = {
-  flatFeeLabel: "Install & setup",
+  flatFeeLabel: "Virtual lock activation",
   flatFeeAmount: 149,
-  flatFeeNote: "Placeholder — one-time flat fee per lockbox install.",
+  flatFeeNote:
+    "Placeholder — one-time fee to mint a virtual lock at your Chicago address.",
   subscriptionLabel: "Loksy owner plan",
   subscriptionAmount: 29,
   subscriptionPeriod: "month" as const,
   subscriptionNote:
-    "Placeholder — monthly subscription for owner terminal, codes, and service.",
+    "Placeholder — monthly plan for the owner terminal, live codes, and virtual keys.",
   currency: "USD",
 } as const;
 
