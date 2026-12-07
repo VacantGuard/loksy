@@ -206,12 +206,12 @@ export default function HomePage() {
             Pricing
           </p>
           <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
-            Activate once, subscribe to stay live.
+            Activate once, add more for $5, subscribe to stay live.
           </h2>
           <p className="mt-3 max-w-xl text-slate">
-            Amounts below are placeholders until final pricing is locked.
+            First lock uses activation pricing; each additional lock is a one-time $5 fee.
           </p>
-          <div className="mt-10 grid gap-8 md:grid-cols-2">
+          <div className="mt-10 grid gap-8 md:grid-cols-3">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
                 {PRICING.flatFeeLabel}
@@ -220,6 +220,15 @@ export default function HomePage() {
                 {formatMoney(PRICING.flatFeeAmount)}
               </p>
               <p className="mt-2 text-sm text-slate">{PRICING.flatFeeNote}</p>
+            </div>
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-fog">
+                {PRICING.additionalBoxLabel}
+              </p>
+              <p className="font-display mt-2 text-4xl font-bold text-ink">
+                {formatMoney(PRICING.additionalBoxAmount)}
+              </p>
+              <p className="mt-2 text-sm text-slate">{PRICING.additionalBoxNote}</p>
             </div>
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">

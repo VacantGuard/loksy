@@ -104,7 +104,7 @@ export default async function BoxDetailPage({
       <section className="mt-10 border-t border-steel/10 pt-8">
         <h2 className="text-xl font-semibold text-ink">Relocate</h2>
         <p className="mt-2 text-sm text-slate">
-          Move this lock to another Chicago address. Your existing purchase stays with the lock — no new checkout.
+          Move this lock to another Chicago address. Relocating keeps the lock you already paid for — no $5 add fee.
         </p>
         <RelocateLockboxForm box={box} />
       </section>

@@ -63,7 +63,7 @@ export function InstallForm({
       <p className="mt-2 text-sm text-slate">
         {needsPurchase
           ? "Reserve your first digital lock for a Chicago address — after you activate, you'll continue to purchase."
-          : `You already own ${existingCount} lock${existingCount === 1 ? "" : "s"}. Add another address here, or relocate an existing lock from its detail page.`}
+          : `You already own ${existingCount} lock${existingCount === 1 ? "" : "s"}. Each additional lock is a one-time $5 fee. Or relocate an existing lock from its detail page (no new fee).`}
       </p>
 
       {existingCount > 0 ? (
@@ -151,12 +151,10 @@ export function InstallForm({
           disabled={pending || !selected}
         >
           {pending
-            ? needsPurchase
-              ? "Continuing to purchase…"
-              : "Activating…"
+            ? "Continuing to checkout…"
             : needsPurchase
               ? "Activate & purchase"
-              : "Activate virtual lock"}
+              : "Add lock · $5 fee"}
         </button>
       </form>
     </div>

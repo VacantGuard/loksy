@@ -58,7 +58,7 @@ export async function requestInstall(
   }
 
   const existingBoxes = await listLockboxes(owner.id);
-  const needsPurchase = existingBoxes.length === 0;
+  const feeKind = existingBoxes.length === 0 ? "activation" : "additional";
 
   const { lockbox } = await createInstallRequest({
     ownerId: owner.id,
@@ -71,6 +71,7 @@ export async function requestInstall(
     preferredWindow,
     notes: notes || undefined,
     label: label || undefined,
+    feeKind,
   });
 
   await notifyInstallScheduled({
@@ -82,14 +83,12 @@ export async function requestInstall(
   });
 
   revalidateOwnerAdminSurfaces();
-  if (needsPurchase) {
-    revalidatePath("/terminal/billing");
-    redirect(
-      `/terminal/billing?purchase=1&box=${encodeURIComponent(lockbox.id)}`,
-    );
-  }
-
-  redirect(`/terminal/boxes/${lockbox.id}`);
+  revalidatePath("/terminal/billing");
+  const purchase =
+    feeKind === "additional" ? "additional" : "1";
+  redirect(
+    `/terminal/billing?purchase=${purchase}&box=${encodeURIComponent(lockbox.id)}`,
+  );
 }
 
 export async function relocateOwnedLockbox(

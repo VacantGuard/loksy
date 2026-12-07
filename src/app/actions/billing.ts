@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireOwnerForAction } from "@/lib/auth";
 import { recordCheckoutPayment } from "@/lib/db";
 import { createOwnerCheckoutSession } from "@/lib/integrations/payments";
-import { PRICING } from "@/lib/pricing";
+import { PRICING, type CheckoutKind } from "@/lib/pricing";
 
 export type BillingActionState = {
   error?: string;
@@ -14,7 +14,7 @@ export type BillingActionState = {
 
 export async function startCheckout(
   _prev: BillingActionState,
-  _formData: FormData,
+  formData: FormData,
 ): Promise<BillingActionState> {
   const owner = await requireOwnerForAction();
   const headerList = await headers();
@@ -22,22 +22,46 @@ export async function startCheckout(
   const proto = headerList.get("x-forwarded-proto") || "http";
   const origin = host ? `${proto}://${host}` : "http://localhost:3000";
 
+  const rawKind = String(formData.get("checkoutKind") || "activation");
+  const kind: CheckoutKind =
+    rawKind === "additional" ? "additional" : "activation";
+  const lockboxId = String(formData.get("lockboxId") || "").trim() || undefined;
+
+  const successParams = new URLSearchParams({ paid: "1" });
+  if (kind === "additional") successParams.set("fee", "additional");
+  if (lockboxId) successParams.set("box", lockboxId);
+
+  const cancelParams = new URLSearchParams({ canceled: "1" });
+  if (kind === "additional") cancelParams.set("purchase", "additional");
+  else if (lockboxId) cancelParams.set("purchase", "1");
+  if (lockboxId) cancelParams.set("box", lockboxId);
+
   const result = await createOwnerCheckoutSession({
     ownerEmail: owner.email,
     ownerId: owner.id,
-    successUrl: `${origin}/terminal/billing?paid=1`,
-    cancelUrl: `${origin}/terminal/billing?canceled=1`,
+    successUrl: `${origin}/terminal/billing?${successParams.toString()}`,
+    cancelUrl: `${origin}/terminal/billing?${cancelParams.toString()}`,
+    kind,
+    lockboxId,
   });
 
   if (!result.ok) {
     return { error: result.error };
   }
 
-  const amount = PRICING.flatFeeAmount + PRICING.subscriptionAmount;
+  const amount =
+    kind === "additional"
+      ? PRICING.additionalBoxAmount
+      : PRICING.flatFeeAmount + PRICING.subscriptionAmount;
+  const description =
+    kind === "additional"
+      ? PRICING.additionalBoxLabel
+      : `${PRICING.flatFeeLabel} + first month`;
+
   await recordCheckoutPayment({
     ownerId: owner.id,
     amount,
-    description: `${PRICING.flatFeeLabel} + first month`,
+    description,
     method: result.mode === "sample" ? "sample" : "stripe",
     externalId: result.id,
     status: result.mode === "sample" ? "succeeded" : "pending",

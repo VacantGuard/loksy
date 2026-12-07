@@ -2,29 +2,37 @@
 
 import { useActionState } from "react";
 import { startCheckout, type BillingActionState } from "@/app/actions/billing";
+import { formatMoney, PRICING, type CheckoutKind } from "@/lib/pricing";
 
 export function BillingCheckout({
   paymentsConfigured,
-  purchaseMode = false,
+  checkoutKind = "activation",
+  lockboxId,
 }: {
   paymentsConfigured: boolean;
-  purchaseMode?: boolean;
+  checkoutKind?: CheckoutKind;
+  lockboxId?: string;
 }) {
   const [state, action, pending] = useActionState<BillingActionState, FormData>(
     startCheckout,
     {},
   );
+  const isAdditional = checkoutKind === "additional";
 
   return (
     <form action={action} className="mt-8 border border-steel/10 bg-loksy-white p-5">
+      <input type="hidden" name="checkoutKind" value={checkoutKind} />
+      {lockboxId ? (
+        <input type="hidden" name="lockboxId" value={lockboxId} />
+      ) : null}
       <p className="font-semibold text-ink">
-        {purchaseMode ? "Complete purchase" : "Pay with Stripe"}
+        {isAdditional ? "Pay additional lock fee" : "Complete purchase"}
       </p>
       <p className="mt-2 text-sm text-slate">
         {paymentsConfigured
-          ? purchaseMode
-            ? "Starts Stripe Checkout for this virtual lock activation (and subscription when Price IDs are set)."
-            : "Starts Stripe Checkout for the activation flat fee (and subscription when Price IDs are set)."
+          ? isAdditional
+            ? `Starts Stripe Checkout for the ${formatMoney(PRICING.additionalBoxAmount)} additional lock fee.`
+            : "Starts Stripe Checkout for this virtual lock activation (and subscription when Price IDs are set)."
           : "Stripe is not connected yet — this runs in sample mode and returns you here without charging."}
       </p>
       {state.error ? (
@@ -36,12 +44,12 @@ export function BillingCheckout({
         {pending
           ? "Starting checkout…"
           : paymentsConfigured
-            ? purchaseMode
-              ? "Purchase virtual lock"
-              : "Continue to Stripe Checkout"
-            : purchaseMode
-              ? "Complete sample purchase"
-              : "Try sample checkout"}
+            ? isAdditional
+              ? `Pay ${formatMoney(PRICING.additionalBoxAmount)}`
+              : "Purchase virtual lock"
+            : isAdditional
+              ? `Complete sample ${formatMoney(PRICING.additionalBoxAmount)} fee`
+              : "Complete sample purchase"}
       </button>
     </form>
   );

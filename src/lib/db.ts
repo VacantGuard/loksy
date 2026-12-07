@@ -334,9 +334,24 @@ export async function createInstallRequest(input: {
   preferredWindow: string;
   notes?: string;
   label?: string;
+  /** First lock uses activation pricing; additional locks are $5 each. */
+  feeKind?: "activation" | "additional";
 }): Promise<{ request: InstallRequest; lockbox: Lockbox }> {
   const store = await getStore();
   const now = new Date().toISOString();
+  const feeKind =
+    input.feeKind ??
+    (store.lockboxes.some((b) => b.ownerId === input.ownerId)
+      ? "additional"
+      : "activation");
+  const orderAmount =
+    feeKind === "additional"
+      ? PRICING.additionalBoxAmount
+      : PRICING.flatFeeAmount;
+  const orderDescription =
+    feeKind === "additional"
+      ? `${PRICING.additionalBoxLabel} · ${input.label?.trim() || input.addressLine1.trim()}`
+      : `Install & setup · ${input.label?.trim() || input.addressLine1.trim()}`;
 
   const lockboxId = randomUUID();
 
@@ -378,8 +393,8 @@ export async function createInstallRequest(input: {
     lockboxId,
     installRequestId: request.id,
     kind: "install",
-    description: `Install & setup · ${lockbox.label}`,
-    amount: PRICING.flatFeeAmount,
+    description: orderDescription,
+    amount: orderAmount,
     currency: PRICING.currency,
     status: "open",
     createdAt: now,

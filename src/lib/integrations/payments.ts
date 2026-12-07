@@ -1,6 +1,6 @@
 import "server-only";
 
-import { PRICING } from "@/lib/pricing";
+import { PRICING, type CheckoutKind } from "@/lib/pricing";
 import { getPaymentsConfig } from "./config";
 
 export type CheckoutResult =
@@ -13,16 +13,29 @@ export async function createOwnerCheckoutSession(input: {
   ownerId: string;
   successUrl: string;
   cancelUrl: string;
+  kind?: CheckoutKind;
+  lockboxId?: string;
 }): Promise<CheckoutResult> {
+  const kind = input.kind || "activation";
   const config = getPaymentsConfig();
+  const amount =
+    kind === "additional"
+      ? PRICING.additionalBoxAmount
+      : PRICING.flatFeeAmount + PRICING.subscriptionAmount;
+  const productName =
+    kind === "additional"
+      ? PRICING.additionalBoxLabel
+      : `${PRICING.flatFeeLabel} + first month`;
+
   if (!config.configured) {
     const id = `sample-checkout-${Date.now()}`;
     console.info("[loksy:payments:sample]", {
       id,
       ownerId: input.ownerId,
       email: input.ownerEmail,
-      flatFee: PRICING.flatFeeAmount,
-      subscription: PRICING.subscriptionAmount,
+      kind,
+      amount,
+      lockboxId: input.lockboxId,
     });
     return {
       ok: true,
@@ -40,8 +53,24 @@ export async function createOwnerCheckoutSession(input: {
     params.set("client_reference_id", input.ownerId);
     params.set("metadata[ownerId]", input.ownerId);
     params.set("metadata[source]", "loksy-owner-billing");
+    params.set("metadata[checkoutKind]", kind);
+    if (input.lockboxId) {
+      params.set("metadata[lockboxId]", input.lockboxId);
+    }
 
-    if (config.flatFeePriceId && config.subscriptionPriceId) {
+    if (kind === "additional") {
+      params.set("mode", "payment");
+      params.set("line_items[0][quantity]", "1");
+      params.set("line_items[0][price_data][currency]", "usd");
+      params.set(
+        "line_items[0][price_data][product_data][name]",
+        PRICING.additionalBoxLabel,
+      );
+      params.set(
+        "line_items[0][price_data][unit_amount]",
+        String(PRICING.additionalBoxAmount * 100),
+      );
+    } else if (config.flatFeePriceId && config.subscriptionPriceId) {
       params.set("mode", "subscription");
       params.set("line_items[0][price]", config.flatFeePriceId);
       params.set("line_items[0][quantity]", "1");
@@ -57,11 +86,11 @@ export async function createOwnerCheckoutSession(input: {
       params.set("line_items[0][price_data][currency]", "usd");
       params.set(
         "line_items[0][price_data][product_data][name]",
-        `${PRICING.flatFeeLabel} + first month`,
+        productName,
       );
       params.set(
         "line_items[0][price_data][unit_amount]",
-        String((PRICING.flatFeeAmount + PRICING.subscriptionAmount) * 100),
+        String(amount * 100),
       );
     }
 
