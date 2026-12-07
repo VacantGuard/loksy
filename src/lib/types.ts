@@ -8,6 +8,8 @@ export type User = {
   name: string;
   passwordHash: string;
   role: UserRole;
+  /** Active Loksy membership (owner plan). */
+  membershipActive?: boolean;
   createdAt: string;
 };
 

@@ -3,14 +3,29 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireOwnerForAction } from "@/lib/auth";
-import { recordCheckoutPayment } from "@/lib/db";
+import {
+  ownerHasMembership,
+  recordCheckoutPayment,
+  setOwnerMembership,
+} from "@/lib/db";
 import { createOwnerCheckoutSession } from "@/lib/integrations/payments";
-import { newLockTotal, PRICING, type CheckoutKind } from "@/lib/pricing";
+import {
+  convertLockTotal,
+  newLockTotal,
+  PRICING,
+  type CheckoutKind,
+} from "@/lib/pricing";
 
 export type BillingActionState = {
   error?: string;
   sample?: boolean;
 };
+
+function parseCheckoutKind(raw: string): CheckoutKind {
+  if (raw === "additional") return "additional";
+  if (raw === "convert") return "convert";
+  return "activation";
+}
 
 export async function startCheckout(
   _prev: BillingActionState,
@@ -22,17 +37,19 @@ export async function startCheckout(
   const proto = headerList.get("x-forwarded-proto") || "http";
   const origin = host ? `${proto}://${host}` : "http://localhost:3000";
 
-  const rawKind = String(formData.get("checkoutKind") || "activation");
-  const kind: CheckoutKind =
-    rawKind === "additional" ? "additional" : "activation";
+  const kind = parseCheckoutKind(String(formData.get("checkoutKind") || "activation"));
   const lockboxId = String(formData.get("lockboxId") || "").trim() || undefined;
+  const hasMembership = await ownerHasMembership(owner.id);
 
   const successParams = new URLSearchParams({ paid: "1" });
-  if (kind === "additional") successParams.set("fee", "additional");
+  if (kind === "additional" || kind === "convert") {
+    successParams.set("fee", kind);
+  }
   if (lockboxId) successParams.set("box", lockboxId);
 
   const cancelParams = new URLSearchParams({ canceled: "1" });
   if (kind === "additional") cancelParams.set("purchase", "additional");
+  else if (kind === "convert") cancelParams.set("purchase", "convert");
   else if (lockboxId) cancelParams.set("purchase", "1");
   if (lockboxId) cancelParams.set("box", lockboxId);
 
@@ -43,6 +60,7 @@ export async function startCheckout(
     cancelUrl: `${origin}/terminal/billing?${cancelParams.toString()}`,
     kind,
     lockboxId,
+    hasMembership,
   });
 
   if (!result.ok) {
@@ -51,13 +69,19 @@ export async function startCheckout(
 
   const lockTotal = newLockTotal();
   const amount =
-    kind === "additional"
-      ? lockTotal
-      : lockTotal + PRICING.subscriptionAmount;
+    kind === "convert"
+      ? convertLockTotal(hasMembership)
+      : kind === "additional"
+        ? lockTotal
+        : lockTotal + PRICING.subscriptionAmount;
   const description =
-    kind === "additional"
-      ? `${PRICING.lockboxLabel} (${formatLockbox()}) + ${PRICING.installFeeLabel}`
-      : `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel} + first month`;
+    kind === "convert"
+      ? hasMembership
+        ? PRICING.conversionFeeLabel
+        : `${PRICING.conversionFeeLabel} + ${PRICING.installFeeLabel}`
+      : kind === "additional"
+        ? `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel}`
+        : `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel} + first month`;
 
   await recordCheckoutPayment({
     ownerId: owner.id,
@@ -68,9 +92,9 @@ export async function startCheckout(
     status: result.mode === "sample" ? "succeeded" : "pending",
   });
 
-  redirect(result.url);
-}
+  if (kind === "activation" && result.mode === "sample") {
+    await setOwnerMembership(owner.id, true);
+  }
 
-function formatLockbox() {
-  return `market value ${PRICING.lockboxAmount}`;
+  redirect(result.url);
 }
