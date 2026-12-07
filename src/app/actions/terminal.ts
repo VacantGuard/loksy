@@ -1,0 +1,159 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { requireOwnerForAction } from "@/lib/auth";
+import {
+  addKeyHolder,
+  createInstallRequest,
+  createSupportRequest,
+  removeKeyHolder,
+  updateLockboxStatus,
+} from "@/lib/db";
+
+export type ActionState = {
+  error?: string;
+  success?: string;
+};
+
+export async function requestInstall(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const owner = await requireOwnerForAction();
+
+  const addressLine1 = String(formData.get("addressLine1") || "").trim();
+  const addressLine2 = String(formData.get("addressLine2") || "").trim();
+  const city = String(formData.get("city") || "").trim();
+  const state = String(formData.get("state") || "IL").trim();
+  const zip = String(formData.get("zip") || "").trim();
+  const preferredDate = String(formData.get("preferredDate") || "").trim();
+  const preferredWindow = String(formData.get("preferredWindow") || "").trim();
+  const notes = String(formData.get("notes") || "").trim();
+  const label = String(formData.get("label") || "").trim();
+
+  if (!addressLine1 || !city || !zip || !preferredDate || !preferredWindow) {
+    return { error: "Address, city, ZIP, date, and time window are required." };
+  }
+
+  const { lockbox } = await createInstallRequest({
+    ownerId: owner.id,
+    addressLine1,
+    addressLine2: addressLine2 || undefined,
+    city,
+    state,
+    zip,
+    preferredDate,
+    preferredWindow,
+    notes: notes || undefined,
+    label: label || undefined,
+  });
+
+  revalidatePath("/terminal");
+  redirect(`/terminal/boxes/${lockbox.id}`);
+}
+
+export async function schedulePublicInstall(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  // Public schedule CTA: create account path via signup with install intent
+  const preferredDate = String(formData.get("preferredDate") || "").trim();
+  const preferredWindow = String(formData.get("preferredWindow") || "").trim();
+  const addressLine1 = String(formData.get("addressLine1") || "").trim();
+  const city = String(formData.get("city") || "").trim();
+  const zip = String(formData.get("zip") || "").trim();
+
+  if (!preferredDate || !preferredWindow || !addressLine1 || !city || !zip) {
+    return {
+      error: "Pick a date, window, and Chicago address to continue.",
+    };
+  }
+
+  const params = new URLSearchParams({
+    preferredDate,
+    preferredWindow,
+    addressLine1,
+    city,
+    zip,
+    state: "IL",
+  });
+
+  redirect(`/signup?${params.toString()}`);
+}
+
+export async function setBoxStatus(
+  lockboxId: string,
+  status: "ordered" | "installed" | "active",
+): Promise<void> {
+  const owner = await requireOwnerForAction();
+  await updateLockboxStatus(owner.id, lockboxId, status);
+  revalidatePath("/terminal");
+  revalidatePath(`/terminal/boxes/${lockboxId}`);
+}
+
+export async function addAccessCode(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const owner = await requireOwnerForAction();
+  const lockboxId = String(formData.get("lockboxId") || "");
+  const name = String(formData.get("name") || "").trim();
+  const code = String(formData.get("code") || "").trim();
+  const phone = String(formData.get("phone") || "").trim();
+  const email = String(formData.get("email") || "").trim();
+  const notes = String(formData.get("notes") || "").trim();
+
+  if (!lockboxId || !name || !code) {
+    return { error: "Lockbox, name, and code are required." };
+  }
+
+  const box = await addKeyHolder(owner.id, lockboxId, {
+    name,
+    code,
+    phone: phone || undefined,
+    email: email || undefined,
+    notes: notes || undefined,
+  });
+
+  if (!box) {
+    return { error: "Lockbox not found." };
+  }
+
+  revalidatePath("/terminal/access");
+  revalidatePath(`/terminal/boxes/${lockboxId}`);
+  return { success: "Key holder added." };
+}
+
+export async function deleteAccessCode(formData: FormData): Promise<void> {
+  const owner = await requireOwnerForAction();
+  const lockboxId = String(formData.get("lockboxId") || "");
+  const keyHolderId = String(formData.get("keyHolderId") || "");
+  await removeKeyHolder(owner.id, lockboxId, keyHolderId);
+  revalidatePath("/terminal/access");
+  revalidatePath(`/terminal/boxes/${lockboxId}`);
+}
+
+export async function submitSupport(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const owner = await requireOwnerForAction();
+  const subject = String(formData.get("subject") || "").trim();
+  const message = String(formData.get("message") || "").trim();
+  const lockboxId = String(formData.get("lockboxId") || "").trim();
+
+  if (!subject || !message) {
+    return { error: "Subject and message are required." };
+  }
+
+  await createSupportRequest({
+    ownerId: owner.id,
+    subject,
+    message,
+    lockboxId: lockboxId || undefined,
+  });
+
+  revalidatePath("/terminal/support");
+  return { success: "Support request submitted. We'll follow up by email." };
+}
