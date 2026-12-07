@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { requestInstall, type ActionState } from "@/app/actions/terminal";
 
@@ -41,7 +42,12 @@ export default function InstallRequestPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="font-display text-3xl font-bold text-ink">Request install</h1>
+      <p className="text-sm">
+        <Link href="/terminal/schedule" className="font-medium text-lake hover:text-lake-deep">
+          ← Scheduled installs
+        </Link>
+      </p>
+      <h1 className="font-display mt-4 text-3xl font-bold text-ink">Request install</h1>
       <p className="mt-2 text-sm text-slate">
         Schedule another Loksy lockbox. We install anywhere you specify in Chicago.
       </p>

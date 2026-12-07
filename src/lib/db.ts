@@ -25,7 +25,12 @@ async function seedStore(): Promise<StoreData> {
   const ownerId = randomUUID();
   const now = new Date().toISOString();
 
-  const lockboxId = randomUUID();
+  const lincolnId = randomUUID();
+  const wickerId = randomUUID();
+  const upcoming = new Date();
+  upcoming.setDate(upcoming.getDate() + 3);
+  const upcomingDate = upcoming.toISOString().slice(0, 10);
+
   const store: StoreData = {
     users: [
       {
@@ -33,12 +38,21 @@ async function seedStore(): Promise<StoreData> {
         email: "owner@loksy.demo",
         name: "Demo Owner",
         passwordHash,
+        role: "owner",
+        createdAt: now,
+      },
+      {
+        id: randomUUID(),
+        email: "admin@loksy.demo",
+        name: "Loksy Admin",
+        passwordHash,
+        role: "admin",
         createdAt: now,
       },
     ],
     lockboxes: [
       {
-        id: lockboxId,
+        id: lincolnId,
         ownerId,
         label: "Lincoln Park unit",
         addressLine1: "2140 N Halsted St",
@@ -62,7 +76,7 @@ async function seedStore(): Promise<StoreData> {
         updatedAt: now,
       },
       {
-        id: randomUUID(),
+        id: wickerId,
         ownerId,
         label: "Wicker Park storefront",
         addressLine1: "1569 N Milwaukee Ave",
@@ -70,13 +84,43 @@ async function seedStore(): Promise<StoreData> {
         state: "IL",
         zip: "60622",
         status: "ordered",
+        installDate: upcomingDate,
         keyHolders: [],
         createdAt: now,
         updatedAt: now,
       },
     ],
     supportRequests: [],
-    installRequests: [],
+    installRequests: [
+      {
+        id: randomUUID(),
+        ownerId,
+        lockboxId: lincolnId,
+        addressLine1: "2140 N Halsted St",
+        city: "Chicago",
+        state: "IL",
+        zip: "60614",
+        preferredDate: "2026-11-12",
+        preferredWindow: "morning",
+        notes: "Mounted on alley gate",
+        status: "completed",
+        createdAt: now,
+      },
+      {
+        id: randomUUID(),
+        ownerId,
+        lockboxId: wickerId,
+        addressLine1: "1569 N Milwaukee Ave",
+        city: "Chicago",
+        state: "IL",
+        zip: "60622",
+        preferredDate: upcomingDate,
+        preferredWindow: "afternoon",
+        notes: "Storefront — call ahead",
+        status: "scheduled",
+        createdAt: now,
+      },
+    ],
   };
 
   return store;
@@ -153,6 +197,7 @@ export async function createUser(input: {
     email: input.email.trim().toLowerCase(),
     name: input.name.trim(),
     passwordHash: await bcrypt.hash(input.password, 10),
+    role: "owner",
     createdAt: new Date().toISOString(),
   };
   store.users.push(user);
@@ -191,9 +236,12 @@ export async function createInstallRequest(input: {
   const store = await getStore();
   const now = new Date().toISOString();
 
+  const lockboxId = randomUUID();
+
   const request: InstallRequest = {
     id: randomUUID(),
     ownerId: input.ownerId,
+    lockboxId,
     addressLine1: input.addressLine1.trim(),
     addressLine2: input.addressLine2?.trim() || undefined,
     city: input.city.trim(),
@@ -207,7 +255,7 @@ export async function createInstallRequest(input: {
   };
 
   const lockbox: Lockbox = {
-    id: randomUUID(),
+    id: lockboxId,
     ownerId: input.ownerId,
     label: input.label?.trim() || input.addressLine1.trim(),
     addressLine1: request.addressLine1,
@@ -331,7 +379,69 @@ export async function listInstallRequests(
   const store = await getStore();
   return store.installRequests
     .filter((r) => r.ownerId === ownerId)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    .sort((a, b) => {
+      const byDate = a.preferredDate.localeCompare(b.preferredDate);
+      if (byDate !== 0) return byDate;
+      return a.createdAt.localeCompare(b.createdAt);
+    });
+}
+
+export async function updateInstallRequestStatus(
+  ownerId: string,
+  id: string,
+  status: InstallRequest["status"],
+): Promise<InstallRequest | null> {
+  const store = await getStore();
+  const request = store.installRequests.find(
+    (r) => r.id === id && r.ownerId === ownerId,
+  );
+  if (!request) return null;
+  request.status = status;
+  if (status === "completed" && request.lockboxId) {
+    const box = store.lockboxes.find(
+      (b) => b.id === request.lockboxId && b.ownerId === ownerId,
+    );
+    if (box && box.status === "ordered") {
+      box.status = "installed";
+      box.installDate = box.installDate ?? request.preferredDate;
+      box.updatedAt = new Date().toISOString();
+    }
+  }
+  if (status === "canceled" && request.lockboxId) {
+    store.lockboxes = store.lockboxes.filter(
+      (b) => !(b.id === request.lockboxId && b.status === "ordered"),
+    );
+  }
+  await saveStore(store);
+  return request;
+}
+
+
+export async function listAllInstallRequests(): Promise<InstallRequest[]> {
+  const store = await getStore();
+  return [...store.installRequests].sort((a, b) => {
+    const byStatus =
+      Number(a.status !== "scheduled") - Number(b.status !== "scheduled");
+    if (byStatus !== 0) return byStatus;
+    const byDate = a.preferredDate.localeCompare(b.preferredDate);
+    if (byDate !== 0) return byDate;
+    return a.createdAt.localeCompare(b.createdAt);
+  });
+}
+
+export async function listAllUsers(): Promise<User[]> {
+  const store = await getStore();
+  return store.users;
+}
+
+export async function updateInstallRequestStatusAsAdmin(
+  id: string,
+  status: InstallRequest["status"],
+): Promise<InstallRequest | null> {
+  const store = await getStore();
+  const request = store.installRequests.find((r) => r.id === id);
+  if (!request) return null;
+  return updateInstallRequestStatus(request.ownerId, id, status);
 }
 
 export async function verifyPassword(

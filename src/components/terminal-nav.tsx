@@ -4,6 +4,7 @@ import type { Owner } from "@/lib/auth";
 
 const LINKS = [
   { href: "/terminal", label: "Lockboxes" },
+  { href: "/terminal/schedule", label: "Scheduled installs" },
   { href: "/terminal/install", label: "Request install" },
   { href: "/terminal/access", label: "Codes & key holders" },
   { href: "/terminal/support", label: "Support" },
@@ -31,7 +32,10 @@ export function TerminalNav({
           const active =
             link.href === "/terminal"
               ? pathname === "/terminal" || pathname.startsWith("/terminal/boxes")
-              : pathname === link.href || pathname.startsWith(`${link.href}/`);
+              : link.href === "/terminal/schedule"
+                ? pathname === "/terminal/schedule" ||
+                  pathname.startsWith("/terminal/schedule/")
+                : pathname === link.href || pathname.startsWith(`${link.href}/`);
           return (
             <Link
               key={link.href}

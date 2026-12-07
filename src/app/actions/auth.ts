@@ -74,7 +74,7 @@ export async function login(
   }
 
   await setSession({ userId: user.id });
-  redirect("/terminal");
+  redirect(user.role === "admin" ? "/admin" : "/terminal");
 }
 
 export async function logout(): Promise<void> {

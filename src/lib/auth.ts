@@ -3,6 +3,14 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { getSession } from "./session";
 import { findUserById } from "./db";
+import type { UserRole } from "./types";
+
+export type Account = {
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+};
 
 export type Owner = {
   id: string;
@@ -10,39 +18,67 @@ export type Owner = {
   name: string;
 };
 
-async function loadOwner(): Promise<Owner | null> {
+export type Admin = {
+  id: string;
+  email: string;
+  name: string;
+};
+
+async function loadAccount(): Promise<Account | null> {
   const { userId } = await getSession();
   if (!userId) return null;
 
   const user = await findUserById(userId);
   if (!user) return null;
 
-  return { id: user.id, email: user.email, name: user.name };
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role ?? "owner",
+  };
 }
 
 /** Cached private read for RSC UI behind Suspense. */
+export async function getCurrentAccount(): Promise<Account | null> {
+  "use cache: private";
+  return loadAccount();
+}
+
 export async function getCurrentOwner(): Promise<Owner | null> {
   "use cache: private";
-  return loadOwner();
+  const account = await loadAccount();
+  if (!account || account.role !== "owner") return null;
+  return { id: account.id, email: account.email, name: account.name };
 }
 
-/**
- * Prefer this in RSC pages/layouts so iron-session's time check
- * stays inside a private cache scope.
- */
 export async function requireOwner(): Promise<Owner> {
-  const owner = await getCurrentOwner();
-  if (!owner) {
-    redirect("/login");
-  }
-  return owner;
+  const account = await getCurrentAccount();
+  if (!account) redirect("/login");
+  if (account.role === "admin") redirect("/admin");
+  if (account.role !== "owner") redirect("/login");
+  return { id: account.id, email: account.email, name: account.name };
 }
 
-/** Uncached owner for Server Actions / mutations. */
 export async function requireOwnerForAction(): Promise<Owner> {
-  const owner = await loadOwner();
-  if (!owner) {
+  const account = await loadAccount();
+  if (!account || account.role !== "owner") {
     redirect("/login");
   }
-  return owner;
+  return { id: account.id, email: account.email, name: account.name };
+}
+
+export async function requireAdmin(): Promise<Admin> {
+  const account = await getCurrentAccount();
+  if (!account) redirect("/login");
+  if (account.role !== "admin") redirect("/terminal");
+  return { id: account.id, email: account.email, name: account.name };
+}
+
+export async function requireAdminForAction(): Promise<Admin> {
+  const account = await loadAccount();
+  if (!account || account.role !== "admin") {
+    redirect("/login");
+  }
+  return { id: account.id, email: account.email, name: account.name };
 }
