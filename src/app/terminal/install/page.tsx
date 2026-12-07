@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { requestInstall, type ActionState } from "@/app/actions/terminal";
+import { AddressAutocomplete } from "@/components/address-autocomplete";
 
 function addDays(d: Date, n: number) {
   const next = new Date(d);
@@ -59,32 +60,7 @@ export default function InstallRequestPage() {
           </span>
           <input className="input-field" name="label" placeholder="e.g. Back door unit B" />
         </label>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-steel">
-            Street address
-          </span>
-          <input className="input-field" name="addressLine1" required />
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-steel">
-            Apt / suite
-          </span>
-          <input className="input-field" name="addressLine2" />
-        </label>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="block sm:col-span-1">
-            <span className="mb-1.5 block text-sm font-semibold text-steel">City</span>
-            <input className="input-field" name="city" defaultValue="Chicago" required />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-steel">State</span>
-            <input className="input-field" name="state" defaultValue="IL" required />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-steel">ZIP</span>
-            <input className="input-field" name="zip" required />
-          </label>
-        </div>
+        <AddressAutocomplete />
 
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-steel">

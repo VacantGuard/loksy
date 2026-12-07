@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useActionState, useEffect } from "react";
 import { schedulePublicInstall, type ActionState } from "@/app/actions/terminal";
+import { AddressAutocomplete } from "@/components/address-autocomplete";
 
 function startOfDay(d: Date) {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -194,41 +195,7 @@ export function ScheduleCalendar({
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block sm:col-span-2">
-              <span className="mb-1.5 block text-sm font-semibold text-steel">
-                Install address
-              </span>
-              <input
-                className="input-field"
-                name="addressLine1"
-                placeholder="Street address"
-                required
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-steel">
-                City
-              </span>
-              <input
-                className="input-field"
-                name="city"
-                defaultValue="Chicago"
-                required
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-steel">
-                ZIP
-              </span>
-              <input
-                className="input-field"
-                name="zip"
-                placeholder="60614"
-                required
-              />
-            </label>
-          </div>
+          <AddressAutocomplete showApt={false} showState={false} />
 
           {state.error ? (
             <p className="text-sm text-danger" role="alert">
