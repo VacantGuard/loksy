@@ -22,7 +22,7 @@ export const PRICING = {
   conversionFeeNote:
     "$5 to bring a lockbox you already own onto Loksy as a virtual lock. With membership: $5 only. Without membership: $5 + $40 install.",
   subscriptionLabel: "Loksy owner membership",
-  subscriptionAmount: 29,
+  subscriptionAmount: 7,
   subscriptionPeriod: "month" as const,
   subscriptionNote:
     "Monthly membership for the owner terminal, live codes, virtual keys, free lock relocations, and $5 lockbox conversions.",
