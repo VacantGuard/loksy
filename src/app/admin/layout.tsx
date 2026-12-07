@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { headers } from "next/headers";
 import { AdminNav } from "@/components/admin-nav";
 import { requireAdmin } from "@/lib/auth";
 
@@ -27,12 +26,10 @@ export default function AdminLayout({
 
 async function AdminShell({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
-  const headerList = await headers();
-  const pathname = headerList.get("x-pathname") || "/admin";
 
   return (
     <>
-      <AdminNav admin={admin} pathname={pathname} />
+      <AdminNav admin={admin} />
       <div className="flex-1 px-5 py-8 md:px-8 md:py-10">{children}</div>
     </>
   );

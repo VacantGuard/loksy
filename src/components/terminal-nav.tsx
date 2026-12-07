@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { logout } from "@/app/actions/auth";
 import type { Owner } from "@/lib/auth";
 
@@ -11,13 +14,16 @@ const LINKS = [
   { href: "/terminal/billing", label: "Billing" },
 ] as const;
 
-export function TerminalNav({
-  owner,
-  pathname,
-}: {
-  owner: Owner;
-  pathname: string;
-}) {
+function isActive(pathname: string, href: string) {
+  if (href === "/terminal") {
+    return pathname === "/terminal" || pathname.startsWith("/terminal/boxes");
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function TerminalNav({ owner }: { owner: Owner }) {
+  const pathname = usePathname() || "/terminal";
+
   return (
     <aside className="flex w-full flex-col border-b border-steel/10 bg-ink text-white lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:border-steel/30">
       <div className="flex items-center justify-between px-5 py-5 lg:block">
@@ -29,13 +35,7 @@ export function TerminalNav({
 
       <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
         {LINKS.map((link) => {
-          const active =
-            link.href === "/terminal"
-              ? pathname === "/terminal" || pathname.startsWith("/terminal/boxes")
-              : link.href === "/terminal/schedule"
-                ? pathname === "/terminal/schedule" ||
-                  pathname.startsWith("/terminal/schedule/")
-                : pathname === link.href || pathname.startsWith(`${link.href}/`);
+          const active = isActive(pathname, link.href);
           return (
             <Link
               key={link.href}
