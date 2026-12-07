@@ -46,7 +46,7 @@ export default async function HomePage() {
         </div>
         <SiteHeader tone="light" />
 
-        <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-4 pb-[max(4rem,env(safe-area-inset-bottom))] pt-24 sm:px-5 sm:pb-16 sm:pt-28 md:justify-center md:px-8 md:pb-24 md:pt-24">
+        <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-start px-4 pb-16 pt-24 sm:px-5 sm:pb-20 sm:pt-28 md:px-8 md:pb-24 md:pt-28">
           <div className="animate-rise">
             <BrandLogo href={false} size="hero" priority />
           </div>

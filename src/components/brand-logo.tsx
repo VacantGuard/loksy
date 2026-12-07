@@ -16,7 +16,7 @@ const SIZES = {
   nav: { box: "h-11 w-11 sm:h-12 sm:w-12", px: 48 },
   sidebar: { box: "h-14 w-14", px: 56 },
   footer: { box: "h-16 w-16", px: 64 },
-  hero: { box: "h-32 w-32 sm:h-40 sm:w-40 md:h-48 md:w-48", px: 192 },
+  hero: { box: "h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32", px: 128 },
 } as const;
 
 export function BrandLogo({
