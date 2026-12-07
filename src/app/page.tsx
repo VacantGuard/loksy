@@ -50,12 +50,12 @@ export default async function HomePage() {
           <div className="animate-rise">
             <BrandLogo href={false} size="hero" onDark priority />
           </div>
-          <h1 className="animate-rise-delay mt-5 max-w-xl text-xl font-semibold leading-tight text-white sm:text-3xl md:text-4xl">
-            Virtual locks for every Chicago address you manage.
+          <h1 className="animate-rise-delay mt-5 max-w-2xl text-xl font-semibold leading-tight text-white sm:text-3xl md:text-4xl">
+            Chicago&apos;s #1 option for lockbox management.
           </h1>
-          <p className="animate-rise-delay-2 mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-base md:text-lg">
-            Buy a digital lock, mint live codes, and hand out virtual keys from one
-            owner terminal — built for locals, not a multi-service marketplace.
+          <p className="animate-rise-delay-2 mt-4 max-w-lg text-sm leading-relaxed text-white/75 sm:text-base md:text-lg">
+            We install lockboxes so you don&apos;t have to — and manage them for
+            you with live codes and virtual keys from one owner terminal.
           </p>
           <div className="animate-rise-delay-2 btn-row-mobile mt-8 flex flex-wrap gap-3 sm:flex-row">
             <a href="#schedule" className="btn-primary cta-pulse">
