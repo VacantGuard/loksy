@@ -18,6 +18,7 @@ export default async function SupportPage() {
       <h1 className="font-display text-3xl font-bold text-ink">Support</h1>
       <p className="mt-2 text-sm text-slate">
         Request service on a lockbox — code issues, remounts, replacements.
+        Submissions go straight to Loksy ops in the admin terminal.
       </p>
 
       <div className="mt-8">

@@ -7,6 +7,7 @@ import {
   addKeyHolder,
   createInstallRequest,
   createSupportRequest,
+  getLockbox,
   removeKeyHolder,
   updateInstallRequestStatus,
   updateLockboxStatus,
@@ -20,6 +21,18 @@ export type ActionState = {
   error?: string;
   success?: string;
 };
+
+function revalidateOwnerAdminSurfaces() {
+  revalidatePath("/terminal");
+  revalidatePath("/terminal/schedule");
+  revalidatePath("/terminal/support");
+  revalidatePath("/admin");
+  revalidatePath("/admin/installs");
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin/support");
+  revalidatePath("/admin/customers");
+  revalidatePath("/admin/lockboxes");
+}
 
 export async function requestInstall(
   _prev: ActionState,
@@ -62,8 +75,7 @@ export async function requestInstall(
     preferredWindow,
   });
 
-  revalidatePath("/terminal");
-  revalidatePath("/terminal/schedule");
+  revalidateOwnerAdminSurfaces();
   redirect(`/terminal/schedule`);
 }
 
@@ -113,8 +125,7 @@ export async function setInstallStatus(
 ): Promise<void> {
   const owner = await requireOwnerForAction();
   await updateInstallRequestStatus(owner.id, requestId, status);
-  revalidatePath("/terminal");
-  revalidatePath("/terminal/schedule");
+  revalidateOwnerAdminSurfaces();
 }
 
 export async function addAccessCode(
@@ -179,12 +190,21 @@ export async function submitSupport(
     lockboxId: lockboxId || undefined,
   });
 
+  const box = lockboxId ? await getLockbox(owner.id, lockboxId) : null;
+
   await notifySupportReceived({
     ownerEmail: owner.email,
     ownerName: owner.name,
     subject,
+    message,
+    lockboxLabel: box
+      ? `${box.label} — ${box.addressLine1}`
+      : undefined,
   });
 
-  revalidatePath("/terminal/support");
-  return { success: "Support request submitted. We'll follow up by email." };
+  revalidateOwnerAdminSurfaces();
+  return {
+    success:
+      "Support request sent to Loksy ops. Track status here — we'll also email you.",
+  };
 }

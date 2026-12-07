@@ -77,7 +77,7 @@ export function listIntegrationStatuses(): IntegrationStatus[] {
       missing: email.missing,
       note: email.configured
         ? `Sending as ${email.from}`
-        : "Transactional email (install confirmations, support replies).",
+        : "Transactional email (owner + admin: installs, support).",
     },
     {
       id: "sms",

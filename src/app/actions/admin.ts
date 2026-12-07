@@ -3,9 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { requireAdminForAction } from "@/lib/auth";
 import {
+  findUserById,
+  listAllSupportRequests,
   updateInstallRequestStatusAsAdmin,
   updateSupportStatusAsAdmin,
 } from "@/lib/db";
+import {
+  notifyOwnerInstallStatus,
+  notifyOwnerSupportStatus,
+} from "@/lib/integrations/notify";
 
 function revalidateAdminBusiness() {
   revalidatePath("/admin");
@@ -26,7 +32,18 @@ export async function setAdminInstallStatus(
   status: "scheduled" | "completed" | "canceled",
 ): Promise<void> {
   await requireAdminForAction();
-  await updateInstallRequestStatusAsAdmin(requestId, status);
+  const updated = await updateInstallRequestStatusAsAdmin(requestId, status);
+  if (updated && (status === "completed" || status === "canceled")) {
+    const owner = await findUserById(updated.ownerId);
+    if (owner) {
+      await notifyOwnerInstallStatus({
+        ownerEmail: owner.email,
+        ownerName: owner.name,
+        address: `${updated.addressLine1}, ${updated.city}, ${updated.state} ${updated.zip}`,
+        status,
+      });
+    }
+  }
   revalidateAdminBusiness();
 }
 
@@ -35,6 +52,23 @@ export async function setAdminSupportStatus(
   status: "open" | "in_progress" | "resolved",
 ): Promise<void> {
   await requireAdminForAction();
-  await updateSupportStatusAsAdmin(requestId, status);
+  const before = (await listAllSupportRequests()).find((r) => r.id === requestId);
+  const updated = await updateSupportStatusAsAdmin(requestId, status);
+  if (
+    updated &&
+    before &&
+    before.status !== status &&
+    (status === "in_progress" || status === "resolved")
+  ) {
+    const owner = await findUserById(updated.ownerId);
+    if (owner) {
+      await notifyOwnerSupportStatus({
+        ownerEmail: owner.email,
+        ownerName: owner.name,
+        subject: updated.subject,
+        status,
+      });
+    }
+  }
   revalidateAdminBusiness();
 }

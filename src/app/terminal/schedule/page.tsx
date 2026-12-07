@@ -43,7 +43,8 @@ export default async function SchedulePage() {
             Scheduled installs
           </h1>
           <p className="mt-2 text-sm text-slate">
-            Upcoming Loksy install jobs and past appointments on your account.
+            Upcoming jobs sync to Loksy ops; status updates show here when
+            admins complete or cancel them.
           </p>
         </div>
         <Link href="/terminal/install" className="btn-primary !px-4 !py-2.5 text-sm">

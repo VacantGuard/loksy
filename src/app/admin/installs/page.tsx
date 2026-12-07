@@ -35,7 +35,8 @@ export default async function AdminInstallsPage() {
     <div className="mx-auto max-w-4xl">
       <h1 className="font-display text-3xl font-bold text-ink">Install requests</h1>
       <p className="mt-2 text-sm text-slate">
-        All scheduled Loksy installs across owner accounts.
+        Live queue from owner terminal install requests. Completing or canceling
+        emails the owner and updates their schedule.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-4 text-sm">

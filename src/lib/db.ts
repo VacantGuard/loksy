@@ -571,6 +571,13 @@ export async function listAllUsers(): Promise<User[]> {
   return store.users;
 }
 
+export async function listAdminEmails(): Promise<string[]> {
+  const store = await getStore();
+  return store.users
+    .filter((u) => u.role === "admin")
+    .map((u) => u.email);
+}
+
 export async function updateInstallRequestStatusAsAdmin(
   id: string,
   status: InstallRequest["status"],
