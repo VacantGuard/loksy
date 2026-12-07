@@ -62,7 +62,8 @@ export async function signup(
       revalidatePath("/admin");
       revalidatePath("/admin/installs");
       revalidatePath("/admin/orders");
-      redirectTo = `/terminal/boxes/${lockbox.id}`;
+      revalidatePath("/terminal/billing");
+      redirectTo = `/terminal/billing?purchase=1&box=${encodeURIComponent(lockbox.id)}`;
     }
   } catch (err) {
     return {

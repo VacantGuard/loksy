@@ -8,7 +8,10 @@ import {
   createInstallRequest,
   createSupportRequest,
   getLockbox,
+  listLockboxes,
+  relocateLockbox,
   removeKeyHolder,
+  removeLockbox,
   updateInstallRequestStatus,
   updateLockboxStatus,
 } from "@/lib/db";
@@ -54,7 +57,10 @@ export async function requestInstall(
     return { error: "Address, city, ZIP, date, and time window are required." };
   }
 
-  await createInstallRequest({
+  const existingBoxes = await listLockboxes(owner.id);
+  const needsPurchase = existingBoxes.length === 0;
+
+  const { lockbox } = await createInstallRequest({
     ownerId: owner.id,
     addressLine1,
     addressLine2: addressLine2 || undefined,
@@ -76,7 +82,82 @@ export async function requestInstall(
   });
 
   revalidateOwnerAdminSurfaces();
-  redirect(`/terminal/schedule`);
+  if (needsPurchase) {
+    revalidatePath("/terminal/billing");
+    redirect(
+      `/terminal/billing?purchase=1&box=${encodeURIComponent(lockbox.id)}`,
+    );
+  }
+
+  redirect(`/terminal/boxes/${lockbox.id}`);
+}
+
+export async function relocateOwnedLockbox(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const owner = await requireOwnerForAction();
+  const lockboxId = String(formData.get("lockboxId") || "").trim();
+  const addressLine1 = String(formData.get("addressLine1") || "").trim();
+  const addressLine2 = String(formData.get("addressLine2") || "").trim();
+  const city = String(formData.get("city") || "").trim();
+  const state = String(formData.get("state") || "IL").trim();
+  const zip = String(formData.get("zip") || "").trim();
+  const preferredDate = String(formData.get("preferredDate") || "").trim();
+  const preferredWindow = String(formData.get("preferredWindow") || "").trim();
+  const notes = String(formData.get("notes") || "").trim();
+  const label = String(formData.get("label") || "").trim();
+
+  if (
+    !lockboxId ||
+    !addressLine1 ||
+    !city ||
+    !zip ||
+    !preferredDate ||
+    !preferredWindow
+  ) {
+    return { error: "Address, city, ZIP, date, and time window are required." };
+  }
+
+  const result = await relocateLockbox({
+    ownerId: owner.id,
+    lockboxId,
+    addressLine1,
+    addressLine2: addressLine2 || undefined,
+    city,
+    state,
+    zip,
+    preferredDate,
+    preferredWindow,
+    notes: notes || undefined,
+    label: label || undefined,
+  });
+
+  if (!result) {
+    return { error: "Lockbox not found." };
+  }
+
+  await notifyInstallScheduled({
+    ownerEmail: owner.email,
+    ownerName: owner.name,
+    address: `${addressLine1}, ${city}, ${state} ${zip}`,
+    preferredDate,
+    preferredWindow,
+  });
+
+  revalidateOwnerAdminSurfaces();
+  revalidatePath(`/terminal/boxes/${lockboxId}`);
+  redirect(`/terminal/boxes/${lockboxId}?relocated=1`);
+}
+
+export async function removeOwnedLockbox(formData: FormData): Promise<void> {
+  const owner = await requireOwnerForAction();
+  const lockboxId = String(formData.get("lockboxId") || "").trim();
+  if (!lockboxId) return;
+
+  await removeLockbox(owner.id, lockboxId);
+  revalidateOwnerAdminSurfaces();
+  redirect("/terminal");
 }
 
 export async function schedulePublicInstall(

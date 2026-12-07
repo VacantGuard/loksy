@@ -21,7 +21,13 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function TerminalNav({ owner }: { owner: Owner }) {
+export function TerminalNav({
+  owner,
+  boxCount = 0,
+}: {
+  owner: Owner;
+  boxCount?: number;
+}) {
   const pathname = usePathname() || "/terminal";
 
   return (
@@ -33,6 +39,9 @@ export function TerminalNav({ owner }: { owner: Owner }) {
           </Link>
           <p className="hidden text-xs text-white/55 lg:mt-2 lg:block">
             Owner terminal
+          </p>
+          <p className="mt-1 text-xs text-brass-soft lg:mt-2">
+            {boxCount} lock{boxCount === 1 ? "" : "s"} owned
           </p>
         </div>
         <form action={logout} className="lg:hidden">
