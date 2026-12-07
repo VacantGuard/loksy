@@ -1,10 +1,34 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const light = tone === "light";
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const linkClass = light
+    ? "text-slate hover:text-ink"
+    : "text-white/75 hover:text-white";
+
   return (
     <header
-      className={`absolute inset-x-0 top-0 z-20 ${light ? "text-ink" : "text-white"}`}
+      className={`fixed inset-x-0 top-0 z-30 transition duration-300 ${
+        scrolled
+          ? light
+            ? "border-b border-steel/10 bg-loksy-white/90 text-ink backdrop-blur-md"
+            : "border-b border-white/10 bg-ink/75 text-white backdrop-blur-md"
+          : light
+            ? "text-ink"
+            : "text-white"
+      }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:gap-3 sm:px-5 sm:py-5 md:px-8">
         <Link
@@ -14,16 +38,13 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
           Loksy
         </Link>
         <nav className="flex min-w-0 items-center gap-2 text-sm font-medium sm:gap-3 md:gap-6">
-          <a
-            href="/#how"
-            className={`hidden sm:inline ${light ? "text-slate hover:text-ink" : "text-white/75 hover:text-white"}`}
-          >
+          <a href="/#capabilities" className={`hidden md:inline ${linkClass}`}>
+            Capabilities
+          </a>
+          <a href="/#how" className={`hidden sm:inline ${linkClass}`}>
             How it works
           </a>
-          <Link
-            href="/login"
-            className={`shrink-0 ${light ? "text-slate hover:text-ink" : "text-white/75 hover:text-white"}`}
-          >
+          <Link href="/login" className={`shrink-0 ${linkClass}`}>
             <span className="sm:hidden">Sign in</span>
             <span className="hidden sm:inline">Owner sign in</span>
           </Link>
