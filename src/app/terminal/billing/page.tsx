@@ -58,7 +58,7 @@ export default async function BillingPage({
           ? isAdditional
             ? "Your new lock is reserved — pay the one-time $5 fee to add it to your account."
             : "Your new lock is reserved — complete purchase to keep it live on your account."
-          : "First lock uses activation pricing; each additional lock is a one-time $5 fee. Monthly owner plan is separate."}
+          : "First lock uses activation pricing; each new lock is $5. Membership includes free relocation of locks you already own."}
       </p>
 
       <p className="mt-4 text-sm text-steel">
@@ -129,7 +129,7 @@ export default async function BillingPage({
           </p>
           <p className="mt-2 text-sm text-slate">{PRICING.additionalBoxNote}</p>
         </div>
-        <div className="border border-steel/10 bg-loksy-white p-5 md:col-span-2">
+        <div className="border border-steel/10 bg-loksy-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-fog">
             {PRICING.subscriptionLabel}
           </p>
@@ -147,6 +147,13 @@ export default async function BillingPage({
               ? " — using one-time placeholder amount until Price IDs are set."
               : null}
           </p>
+        </div>
+        <div className="border border-steel/10 bg-loksy-white p-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-fog">
+            {PRICING.relocationBenefitLabel}
+          </p>
+          <p className="font-display mt-2 text-3xl font-bold text-ink">Included</p>
+          <p className="mt-2 text-sm text-slate">{PRICING.relocationBenefitNote}</p>
         </div>
       </div>
 

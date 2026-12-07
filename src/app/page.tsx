@@ -206,12 +206,13 @@ export default function HomePage() {
             Pricing
           </p>
           <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
-            Activate once, add more for $5, subscribe to stay live.
+            Activate once, add more for $5, membership relocates free.
           </h2>
           <p className="mt-3 max-w-xl text-slate">
-            First lock uses activation pricing; each additional lock is a one-time $5 fee.
+            First lock uses activation pricing; each new lock is $5. Membership
+            includes free relocation of locks you already own.
           </p>
-          <div className="mt-10 grid gap-8 md:grid-cols-3">
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
                 {PRICING.flatFeeLabel}
@@ -241,6 +242,17 @@ export default function HomePage() {
                 </span>
               </p>
               <p className="mt-2 text-sm text-slate">{PRICING.subscriptionNote}</p>
+            </div>
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-fog">
+                {PRICING.relocationBenefitLabel}
+              </p>
+              <p className="font-display mt-2 text-4xl font-bold text-ink">
+                Included
+              </p>
+              <p className="mt-2 text-sm text-slate">
+                {PRICING.relocationBenefitNote}
+              </p>
             </div>
           </div>
           <a href="#schedule" className="btn-primary mt-10 inline-flex">

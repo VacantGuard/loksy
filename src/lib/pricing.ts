@@ -7,12 +7,15 @@ export const PRICING = {
   additionalBoxLabel: "Additional virtual lock",
   additionalBoxAmount: 5,
   additionalBoxNote:
-    "One-time $5 fee each time you add another virtual lock you already own.",
-  subscriptionLabel: "Loksy owner plan",
+    "One-time $5 fee each time you buy another virtual lock for a new address.",
+  subscriptionLabel: "Loksy owner membership",
   subscriptionAmount: 29,
   subscriptionPeriod: "month" as const,
   subscriptionNote:
-    "Placeholder — monthly plan for the owner terminal, live codes, and virtual keys.",
+    "Monthly membership for the owner terminal, live codes, virtual keys, and free lock relocations.",
+  relocationBenefitLabel: "Free lock relocation",
+  relocationBenefitNote:
+    "Included with membership — move a lock you already own to a new Chicago address at no extra charge.",
   currency: "USD",
 } as const;
 
