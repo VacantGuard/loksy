@@ -8,6 +8,7 @@ import {
   createInstallRequest,
   createSupportRequest,
   removeKeyHolder,
+  updateInstallRequestStatus,
   updateLockboxStatus,
 } from "@/lib/db";
 
@@ -50,7 +51,8 @@ export async function requestInstall(
   });
 
   revalidatePath("/terminal");
-  redirect(`/terminal/boxes/${lockbox.id}`);
+  revalidatePath("/terminal/schedule");
+  redirect(`/terminal/schedule`);
 }
 
 export async function schedulePublicInstall(
@@ -89,7 +91,18 @@ export async function setBoxStatus(
   const owner = await requireOwnerForAction();
   await updateLockboxStatus(owner.id, lockboxId, status);
   revalidatePath("/terminal");
+  revalidatePath("/terminal/schedule");
   revalidatePath(`/terminal/boxes/${lockboxId}`);
+}
+
+export async function setInstallStatus(
+  requestId: string,
+  status: "scheduled" | "completed" | "canceled",
+): Promise<void> {
+  const owner = await requireOwnerForAction();
+  await updateInstallRequestStatus(owner.id, requestId, status);
+  revalidatePath("/terminal");
+  revalidatePath("/terminal/schedule");
 }
 
 export async function addAccessCode(

@@ -29,10 +29,14 @@ export function LoginForm() {
         </p>
       ) : null}
       <button type="submit" className="btn-lake w-full" disabled={pending}>
-        {pending ? "Signing in…" : "Sign in to owner terminal"}
+        {pending ? "Signing in…" : "Sign in"}
       </button>
       <p className="text-sm text-fog">
-        Demo: <code className="text-steel">owner@loksy.demo</code> /{" "}
+        Owner demo: <code className="text-steel">owner@loksy.demo</code> /{" "}
+        <code className="text-steel">demo1234</code>
+      </p>
+      <p className="text-sm text-fog">
+        Admin demo: <code className="text-steel">admin@loksy.demo</code> /{" "}
         <code className="text-steel">demo1234</code>
       </p>
       <p className="text-sm text-fog">

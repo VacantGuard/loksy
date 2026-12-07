@@ -1,10 +1,13 @@
 export type LockboxStatus = "ordered" | "installed" | "active";
 
+export type UserRole = "owner" | "admin";
+
 export type User = {
   id: string;
   email: string;
   name: string;
   passwordHash: string;
+  role: UserRole;
   createdAt: string;
 };
 
@@ -48,6 +51,7 @@ export type SupportRequest = {
 export type InstallRequest = {
   id: string;
   ownerId: string;
+  lockboxId?: string;
   addressLine1: string;
   addressLine2?: string;
   city: string;

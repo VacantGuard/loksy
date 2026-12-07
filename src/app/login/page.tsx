@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth-form";
-import { getCurrentOwner } from "@/lib/auth";
+import { getCurrentAccount } from "@/lib/auth";
 
 export const metadata = {
-  title: "Owner sign in",
+  title: "Sign in",
 };
 
 export const instant = false;
@@ -17,9 +17,9 @@ export default function LoginPage() {
         <Link href="/" className="font-display text-2xl font-bold text-ink">
           Loksy
         </Link>
-        <h1 className="mt-6 text-2xl font-semibold text-ink">Owner sign in</h1>
+        <h1 className="mt-6 text-2xl font-semibold text-ink">Sign in</h1>
         <p className="mt-2 text-sm text-slate">
-          Email and password access for the account owner only.
+          Owner terminal for customers. Admin terminal for Loksy ops.
         </p>
         <div className="mt-8 rounded-xl border border-steel/10 bg-loksy-white p-6 shadow-[0_20px_50px_-35px_rgba(16,20,26,0.5)]">
           <Suspense fallback={<p className="text-sm text-fog">Loading…</p>}>
@@ -32,7 +32,8 @@ export default function LoginPage() {
 }
 
 async function LoginGate() {
-  const owner = await getCurrentOwner();
-  if (owner) redirect("/terminal");
+  const account = await getCurrentAccount();
+  if (account?.role === "admin") redirect("/admin");
+  if (account?.role === "owner") redirect("/terminal");
   return <LoginForm />;
 }
