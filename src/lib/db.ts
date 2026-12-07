@@ -49,6 +49,7 @@ async function seedStore(): Promise<StoreData> {
         name: "Demo Owner",
         passwordHash,
         role: "owner",
+        membershipActive: true,
         createdAt: now,
       },
       {
@@ -307,6 +308,29 @@ export async function createUser(input: {
   return user;
 }
 
+export async function ownerHasMembership(ownerId: string): Promise<boolean> {
+  const store = await getStore();
+  const user = store.users.find((u) => u.id === ownerId);
+  if (user?.membershipActive) return true;
+  return store.orders.some(
+    (o) =>
+      o.ownerId === ownerId &&
+      o.kind === "subscription" &&
+      o.status === "fulfilled",
+  );
+}
+
+export async function setOwnerMembership(
+  ownerId: string,
+  active: boolean,
+): Promise<void> {
+  const store = await getStore();
+  const user = store.users.find((u) => u.id === ownerId);
+  if (!user || user.role !== "owner") return;
+  user.membershipActive = active;
+  await saveStore(store);
+}
+
 export async function listLockboxes(ownerId: string): Promise<Lockbox[]> {
   const store = await getStore();
   return store.lockboxes
@@ -334,8 +358,12 @@ export async function createInstallRequest(input: {
   preferredWindow: string;
   notes?: string;
   label?: string;
-  /** New locks: lockbox market value + install fee ($90). */
-  feeKind?: "activation" | "additional";
+  /**
+   * activation/additional: lockbox + install ($90).
+   * convert: $5 with membership, or $5 + $40 install without.
+   */
+  feeKind?: "activation" | "additional" | "convert";
+  hasMembership?: boolean;
 }): Promise<{ request: InstallRequest; lockbox: Lockbox }> {
   const store = await getStore();
   const now = new Date().toISOString();
@@ -344,8 +372,29 @@ export async function createInstallRequest(input: {
     (store.lockboxes.some((b) => b.ownerId === input.ownerId)
       ? "additional"
       : "activation");
-  const orderAmount = PRICING.lockboxAmount + PRICING.installFeeAmount;
-  const orderDescription = `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel} · ${input.label?.trim() || input.addressLine1.trim()}`;
+  const hasMembership =
+    input.hasMembership ??
+    (Boolean(
+      store.users.find((u) => u.id === input.ownerId)?.membershipActive,
+    ) ||
+      store.orders.some(
+        (o) =>
+          o.ownerId === input.ownerId &&
+          o.kind === "subscription" &&
+          o.status === "fulfilled",
+      ));
+  const orderAmount =
+    feeKind === "convert"
+      ? hasMembership
+        ? PRICING.conversionFeeAmount
+        : PRICING.conversionFeeAmount + PRICING.installFeeAmount
+      : PRICING.lockboxAmount + PRICING.installFeeAmount;
+  const orderDescription =
+    feeKind === "convert"
+      ? hasMembership
+        ? `${PRICING.conversionFeeLabel} · ${input.label?.trim() || input.addressLine1.trim()}`
+        : `${PRICING.conversionFeeLabel} + ${PRICING.installFeeLabel} · ${input.label?.trim() || input.addressLine1.trim()}`
+      : `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel} · ${input.label?.trim() || input.addressLine1.trim()}`;
 
   const lockboxId = randomUUID();
 

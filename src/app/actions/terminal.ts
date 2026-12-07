@@ -9,6 +9,7 @@ import {
   createSupportRequest,
   getLockbox,
   listLockboxes,
+  ownerHasMembership,
   relocateLockbox,
   removeKeyHolder,
   removeLockbox,
@@ -57,8 +58,15 @@ export async function requestInstall(
     return { error: "Address, city, ZIP, date, and time window are required." };
   }
 
+  const placement = String(formData.get("placement") || "new").trim();
   const existingBoxes = await listLockboxes(owner.id);
-  const feeKind = existingBoxes.length === 0 ? "activation" : "additional";
+  const hasMembership = await ownerHasMembership(owner.id);
+  const feeKind =
+    placement === "convert"
+      ? "convert"
+      : existingBoxes.length === 0
+        ? "activation"
+        : "additional";
 
   const { lockbox } = await createInstallRequest({
     ownerId: owner.id,
@@ -72,6 +80,7 @@ export async function requestInstall(
     notes: notes || undefined,
     label: label || undefined,
     feeKind,
+    hasMembership,
   });
 
   await notifyInstallScheduled({
@@ -85,7 +94,11 @@ export async function requestInstall(
   revalidateOwnerAdminSurfaces();
   revalidatePath("/terminal/billing");
   const purchase =
-    feeKind === "additional" ? "additional" : "1";
+    feeKind === "convert"
+      ? "convert"
+      : feeKind === "additional"
+        ? "additional"
+        : "1";
   redirect(
     `/terminal/billing?purchase=${purchase}&box=${encodeURIComponent(lockbox.id)}`,
   );

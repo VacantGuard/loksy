@@ -1,5 +1,5 @@
 import { requireOwner } from "@/lib/auth";
-import { listLockboxes } from "@/lib/db";
+import { listLockboxes, ownerHasMembership } from "@/lib/db";
 import { InstallForm } from "./install-form";
 
 export const metadata = {
@@ -9,12 +9,14 @@ export const metadata = {
 export default async function InstallRequestPage() {
   const owner = await requireOwner();
   const boxes = await listLockboxes(owner.id);
+  const hasMembership = await ownerHasMembership(owner.id);
   const needsPurchase = boxes.length === 0;
 
   return (
     <InstallForm
       needsPurchase={needsPurchase}
       existingCount={boxes.length}
+      hasMembership={hasMembership}
       ownedLocks={boxes.map((box) => ({
         id: box.id,
         label: box.label,

@@ -17,22 +17,33 @@ export const PRICING = {
   additionalBoxAmount: 90,
   additionalBoxNote:
     "Same as a new lock: $50 for the lockbox at market value + $40 install ($90 total).",
+  conversionFeeLabel: "Convert owned lockbox",
+  conversionFeeAmount: 5,
+  conversionFeeNote:
+    "$5 to bring a lockbox you already own onto Loksy as a virtual lock. With membership: $5 only. Without membership: $5 + $40 install.",
   subscriptionLabel: "Loksy owner membership",
   subscriptionAmount: 29,
   subscriptionPeriod: "month" as const,
   subscriptionNote:
-    "Monthly membership for the owner terminal, live codes, virtual keys, and free lock relocations.",
+    "Monthly membership for the owner terminal, live codes, virtual keys, free lock relocations, and $5 lockbox conversions.",
   relocationBenefitLabel: "Free lock relocation",
   relocationBenefitNote:
-    "Included with membership — move a lockbox you already own to a new Chicago address at no extra charge.",
+    "Included with membership — move a Loksy lock you already own to a new Chicago address at no extra charge.",
   currency: "USD",
 } as const;
 
-export type CheckoutKind = "activation" | "additional";
+export type CheckoutKind = "activation" | "additional" | "convert";
 
 /** Total due for buying + installing a new lockbox. */
 export function newLockTotal(): number {
   return PRICING.lockboxAmount + PRICING.installFeeAmount;
+}
+
+/** Convert an owner-supplied lockbox into a Loksy virtual lock. */
+export function convertLockTotal(hasMembership: boolean): number {
+  return hasMembership
+    ? PRICING.conversionFeeAmount
+    : PRICING.conversionFeeAmount + PRICING.installFeeAmount;
 }
 
 export function formatMoney(amount: number): string {

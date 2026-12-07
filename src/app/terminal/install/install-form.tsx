@@ -8,7 +8,12 @@ import {
   type ActionState,
 } from "@/app/actions/terminal";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
-import { formatMoney, newLockTotal, PRICING } from "@/lib/pricing";
+import {
+  convertLockTotal,
+  formatMoney,
+  newLockTotal,
+  PRICING,
+} from "@/lib/pricing";
 
 function addDays(d: Date, n: number) {
   const next = new Date(d);
@@ -38,18 +43,20 @@ type OwnedLockOption = {
   zip: string;
 };
 
-type Mode = "new" | "owned";
+type Mode = "new" | "owned" | "convert";
 
 export function InstallForm({
   needsPurchase,
   existingCount,
+  hasMembership,
   ownedLocks,
 }: {
   needsPurchase: boolean;
   existingCount: number;
+  hasMembership: boolean;
   ownedLocks: OwnedLockOption[];
 }) {
-  const [mode, setMode] = useState<Mode>(needsPurchase ? "new" : "new");
+  const [mode, setMode] = useState<Mode>("new");
   const [ownedLockId, setOwnedLockId] = useState(ownedLocks[0]?.id || "");
   const [selected, setSelected] = useState("");
   const [min, setMin] = useState("");
@@ -64,11 +71,13 @@ export function InstallForm({
     FormData
   >(relocateOwnedLockbox, {});
 
-  const pending = newPending || ownedPending;
-  const state = mode === "owned" ? ownedState : newState;
-  const action = mode === "owned" ? ownedAction : newAction;
-  const selectedOwned = ownedLocks.find((box) => box.id === ownedLockId);
   const usingOwned = mode === "owned" && existingCount > 0;
+  const converting = mode === "convert";
+  const pending = newPending || ownedPending;
+  const state = usingOwned ? ownedState : newState;
+  const action = usingOwned ? ownedAction : newAction;
+  const selectedOwned = ownedLocks.find((box) => box.id === ownedLockId);
+  const convertTotal = convertLockTotal(hasMembership);
 
   useEffect(() => {
     const today = new Date();
@@ -89,45 +98,72 @@ export function InstallForm({
         </Link>
       </p>
       <h1 className="font-display mt-4 text-3xl font-bold text-ink">
-        {needsPurchase ? "Activate virtual lock" : "Add or relocate a lock"}
+        {needsPurchase ? "Activate virtual lock" : "Add, convert, or relocate"}
       </h1>
       <p className="mt-2 text-sm text-slate">
-        {needsPurchase
-          ? "Reserve your first digital lock for a Chicago address — after you activate, you'll continue to purchase."
-          : "Choose whether you're buying another lock or moving one you already own."}
+        Buy a new lockbox, convert a lockbox you already own into a Loksy
+        virtual lock, or relocate one already on your account.
       </p>
 
-      {existingCount > 0 ? (
-        <fieldset className="mt-6 space-y-3">
-          <legend className="text-sm font-semibold text-steel">
-            How are you placing this lock?
-          </legend>
-          <label
-            className={`flex cursor-pointer gap-3 rounded-md border px-4 py-3 ${
-              mode === "new"
-                ? "border-lake bg-lake/10"
-                : "border-steel/15 bg-loksy-white"
-            }`}
-          >
-            <input
-              type="radio"
-              name="placementMode"
-              value="new"
-              checked={mode === "new"}
-              onChange={() => setMode("new")}
-              className="mt-1"
-            />
-            <span>
-              <span className="block font-semibold text-ink">
-                Buy a new virtual lock
-              </span>
-              <span className="mt-1 block text-sm text-slate">
-                Buy a lockbox at market value ({formatMoney(PRICING.lockboxAmount)})
-                plus {formatMoney(PRICING.installFeeAmount)} install —{" "}
-                {formatMoney(newLockTotal())} total — then continue to checkout.
-              </span>
+      <fieldset className="mt-6 space-y-3">
+        <legend className="text-sm font-semibold text-steel">
+          How are you placing this lock?
+        </legend>
+        <label
+          className={`flex cursor-pointer gap-3 rounded-md border px-4 py-3 ${
+            mode === "new"
+              ? "border-lake bg-lake/10"
+              : "border-steel/15 bg-loksy-white"
+          }`}
+        >
+          <input
+            type="radio"
+            name="placementMode"
+            value="new"
+            checked={mode === "new"}
+            onChange={() => setMode("new")}
+            className="mt-1"
+          />
+          <span>
+            <span className="block font-semibold text-ink">
+              Buy a new virtual lock
             </span>
-          </label>
+            <span className="mt-1 block text-sm text-slate">
+              Lockbox at market value ({formatMoney(PRICING.lockboxAmount)}) +{" "}
+              {formatMoney(PRICING.installFeeAmount)} install ={" "}
+              {formatMoney(newLockTotal())}.
+            </span>
+          </span>
+        </label>
+        <label
+          className={`flex cursor-pointer gap-3 rounded-md border px-4 py-3 ${
+            mode === "convert"
+              ? "border-lake bg-lake/10"
+              : "border-steel/15 bg-loksy-white"
+          }`}
+        >
+          <input
+            type="radio"
+            name="placementMode"
+            value="convert"
+            checked={mode === "convert"}
+            onChange={() => setMode("convert")}
+            className="mt-1"
+          />
+          <span>
+            <span className="block font-semibold text-ink">
+              Convert a lockbox I already own
+            </span>
+            <span className="mt-1 block text-sm text-slate">
+              Bring your own lockbox onto Loksy for{" "}
+              {formatMoney(PRICING.conversionFeeAmount)}
+              {hasMembership
+                ? " with membership (install included)."
+                : ` + ${formatMoney(PRICING.installFeeAmount)} install without membership (${formatMoney(convertTotal)} total).`}
+            </span>
+          </span>
+        </label>
+        {existingCount > 0 ? (
           <label
             className={`flex cursor-pointer gap-3 rounded-md border px-4 py-3 ${
               mode === "owned"
@@ -145,33 +181,51 @@ export function InstallForm({
             />
             <span>
               <span className="block font-semibold text-ink">
-                Use a lock I already own
+                Relocate a Loksy lock I already have
               </span>
               <span className="mt-1 block text-sm text-slate">
-                Relocate an existing lock to a new address — free with your
-                Loksy membership.
+                Move a lock already on your account — free with membership.
               </span>
             </span>
           </label>
-        </fieldset>
-      ) : null}
+        ) : null}
+      </fieldset>
 
       {usingOwned ? (
         <div className="mt-4 border border-steel/10 bg-mist/30 px-4 py-3 text-sm text-steel">
           Membership includes free relocation. Unlock codes clear until the
           lock is live at the new address.
         </div>
-      ) : existingCount > 0 && mode === "new" ? (
+      ) : converting ? (
         <div className="mt-4 border border-lake/20 bg-lake/5 px-4 py-3 text-sm text-steel">
-          This creates a <strong className="text-ink">new</strong> lockbox and
-          charges{" "}
-          <strong className="text-ink">{formatMoney(newLockTotal())}</strong> at
-          checkout ({formatMoney(PRICING.lockboxAmount)} lockbox +{" "}
+          Conversion fee:{" "}
+          <strong className="text-ink">{formatMoney(convertTotal)}</strong>
+          {hasMembership
+            ? ` (${formatMoney(PRICING.conversionFeeAmount)} with membership — install covered).`
+            : ` (${formatMoney(PRICING.conversionFeeAmount)} conversion + ${formatMoney(PRICING.installFeeAmount)} install).`}{" "}
+          Membership status:{" "}
+          <strong className="text-ink">
+            {hasMembership ? "active" : "not active"}
+          </strong>
+          .
+        </div>
+      ) : (
+        <div className="mt-4 border border-lake/20 bg-lake/5 px-4 py-3 text-sm text-steel">
+          New lockbox total:{" "}
+          <strong className="text-ink">{formatMoney(newLockTotal())}</strong> (
+          {formatMoney(PRICING.lockboxAmount)} lockbox +{" "}
           {formatMoney(PRICING.installFeeAmount)} install).
         </div>
-      ) : null}
+      )}
 
       <form action={action} className="mt-8 space-y-4">
+        {!usingOwned ? (
+          <input
+            type="hidden"
+            name="placement"
+            value={converting ? "convert" : "new"}
+          />
+        ) : null}
         {usingOwned ? (
           <>
             <input type="hidden" name="lockboxId" value={ownedLockId} />
@@ -209,7 +263,13 @@ export function InstallForm({
             className="input-field"
             name="label"
             defaultValue={usingOwned ? selectedOwned?.label : undefined}
-            key={usingOwned ? `label-${ownedLockId}` : "label-new"}
+            key={
+              usingOwned
+                ? `label-${ownedLockId}`
+                : converting
+                  ? "label-convert"
+                  : "label-new"
+            }
             placeholder="e.g. Back door unit B"
           />
         </label>
@@ -261,7 +321,11 @@ export function InstallForm({
           <textarea
             className="input-field min-h-24"
             name="notes"
-            placeholder="Gate codes, mounting preference, contact on site…"
+            placeholder={
+              converting
+                ? "Describe the lockbox you already own, mounting location…"
+                : "Gate codes, mounting preference, contact on site…"
+            }
           />
         </label>
 
@@ -274,9 +338,7 @@ export function InstallForm({
         <button
           type="submit"
           className="btn-primary"
-          disabled={
-            pending || !selected || (usingOwned && !ownedLockId)
-          }
+          disabled={pending || !selected || (usingOwned && !ownedLockId)}
         >
           {pending
             ? usingOwned
@@ -284,9 +346,11 @@ export function InstallForm({
               : "Continuing to checkout…"
             : usingOwned
               ? "Relocate owned lock"
-              : needsPurchase
-                ? "Activate & purchase"
-                : `Buy new lock · ${formatMoney(newLockTotal())}`}
+              : converting
+                ? `Convert lockbox · ${formatMoney(convertTotal)}`
+                : needsPurchase
+                  ? `Activate · ${formatMoney(newLockTotal())}`
+                  : `Buy new lock · ${formatMoney(newLockTotal())}`}
         </button>
       </form>
     </div>

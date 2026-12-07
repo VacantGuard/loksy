@@ -206,13 +206,14 @@ export default function HomePage() {
             Pricing
           </p>
           <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
-            $50 lockbox + $40 install. Membership relocates free.
+            $50 lockbox + $40 install. Convert yours for $5.
           </h2>
           <p className="mt-3 max-w-xl text-slate">
-            You pay market value for the lockbox, plus a one-time install fee —
-            $90 total to get a lock live. Membership covers free relocation.
+            Buy a lockbox at market value, or convert one you already own for $5
+            with membership ($5 + $40 install without). Membership also includes
+            free relocation.
           </p>
-          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
                 {PRICING.lockboxLabel}
@@ -230,6 +231,15 @@ export default function HomePage() {
                 {formatMoney(PRICING.installFeeAmount)}
               </p>
               <p className="mt-2 text-sm text-slate">{PRICING.installFeeNote}</p>
+            </div>
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-fog">
+                {PRICING.conversionFeeLabel}
+              </p>
+              <p className="font-display mt-2 text-4xl font-bold text-ink">
+                {formatMoney(PRICING.conversionFeeAmount)}
+              </p>
+              <p className="mt-2 text-sm text-slate">{PRICING.conversionFeeNote}</p>
             </div>
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
@@ -259,9 +269,18 @@ export default function HomePage() {
             New lock total:{" "}
             <strong className="font-display text-lg text-ink">
               {formatMoney(PRICING.lockboxAmount + PRICING.installFeeAmount)}
+            </strong>
+            . Convert owned lockbox:{" "}
+            <strong className="font-display text-lg text-ink">
+              {formatMoney(PRICING.conversionFeeAmount)}
             </strong>{" "}
-            ({formatMoney(PRICING.lockboxAmount)} lockbox +{" "}
-            {formatMoney(PRICING.installFeeAmount)} install)
+            with membership, or{" "}
+            <strong className="font-display text-lg text-ink">
+              {formatMoney(
+                PRICING.conversionFeeAmount + PRICING.installFeeAmount,
+              )}
+            </strong>{" "}
+            without.
           </p>
           <a href="#schedule" className="btn-primary mt-10 inline-flex">
             Activate a virtual lock
