@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "name": "Loksy",
+  "description": "Chicago lockbox supply and install for individuals and businesses, with an owner-only management terminal.",
+  "url": "/",
+  "llms_txt": "/llms.txt",
+  "sitemap": "/sitemap.xml",
+  "primary_action": {
+    "name": "Schedule lockbox install",
+    "url": "/#schedule",
+    "description": "Book a Chicago lockbox install date and address."
+  },
+  "services": [
+    {
+      "name": "Lockbox supply and install",
+      "area_served": "Chicago, IL",
+      "url": "/#how"
+    }
+  ],
+  "audiences": ["individuals", "businesses", "landlords", "property owners"],
+  "not": [
+    "multi-service marketplace",
+    "Realtor MLS lockbox network",
+    "nationwide field-services platform"
+  ]
+}
