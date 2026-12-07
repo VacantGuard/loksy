@@ -56,9 +56,9 @@ export default async function BillingPage({
       <p className="mt-2 text-sm text-slate">
         {purchaseBox
           ? isAdditional
-            ? "Your new lock is reserved — pay the one-time $5 fee to add it to your account."
+            ? "Your new lock is reserved — pay the one-time $50 fee to add it to your account."
             : "Your new lock is reserved — complete purchase to keep it live on your account."
-          : "First lock uses activation pricing; each new lock is $5. Membership includes free relocation of locks you already own."}
+          : "First lock uses activation pricing; each new lock is $50. Membership includes free relocation of locks you already own."}
       </p>
 
       <p className="mt-4 text-sm text-steel">
@@ -99,7 +99,7 @@ export default async function BillingPage({
         <p className="mt-4 rounded-md border border-ok/20 bg-ok/10 px-3 py-2 text-sm text-ok">
           {params.checkout === "sample"
             ? params.fee === "additional"
-              ? "Sample $5 additional-lock fee completed — no charge (Stripe not connected)."
+              ? "Sample $50 additional-lock fee completed — no charge (Stripe not connected)."
               : "Sample checkout completed — no charge (Stripe not connected)."
             : "Payment flow returned successfully."}
         </p>

@@ -334,7 +334,7 @@ export async function createInstallRequest(input: {
   preferredWindow: string;
   notes?: string;
   label?: string;
-  /** First lock uses activation pricing; additional locks are $5 each. */
+  /** First lock uses activation pricing; additional locks are $50 each. */
   feeKind?: "activation" | "additional";
 }): Promise<{ request: InstallRequest; lockbox: Lockbox }> {
   const store = await getStore();
