@@ -98,6 +98,14 @@ export type Payment = {
   createdAt: string;
 };
 
+/** Admin-editable dollar amounts. Missing fields fall back to PRICING defaults. */
+export type PricingSettings = {
+  membershipAmount?: number;
+  lockboxAmount?: number;
+  installFeeAmount?: number;
+  conversionFeeAmount?: number;
+};
+
 export type StoreData = {
   users: User[];
   lockboxes: Lockbox[];
@@ -105,4 +113,7 @@ export type StoreData = {
   installRequests: InstallRequest[];
   orders: Order[];
   payments: Payment[];
+  settings?: {
+    pricing?: PricingSettings;
+  };
 };

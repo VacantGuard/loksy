@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/payments", label: "Payments" },
+  { href: "/admin/pricing", label: "Pricing" },
   { href: "/admin/installs", label: "Installs" },
   { href: "/admin/lockboxes", label: "Lockboxes" },
   { href: "/admin/customers", label: "Customers" },

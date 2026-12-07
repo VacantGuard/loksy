@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
 import {
+  getLivePricing,
   getLockbox,
   listLockboxes,
   ownerHasMembership,
@@ -9,7 +10,6 @@ import {
   convertLockTotal,
   formatMoney,
   newLockTotal,
-  PRICING,
   type CheckoutKind,
 } from "@/lib/pricing";
 import { getPaymentsConfig } from "@/lib/integrations/config";
@@ -36,7 +36,10 @@ export default async function BillingPage({
   const boxes = await listLockboxes(owner.id);
   const boxCount = boxes.length;
   const payments = getPaymentsConfig();
-  const hasMembership = await ownerHasMembership(owner.id);
+  const [hasMembership, pricing] = await Promise.all([
+    ownerHasMembership(owner.id),
+    getLivePricing(),
+  ]);
 
   const checkoutKind: CheckoutKind | null =
     params.purchase === "additional"
@@ -54,8 +57,8 @@ export default async function BillingPage({
 
   const isConvert = checkoutKind === "convert";
   const dueNow = isConvert
-    ? convertLockTotal(hasMembership)
-    : newLockTotal();
+    ? convertLockTotal(hasMembership, pricing)
+    : newLockTotal(pricing);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -70,10 +73,10 @@ export default async function BillingPage({
         {purchaseBox
           ? isConvert
             ? hasMembership
-              ? `Pay ${formatMoney(PRICING.conversionFeeAmount)} to convert your lockbox — membership covers install.`
-              : `Pay ${formatMoney(PRICING.conversionFeeAmount)} conversion + ${formatMoney(PRICING.installFeeAmount)} install (${formatMoney(dueNow)}). Membership would drop this to ${formatMoney(PRICING.conversionFeeAmount)}.`
-            : `Your lock is reserved — pay ${formatMoney(PRICING.lockboxAmount)} for the lockbox (market value) plus ${formatMoney(PRICING.installFeeAmount)} install (${formatMoney(dueNow)} total).`
-          : `New locks: ${formatMoney(newLockTotal())}. Convert your own lockbox: ${formatMoney(PRICING.conversionFeeAmount)} with membership, or ${formatMoney(convertLockTotal(false))} without.`}
+              ? `Pay ${formatMoney(pricing.conversionFeeAmount)} to convert your lockbox — membership covers install.`
+              : `Pay ${formatMoney(pricing.conversionFeeAmount)} conversion + ${formatMoney(pricing.installFeeAmount)} install (${formatMoney(dueNow)}). Membership would drop this to ${formatMoney(pricing.conversionFeeAmount)}.`
+            : `Your lock is reserved — pay ${formatMoney(pricing.lockboxAmount)} for the lockbox (market value) plus ${formatMoney(pricing.installFeeAmount)} install (${formatMoney(dueNow)} total).`
+          : `New locks: ${formatMoney(newLockTotal(pricing))}. Convert your own lockbox: ${formatMoney(pricing.conversionFeeAmount)} with membership, or ${formatMoney(convertLockTotal(false, pricing))} without.`}
       </p>
 
       <p className="mt-4 text-sm text-steel">
@@ -101,12 +104,12 @@ export default async function BillingPage({
               <>
                 <li>
                   Conversion fee:{" "}
-                  <strong>{formatMoney(PRICING.conversionFeeAmount)}</strong>
+                  <strong>{formatMoney(pricing.conversionFeeAmount)}</strong>
                 </li>
                 {!hasMembership ? (
                   <li>
                     Install fee:{" "}
-                    <strong>{formatMoney(PRICING.installFeeAmount)}</strong>
+                    <strong>{formatMoney(pricing.installFeeAmount)}</strong>
                   </li>
                 ) : (
                   <li>Install: included with membership</li>
@@ -116,11 +119,11 @@ export default async function BillingPage({
               <>
                 <li>
                   Lockbox (market value):{" "}
-                  <strong>{formatMoney(PRICING.lockboxAmount)}</strong>
+                  <strong>{formatMoney(pricing.lockboxAmount)}</strong>
                 </li>
                 <li>
                   Install fee:{" "}
-                  <strong>{formatMoney(PRICING.installFeeAmount)}</strong>
+                  <strong>{formatMoney(pricing.installFeeAmount)}</strong>
                 </li>
               </>
             )}
@@ -156,42 +159,42 @@ export default async function BillingPage({
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <div className="border border-steel/10 bg-loksy-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-fog">
-            {PRICING.lockboxLabel}
+            {pricing.lockboxLabel}
           </p>
           <p className="font-display mt-2 text-3xl font-bold text-ink">
-            {formatMoney(PRICING.lockboxAmount)}
+            {formatMoney(pricing.lockboxAmount)}
           </p>
-          <p className="mt-2 text-sm text-slate">{PRICING.lockboxNote}</p>
+          <p className="mt-2 text-sm text-slate">{pricing.lockboxNote}</p>
         </div>
         <div className="border border-steel/10 bg-loksy-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-fog">
-            {PRICING.installFeeLabel}
+            {pricing.installFeeLabel}
           </p>
           <p className="font-display mt-2 text-3xl font-bold text-ink">
-            {formatMoney(PRICING.installFeeAmount)}
+            {formatMoney(pricing.installFeeAmount)}
           </p>
-          <p className="mt-2 text-sm text-slate">{PRICING.installFeeNote}</p>
+          <p className="mt-2 text-sm text-slate">{pricing.installFeeNote}</p>
         </div>
         <div className="border border-steel/10 bg-loksy-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-fog">
-            {PRICING.conversionFeeLabel}
+            {pricing.conversionFeeLabel}
           </p>
           <p className="font-display mt-2 text-3xl font-bold text-ink">
-            {formatMoney(PRICING.conversionFeeAmount)}
+            {formatMoney(pricing.conversionFeeAmount)}
           </p>
-          <p className="mt-2 text-sm text-slate">{PRICING.conversionFeeNote}</p>
+          <p className="mt-2 text-sm text-slate">{pricing.conversionFeeNote}</p>
         </div>
         <div className="border border-steel/10 bg-loksy-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-fog">
-            {PRICING.subscriptionLabel}
+            {pricing.subscriptionLabel}
           </p>
           <p className="font-display mt-2 text-3xl font-bold text-ink">
-            {formatMoney(PRICING.subscriptionAmount)}
+            {formatMoney(pricing.subscriptionAmount)}
             <span className="text-base font-medium text-fog">
-              /{PRICING.subscriptionPeriod}
+              /{pricing.subscriptionPeriod}
             </span>
           </p>
-          <p className="mt-2 text-sm text-slate">{PRICING.subscriptionNote}</p>
+          <p className="mt-2 text-sm text-slate">{pricing.subscriptionNote}</p>
           <p className="mt-4 text-sm text-steel">
             Stripe:{" "}
             <strong>{payments.configured ? "Connected" : "Not connected"}</strong>
@@ -204,6 +207,12 @@ export default async function BillingPage({
         checkoutKind={checkoutKind || "activation"}
         lockboxId={purchaseBox?.id}
         hasMembership={hasMembership}
+        pricing={{
+          lockboxAmount: pricing.lockboxAmount,
+          installFeeAmount: pricing.installFeeAmount,
+          conversionFeeAmount: pricing.conversionFeeAmount,
+          subscriptionAmount: pricing.subscriptionAmount,
+        }}
       />
 
       <p className="mt-4 text-sm text-fog">Signed in as {owner.email}</p>

@@ -4,12 +4,18 @@ import { promises as fs } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
-import { PRICING } from "./pricing";
+import {
+  convertLockTotal,
+  newLockTotal,
+  PRICING,
+  type LivePricing,
+} from "./pricing";
 import type {
   InstallRequest,
   Lockbox,
   Order,
   Payment,
+  PricingSettings,
   StoreData,
   SupportRequest,
   User,
@@ -226,7 +232,66 @@ function normalizeStore(raw: StoreData): StoreData {
     supportRequests: raw.supportRequests ?? [],
     orders: raw.orders ?? [],
     payments: raw.payments ?? [],
+    settings: raw.settings ?? {},
   };
+}
+
+function clampMoney(amount: number): number {
+  if (!Number.isFinite(amount)) return 0;
+  return Math.max(0, Math.round(amount));
+}
+
+/** Live pricing: defaults from code, overridden by admin settings. */
+export async function getLivePricing(): Promise<LivePricing> {
+  const store = await getStore();
+  const overrides = store.settings?.pricing ?? {};
+  return {
+    ...PRICING,
+    lockboxAmount: clampMoney(
+      overrides.lockboxAmount ?? PRICING.lockboxAmount,
+    ),
+    installFeeAmount: clampMoney(
+      overrides.installFeeAmount ?? PRICING.installFeeAmount,
+    ),
+    conversionFeeAmount: clampMoney(
+      overrides.conversionFeeAmount ?? PRICING.conversionFeeAmount,
+    ),
+    subscriptionAmount: clampMoney(
+      overrides.membershipAmount ?? PRICING.subscriptionAmount,
+    ),
+    flatFeeAmount: clampMoney(
+      (overrides.lockboxAmount ?? PRICING.lockboxAmount) +
+        (overrides.installFeeAmount ?? PRICING.installFeeAmount),
+    ),
+    additionalBoxAmount: clampMoney(
+      (overrides.lockboxAmount ?? PRICING.lockboxAmount) +
+        (overrides.installFeeAmount ?? PRICING.installFeeAmount),
+    ),
+  };
+}
+
+export async function updatePricingSettings(
+  input: PricingSettings,
+): Promise<LivePricing> {
+  const store = await getStore();
+  const next: PricingSettings = { ...(store.settings?.pricing ?? {}) };
+
+  if (input.membershipAmount !== undefined) {
+    next.membershipAmount = clampMoney(input.membershipAmount);
+  }
+  if (input.lockboxAmount !== undefined) {
+    next.lockboxAmount = clampMoney(input.lockboxAmount);
+  }
+  if (input.installFeeAmount !== undefined) {
+    next.installFeeAmount = clampMoney(input.installFeeAmount);
+  }
+  if (input.conversionFeeAmount !== undefined) {
+    next.conversionFeeAmount = clampMoney(input.conversionFeeAmount);
+  }
+
+  store.settings = { ...(store.settings ?? {}), pricing: next };
+  await saveStore(store);
+  return getLivePricing();
 }
 
 async function readFromDisk(): Promise<StoreData | null> {
@@ -383,18 +448,17 @@ export async function createInstallRequest(input: {
           o.kind === "subscription" &&
           o.status === "fulfilled",
       ));
+  const pricing = await getLivePricing();
   const orderAmount =
     feeKind === "convert"
-      ? hasMembership
-        ? PRICING.conversionFeeAmount
-        : PRICING.conversionFeeAmount + PRICING.installFeeAmount
-      : PRICING.lockboxAmount + PRICING.installFeeAmount;
+      ? convertLockTotal(hasMembership, pricing)
+      : newLockTotal(pricing);
   const orderDescription =
     feeKind === "convert"
       ? hasMembership
-        ? `${PRICING.conversionFeeLabel} · ${input.label?.trim() || input.addressLine1.trim()}`
-        : `${PRICING.conversionFeeLabel} + ${PRICING.installFeeLabel} · ${input.label?.trim() || input.addressLine1.trim()}`
-      : `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel} · ${input.label?.trim() || input.addressLine1.trim()}`;
+        ? `${pricing.conversionFeeLabel} · ${input.label?.trim() || input.addressLine1.trim()}`
+        : `${pricing.conversionFeeLabel} + ${pricing.installFeeLabel} · ${input.label?.trim() || input.addressLine1.trim()}`
+      : `${pricing.lockboxLabel} + ${pricing.installFeeLabel} · ${input.label?.trim() || input.addressLine1.trim()}`;
 
   const lockboxId = randomUUID();
 

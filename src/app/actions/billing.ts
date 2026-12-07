@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireOwnerForAction } from "@/lib/auth";
 import {
+  getLivePricing,
   ownerHasMembership,
   recordCheckoutPayment,
   setOwnerMembership,
@@ -12,7 +13,6 @@ import { createOwnerCheckoutSession } from "@/lib/integrations/payments";
 import {
   convertLockTotal,
   newLockTotal,
-  PRICING,
   type CheckoutKind,
 } from "@/lib/pricing";
 
@@ -40,6 +40,7 @@ export async function startCheckout(
   const kind = parseCheckoutKind(String(formData.get("checkoutKind") || "activation"));
   const lockboxId = String(formData.get("lockboxId") || "").trim() || undefined;
   const hasMembership = await ownerHasMembership(owner.id);
+  const pricing = await getLivePricing();
 
   const successParams = new URLSearchParams({ paid: "1" });
   if (kind === "additional" || kind === "convert") {
@@ -67,21 +68,21 @@ export async function startCheckout(
     return { error: result.error };
   }
 
-  const lockTotal = newLockTotal();
+  const lockTotal = newLockTotal(pricing);
   const amount =
     kind === "convert"
-      ? convertLockTotal(hasMembership)
+      ? convertLockTotal(hasMembership, pricing)
       : kind === "additional"
         ? lockTotal
-        : lockTotal + PRICING.subscriptionAmount;
+        : lockTotal + pricing.subscriptionAmount;
   const description =
     kind === "convert"
       ? hasMembership
-        ? PRICING.conversionFeeLabel
-        : `${PRICING.conversionFeeLabel} + ${PRICING.installFeeLabel}`
+        ? pricing.conversionFeeLabel
+        : `${pricing.conversionFeeLabel} + ${pricing.installFeeLabel}`
       : kind === "additional"
-        ? `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel}`
-        : `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel} + first month`;
+        ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`
+        : `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + first month`;
 
   await recordCheckoutPayment({
     ownerId: owner.id,

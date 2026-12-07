@@ -7,27 +7,41 @@ import {
   formatMoney,
   newLockTotal,
   type CheckoutKind,
+  type LivePricing,
 } from "@/lib/pricing";
+
+type Amounts = Pick<
+  LivePricing,
+  | "lockboxAmount"
+  | "installFeeAmount"
+  | "conversionFeeAmount"
+  | "subscriptionAmount"
+>;
 
 export function BillingCheckout({
   paymentsConfigured,
   checkoutKind = "activation",
   lockboxId,
   hasMembership = false,
+  pricing,
 }: {
   paymentsConfigured: boolean;
   checkoutKind?: CheckoutKind;
   lockboxId?: string;
   hasMembership?: boolean;
+  pricing: Amounts;
 }) {
   const [state, action, pending] = useActionState<BillingActionState, FormData>(
     startCheckout,
     {},
   );
+  const lockTotal = newLockTotal(pricing);
   const total =
     checkoutKind === "convert"
-      ? convertLockTotal(hasMembership)
-      : newLockTotal();
+      ? convertLockTotal(hasMembership, pricing)
+      : checkoutKind === "additional"
+        ? lockTotal
+        : lockTotal + pricing.subscriptionAmount;
 
   return (
     <form action={action} className="mt-8 border border-steel/10 bg-loksy-white p-5">
@@ -44,7 +58,9 @@ export function BillingCheckout({
         {paymentsConfigured
           ? checkoutKind === "convert"
             ? `Starts Stripe Checkout for ${formatMoney(total)} to convert your lockbox.`
-            : `Starts Stripe Checkout for ${formatMoney(total)} (lockbox market value + install).`
+            : checkoutKind === "additional"
+              ? `Starts Stripe Checkout for ${formatMoney(total)} (lockbox market value + install).`
+              : `Starts Stripe Checkout for ${formatMoney(total)} (lockbox + install + first month membership).`
           : "Stripe is not connected yet — this runs in sample mode and returns you here without charging."}
       </p>
       {state.error ? (
