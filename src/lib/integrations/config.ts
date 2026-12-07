@@ -1,0 +1,105 @@
+import "server-only";
+
+export type IntegrationId = "email" | "sms" | "payments";
+
+export type IntegrationStatus = {
+  id: IntegrationId;
+  label: string;
+  provider: string;
+  configured: boolean;
+  missing: string[];
+  note: string;
+};
+
+function present(value: string | undefined): boolean {
+  return Boolean(value && value.trim().length > 0);
+}
+
+export function getEmailConfig() {
+  const apiKey = process.env.RESEND_API_KEY?.trim() || "";
+  const from = process.env.EMAIL_FROM?.trim() || "Loksy <onboarding@resend.dev>";
+  const missing: string[] = [];
+  if (!present(apiKey)) missing.push("RESEND_API_KEY");
+  return {
+    apiKey,
+    from,
+    configured: missing.length === 0,
+    missing,
+  };
+}
+
+export function getSmsConfig() {
+  const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim() || "";
+  const authToken = process.env.TWILIO_AUTH_TOKEN?.trim() || "";
+  const from = process.env.TWILIO_FROM_NUMBER?.trim() || "";
+  const missing: string[] = [];
+  if (!present(accountSid)) missing.push("TWILIO_ACCOUNT_SID");
+  if (!present(authToken)) missing.push("TWILIO_AUTH_TOKEN");
+  if (!present(from)) missing.push("TWILIO_FROM_NUMBER");
+  return {
+    accountSid,
+    authToken,
+    from,
+    configured: missing.length === 0,
+    missing,
+  };
+}
+
+export function getPaymentsConfig() {
+  const secretKey = process.env.STRIPE_SECRET_KEY?.trim() || "";
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() || "";
+  const flatFeePriceId = process.env.STRIPE_PRICE_FLAT_FEE?.trim() || "";
+  const subscriptionPriceId = process.env.STRIPE_PRICE_SUBSCRIPTION?.trim() || "";
+  const missing: string[] = [];
+  if (!present(secretKey)) missing.push("STRIPE_SECRET_KEY");
+  return {
+    secretKey,
+    webhookSecret,
+    flatFeePriceId,
+    subscriptionPriceId,
+    configured: missing.length === 0,
+    missing,
+    pricesConfigured: present(flatFeePriceId) && present(subscriptionPriceId),
+  };
+}
+
+export function listIntegrationStatuses(): IntegrationStatus[] {
+  const email = getEmailConfig();
+  const sms = getSmsConfig();
+  const payments = getPaymentsConfig();
+
+  return [
+    {
+      id: "email",
+      label: "Email",
+      provider: "Resend",
+      configured: email.configured,
+      missing: email.missing,
+      note: email.configured
+        ? `Sending as ${email.from}`
+        : "Transactional email (install confirmations, support replies).",
+    },
+    {
+      id: "sms",
+      label: "Texting (SMS)",
+      provider: "Twilio",
+      configured: sms.configured,
+      missing: sms.missing,
+      note: sms.configured
+        ? `From ${sms.from}`
+        : "SMS alerts for install windows and service updates.",
+    },
+    {
+      id: "payments",
+      label: "Payments",
+      provider: "Stripe",
+      configured: payments.configured,
+      missing: payments.missing,
+      note: payments.configured
+        ? payments.pricesConfigured
+          ? "Checkout ready with configured Price IDs."
+          : "API key set — add STRIPE_PRICE_FLAT_FEE and STRIPE_PRICE_SUBSCRIPTION for live checkout."
+        : "Flat fee + subscription checkout for owners.",
+    },
+  ];
+}

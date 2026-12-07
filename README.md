@@ -7,6 +7,7 @@ Chicago lockbox supply + install, with an owner-only terminal and an admin ops t
 - Next.js (App Router) + TypeScript + Tailwind
 - Email/password sessions via encrypted cookies (`iron-session`)
 - Local JSON / in-memory data store for v1 demo data
+- Optional integrations: Resend (email), Twilio (SMS), Stripe (payments)
 
 ## Run locally
 
@@ -17,7 +18,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Optional: copy `.env.example` to `.env.local` and set `SESSION_PASSWORD` (32+ chars). A dev fallback is used if unset.
+Copy `.env.example` to `.env.local` and set secrets as needed. A session password fallback is used in local dev if unset. **Do not commit real keys.**
 
 ### Demo logins
 
@@ -26,19 +27,26 @@ Optional: copy `.env.example` to `.env.local` and set `SESSION_PASSWORD` (32+ ch
 | Owner | `owner@loksy.demo` | `demo1234` | `/terminal` |
 | Admin | `admin@loksy.demo` | `demo1234` | `/admin` |
 
+## Integrations
+
+Configure via env vars (see `.env.example`). Admin → **Integrations** shows Connected / Not connected without revealing secret values.
+
+| Channel | Provider | Required env |
+| --- | --- | --- |
+| Email | Resend | `RESEND_API_KEY` (+ optional `EMAIL_FROM`) |
+| SMS | Twilio | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` |
+| Payments | Stripe | `STRIPE_SECRET_KEY` (+ optional price IDs / webhook secret) |
+
+When keys are missing, Loksy uses **sample mode** (logs only — no real sends or charges).
+
 ## What’s real vs placeholder
 
 | Area | Status |
 | --- | --- |
-| Marketing site + schedule calendar CTA | Real UI flow |
-| Email/password signup & login (owner + admin) | Real (local/demo store) |
-| Owner terminal: boxes, schedule, codes, support | Real against local store |
-| Admin terminal: all install requests + lockboxes | Real against local store |
-| Install scheduling | Creates ordered lockbox + install request |
-| Billing dollar amounts | **Placeholder** (`$149` flat / `$29/mo`) |
-| Payment provider | **Placeholder** (no Stripe yet) |
-| Field dispatch / techs | **Placeholder** (status toggles in demo) |
-| Production database | **Placeholder** (`.data/loksy.json` or in-memory) |
+| Marketing + owner/admin terminals | Real UI |
+| Email / SMS / Stripe wiring | Real when keys set; sample mode otherwise |
+| Billing dollar amounts | Placeholder (`$149` / `$29/mo`) until prices finalized |
+| Production database | Placeholder (`.data/loksy.json` or in-memory) |
 
 ## Scripts
 
