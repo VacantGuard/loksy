@@ -6,12 +6,12 @@ import { logout } from "@/app/actions/auth";
 import type { Owner } from "@/lib/auth";
 
 const LINKS = [
-  { href: "/terminal", label: "Lockboxes" },
-  { href: "/terminal/schedule", label: "Scheduled installs" },
-  { href: "/terminal/install", label: "Request install" },
-  { href: "/terminal/access", label: "Codes & key holders" },
-  { href: "/terminal/support", label: "Support" },
-  { href: "/terminal/billing", label: "Billing" },
+  { href: "/terminal", label: "Lockboxes", short: "Boxes" },
+  { href: "/terminal/schedule", label: "Scheduled installs", short: "Schedule" },
+  { href: "/terminal/install", label: "Request install", short: "Install" },
+  { href: "/terminal/access", label: "Codes & key holders", short: "Access" },
+  { href: "/terminal/support", label: "Support", short: "Support" },
+  { href: "/terminal/billing", label: "Billing", short: "Billing" },
 ] as const;
 
 function isActive(pathname: string, href: string) {
@@ -25,34 +25,47 @@ export function TerminalNav({ owner }: { owner: Owner }) {
   const pathname = usePathname() || "/terminal";
 
   return (
-    <aside className="flex w-full flex-col border-b border-steel/10 bg-ink text-white lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:border-steel/30">
-      <div className="flex items-center justify-between px-5 py-5 lg:block">
-        <Link href="/" className="font-display text-xl font-bold tracking-tight">
-          Loksy
-        </Link>
-        <p className="hidden text-xs text-white/55 lg:mt-2 lg:block">Owner terminal</p>
+    <aside className="sticky top-0 z-30 flex w-full flex-col border-b border-steel/10 bg-ink text-white lg:static lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:border-steel/30">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-5 lg:block">
+        <div>
+          <Link href="/" className="font-display text-xl font-bold tracking-tight">
+            Loksy
+          </Link>
+          <p className="hidden text-xs text-white/55 lg:mt-2 lg:block">
+            Owner terminal
+          </p>
+        </div>
+        <form action={logout} className="lg:hidden">
+          <button
+            type="submit"
+            className="min-h-10 rounded-md px-2 text-sm text-brass-soft hover:text-brass"
+          >
+            Sign out
+          </button>
+        </form>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
+      <nav className="nav-scroll flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
         {LINKS.map((link) => {
           const active = isActive(pathname, link.href);
           return (
             <Link
               key={link.href}
               href={link.href}
-              className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition ${
+              className={`min-h-10 shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition ${
                 active
                   ? "bg-lake text-white"
                   : "text-white/70 hover:bg-white/5 hover:text-white"
               }`}
             >
-              {link.label}
+              <span className="lg:hidden">{link.short}</span>
+              <span className="hidden lg:inline">{link.label}</span>
             </Link>
           );
         })}
       </nav>
 
-      <div className="mt-auto border-t border-white/10 px-5 py-4">
+      <div className="mt-auto hidden border-t border-white/10 px-5 py-4 lg:block">
         <p className="truncate text-sm font-medium">{owner.name}</p>
         <p className="truncate text-xs text-white/50">{owner.email}</p>
         <form action={logout} className="mt-3">

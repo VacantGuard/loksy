@@ -15,7 +15,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen flex-1 flex-col bg-paper lg:flex-row">
+    <div className="flex min-h-screen min-w-0 flex-1 flex-col bg-paper lg:flex-row">
       <Suspense
         fallback={
           <aside className="w-full bg-steel px-5 py-8 text-white/50 lg:min-h-screen lg:w-64">
@@ -35,7 +35,9 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <AdminNav admin={admin} />
-      <div className="flex-1 px-5 py-8 md:px-8 md:py-10">{children}</div>
+      <div className="min-w-0 flex-1 px-4 py-6 sm:px-5 sm:py-8 md:px-8 md:py-10">
+        {children}
+      </div>
     </>
   );
 }
