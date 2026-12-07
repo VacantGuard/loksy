@@ -222,6 +222,32 @@ body {
   display: none;
 }
 
+/* Hint that horizontal terminal/admin nav can scroll on phones */
+.nav-scroll-fade {
+  position: relative;
+}
+
+.nav-scroll-fade::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1.75rem;
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--ink) 92%, transparent));
+}
+
+.nav-scroll-fade-admin::after {
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--steel) 94%, transparent));
+}
+
+@media (min-width: 1024px) {
+  .nav-scroll-fade::after {
+    display: none;
+  }
+}
+
 @media (max-width: 639px) {
   .btn-row-mobile {
     display: flex;
