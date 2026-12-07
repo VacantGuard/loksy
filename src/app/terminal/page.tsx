@@ -21,7 +21,7 @@ export default async function TerminalHomePage() {
           </p>
         </div>
         <Link href="/terminal/install" className="btn-primary !px-4 !py-2.5 text-sm">
-          {boxes.length === 0 ? "Activate lock" : "Add another lock"}
+          {boxes.length === 0 ? "Activate lock" : "Add or relocate"}
         </Link>
       </div>
 
@@ -35,7 +35,7 @@ export default async function TerminalHomePage() {
       ) : (
         <>
           <p className="mt-6 text-sm text-steel">
-            Manage a lock below to relocate it to another address or remove it from your account.
+            Open a lock to manage it, or use Add or relocate to buy a new lock ($5) vs move one you already own.
           </p>
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
             {boxes.map((box) => (
