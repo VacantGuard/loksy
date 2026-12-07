@@ -12,6 +12,17 @@ export default async function InstallRequestPage() {
   const needsPurchase = boxes.length === 0;
 
   return (
-    <InstallForm needsPurchase={needsPurchase} existingCount={boxes.length} />
+    <InstallForm
+      needsPurchase={needsPurchase}
+      existingCount={boxes.length}
+      ownedLocks={boxes.map((box) => ({
+        id: box.id,
+        label: box.label,
+        addressLine1: box.addressLine1,
+        city: box.city,
+        state: box.state,
+        zip: box.zip,
+      }))}
+    />
   );
 }
