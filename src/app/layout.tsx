@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/brand/loksy-logo.jpg",
+        url: "/brand/loksy-logo.png",
         width: 1024,
         height: 1024,
         alt: "Loksy — virtual locks for Chicago addresses",
@@ -69,11 +69,11 @@ export const metadata: Metadata = {
     card: "summary",
     title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
-    images: ["/brand/loksy-logo.jpg"],
+    images: ["/brand/loksy-logo.png"],
   },
   icons: {
-    icon: "/brand/loksy-logo.jpg",
-    apple: "/brand/loksy-logo.jpg",
+    icon: "/brand/loksy-logo.png",
+    apple: "/brand/loksy-logo.png",
   },
   robots: {
     index: true,

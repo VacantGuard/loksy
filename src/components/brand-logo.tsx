@@ -6,35 +6,32 @@ type BrandLogoProps = {
   href?: string | false;
   /** Visual size of the mark */
   size?: "nav" | "hero" | "footer" | "sidebar";
-  /** On dark surfaces, sit the logo on a light plate so the white artboard reads cleanly */
+  /** Kept for API compatibility; transparent PNG no longer needs a plate. */
   onDark?: boolean;
   priority?: boolean;
   className?: string;
 };
 
 const SIZES = {
-  nav: { box: "h-10 w-10 sm:h-11 sm:w-11", px: 44 },
-  sidebar: { box: "h-12 w-12", px: 48 },
-  footer: { box: "h-14 w-14", px: 56 },
-  hero: { box: "h-28 w-28 sm:h-36 sm:w-36 md:h-44 md:w-44", px: 176 },
+  nav: { box: "h-11 w-11 sm:h-12 sm:w-12", px: 48 },
+  sidebar: { box: "h-14 w-14", px: 56 },
+  footer: { box: "h-16 w-16", px: 64 },
+  hero: { box: "h-32 w-32 sm:h-40 sm:w-40 md:h-48 md:w-48", px: 192 },
 } as const;
 
 export function BrandLogo({
   href = "/",
   size = "nav",
-  onDark = false,
   priority = false,
   className = "",
 }: BrandLogoProps) {
   const dims = SIZES[size];
   const mark = (
     <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md ${
-        onDark ? "bg-white shadow-sm shadow-black/20" : "bg-white"
-      } ${dims.box} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${dims.box} ${className}`}
     >
       <Image
-        src="/brand/loksy-logo.jpg"
+        src="/brand/loksy-logo.png"
         alt="Loksy"
         width={dims.px}
         height={dims.px}
