@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { logout } from "@/app/actions/auth";
 import type { Admin } from "@/lib/auth";
 
@@ -7,13 +10,16 @@ const LINKS = [
   { href: "/admin/lockboxes", label: "All lockboxes" },
 ] as const;
 
-export function AdminNav({
-  admin,
-  pathname,
-}: {
-  admin: Admin;
-  pathname: string;
-}) {
+function isActive(pathname: string, href: string) {
+  if (href === "/admin") {
+    return pathname === "/admin";
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function AdminNav({ admin }: { admin: Admin }) {
+  const pathname = usePathname() || "/admin";
+
   return (
     <aside className="flex w-full flex-col border-b border-steel/20 bg-steel text-white lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:border-steel/40">
       <div className="flex items-center justify-between px-5 py-5 lg:block">
@@ -25,10 +31,7 @@ export function AdminNav({
 
       <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
         {LINKS.map((link) => {
-          const active =
-            link.href === "/admin"
-              ? pathname === "/admin"
-              : pathname === link.href || pathname.startsWith(`${link.href}/`);
+          const active = isActive(pathname, link.href);
           return (
             <Link
               key={link.href}

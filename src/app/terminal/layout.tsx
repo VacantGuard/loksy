@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { headers } from "next/headers";
 import { TerminalNav } from "@/components/terminal-nav";
 import { requireOwner } from "@/lib/auth";
 
@@ -21,12 +20,10 @@ export default function TerminalLayout({
 
 async function TerminalShell({ children }: { children: React.ReactNode }) {
   const owner = await requireOwner();
-  const headerList = await headers();
-  const pathname = headerList.get("x-pathname") || "/terminal";
 
   return (
     <>
-      <TerminalNav owner={owner} pathname={pathname} />
+      <TerminalNav owner={owner} />
       <div className="flex-1 px-5 py-8 md:px-8 md:py-10">{children}</div>
     </>
   );
