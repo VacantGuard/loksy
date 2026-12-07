@@ -1,6 +1,6 @@
 import "server-only";
 
-import { PRICING, type CheckoutKind } from "@/lib/pricing";
+import { newLockTotal, PRICING, type CheckoutKind } from "@/lib/pricing";
 import { getPaymentsConfig } from "./config";
 
 export type CheckoutResult =
@@ -18,14 +18,15 @@ export async function createOwnerCheckoutSession(input: {
 }): Promise<CheckoutResult> {
   const kind = input.kind || "activation";
   const config = getPaymentsConfig();
+  const lockTotal = newLockTotal();
   const amount =
     kind === "additional"
-      ? PRICING.additionalBoxAmount
-      : PRICING.flatFeeAmount + PRICING.subscriptionAmount;
+      ? lockTotal
+      : lockTotal + PRICING.subscriptionAmount;
   const productName =
     kind === "additional"
-      ? PRICING.additionalBoxLabel
-      : `${PRICING.flatFeeLabel} + first month`;
+      ? `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel}`
+      : `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel} + first month`;
 
   if (!config.configured) {
     const id = `sample-checkout-${Date.now()}`;
@@ -35,6 +36,8 @@ export async function createOwnerCheckoutSession(input: {
       email: input.ownerEmail,
       kind,
       amount,
+      lockbox: PRICING.lockboxAmount,
+      install: PRICING.installFeeAmount,
       lockboxId: input.lockboxId,
     });
     return {
@@ -64,11 +67,21 @@ export async function createOwnerCheckoutSession(input: {
       params.set("line_items[0][price_data][currency]", "usd");
       params.set(
         "line_items[0][price_data][product_data][name]",
-        PRICING.additionalBoxLabel,
+        PRICING.lockboxLabel,
       );
       params.set(
         "line_items[0][price_data][unit_amount]",
-        String(PRICING.additionalBoxAmount * 100),
+        String(PRICING.lockboxAmount * 100),
+      );
+      params.set("line_items[1][quantity]", "1");
+      params.set("line_items[1][price_data][currency]", "usd");
+      params.set(
+        "line_items[1][price_data][product_data][name]",
+        PRICING.installFeeLabel,
+      );
+      params.set(
+        "line_items[1][price_data][unit_amount]",
+        String(PRICING.installFeeAmount * 100),
       );
     } else if (config.flatFeePriceId && config.subscriptionPriceId) {
       params.set("mode", "subscription");

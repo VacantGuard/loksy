@@ -8,7 +8,7 @@ import {
   type ActionState,
 } from "@/app/actions/terminal";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
-import { formatMoney, PRICING } from "@/lib/pricing";
+import { formatMoney, newLockTotal, PRICING } from "@/lib/pricing";
 
 function addDays(d: Date, n: number) {
   const next = new Date(d);
@@ -122,9 +122,9 @@ export function InstallForm({
                 Buy a new virtual lock
               </span>
               <span className="mt-1 block text-sm text-slate">
-                Adds another lock to your account for a one-time{" "}
-                {formatMoney(PRICING.additionalBoxAmount)} fee, then continues
-                to checkout.
+                Buy a lockbox at market value ({formatMoney(PRICING.lockboxAmount)})
+                plus {formatMoney(PRICING.installFeeAmount)} install —{" "}
+                {formatMoney(newLockTotal())} total — then continue to checkout.
               </span>
             </span>
           </label>
@@ -163,12 +163,11 @@ export function InstallForm({
         </div>
       ) : existingCount > 0 && mode === "new" ? (
         <div className="mt-4 border border-lake/20 bg-lake/5 px-4 py-3 text-sm text-steel">
-          This creates a <strong className="text-ink">new</strong> virtual lock
-          and charges the{" "}
-          <strong className="text-ink">
-            {formatMoney(PRICING.additionalBoxAmount)}
-          </strong>{" "}
-          additional-lock fee at checkout.
+          This creates a <strong className="text-ink">new</strong> lockbox and
+          charges{" "}
+          <strong className="text-ink">{formatMoney(newLockTotal())}</strong> at
+          checkout ({formatMoney(PRICING.lockboxAmount)} lockbox +{" "}
+          {formatMoney(PRICING.installFeeAmount)} install).
         </div>
       ) : null}
 
@@ -287,7 +286,7 @@ export function InstallForm({
               ? "Relocate owned lock"
               : needsPurchase
                 ? "Activate & purchase"
-                : `Buy new lock · ${formatMoney(PRICING.additionalBoxAmount)}`}
+                : `Buy new lock · ${formatMoney(newLockTotal())}`}
         </button>
       </form>
     </div>

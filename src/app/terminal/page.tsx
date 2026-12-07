@@ -35,7 +35,7 @@ export default async function TerminalHomePage() {
       ) : (
         <>
           <p className="mt-6 text-sm text-steel">
-            Open a lock to manage it, or use Add or relocate to buy a new lock ($50) vs move one you already own (free with membership).
+            Open a lock to manage it, or use Add or relocate to buy a new lock ($50 + $40 install) vs move one you already own (free with membership).
           </p>
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
             {boxes.map((box) => (
