@@ -5,9 +5,9 @@ export const PRICING = {
   flatFeeNote:
     "Placeholder — one-time fee to mint your first virtual lock at a Chicago address.",
   additionalBoxLabel: "Additional virtual lock",
-  additionalBoxAmount: 5,
+  additionalBoxAmount: 50,
   additionalBoxNote:
-    "One-time $5 fee each time you buy another virtual lock for a new address.",
+    "One-time $50 fee each time you buy another virtual lock for a new address.",
   subscriptionLabel: "Loksy owner membership",
   subscriptionAmount: 29,
   subscriptionPeriod: "month" as const,

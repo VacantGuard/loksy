@@ -206,10 +206,10 @@ export default function HomePage() {
             Pricing
           </p>
           <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
-            Activate once, add more for $5, membership relocates free.
+            Activate once, add more for $50, membership relocates free.
           </h2>
           <p className="mt-3 max-w-xl text-slate">
-            First lock uses activation pricing; each new lock is $5. Membership
+            First lock uses activation pricing; each new lock is $50. Membership
             includes free relocation of locks you already own.
           </p>
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
