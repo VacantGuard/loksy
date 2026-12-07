@@ -48,6 +48,16 @@ When keys are missing, Loksy uses **sample mode** (logs only — no real sends o
 | Billing dollar amounts | Placeholder (`$149` / `$29/mo`) until prices finalized |
 | Production database | Placeholder (`.data/loksy.json` or in-memory) |
 
+## SEO & AI discovery
+
+- Rich metadata + Open Graph / Twitter cards
+- JSON-LD (`LocalBusiness`, `Service`, `FAQPage`) on the homepage
+- `/sitemap.xml`, `/robots.txt` (public pages indexed; `/terminal` and `/admin` disallowed)
+- `/llms.txt` and `/.well-known/ai-catalog.json` for AI agents
+- FAQ copy tuned for Chicago lockbox install searches
+
+Set `SITE_URL` in production so absolute URLs in the sitemap and schema are correct.
+
 ## Scripts
 
 - `npm run dev` — development server

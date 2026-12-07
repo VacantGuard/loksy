@@ -3,11 +3,32 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { ScheduleCalendar } from "@/components/schedule-calendar";
+import { HomeJsonLd } from "@/components/json-ld";
 import { formatMoney, PRICING } from "@/lib/pricing";
+
+const FAQS = [
+  {
+    q: "What does Loksy do in Chicago?",
+    a: "We supply lockboxes and install them anywhere you want in Chicago — then you manage status, codes, and service from an owner-only terminal.",
+  },
+  {
+    q: "Who is Loksy for?",
+    a: "Individuals and businesses: homeowners, landlords, shops, and crews. Same owner-account model — no Realtor association membership required.",
+  },
+  {
+    q: "How do I get a lockbox installed?",
+    a: "Use the schedule calendar on this page, pick a date and window, enter the address, then create your owner account to confirm the install.",
+  },
+  {
+    q: "Is Loksy a marketplace for other property services?",
+    a: "No. Loksy is lockbox-only: supply, install, and manage on one brand and domain.",
+  },
+] as const;
 
 export default function HomePage() {
   return (
     <div className="flex flex-1 flex-col">
+      <HomeJsonLd />
       <section className="relative min-h-[100svh] overflow-hidden hero-atmosphere text-white">
         <div className="pointer-events-none absolute inset-0 city-grain" aria-hidden />
         <div
@@ -188,13 +209,50 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section id="faq" className="section-band px-5 py-20 md:px-8 md:py-24">
+        <div className="mx-auto max-w-3xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
+            FAQ
+          </p>
+          <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
+            Chicago lockbox install — common questions.
+          </h2>
+          <dl className="mt-10 space-y-8">
+            {FAQS.map((item) => (
+              <div key={item.q}>
+                <dt className="text-lg font-semibold text-ink">{item.q}</dt>
+                <dd className="mt-2 text-base leading-relaxed text-slate">{item.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
       <footer className="bg-ink px-5 py-10 text-white/60 md:px-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <p className="font-display text-lg font-bold text-white">Loksy</p>
-          <p className="text-sm">Chicago lockbox supply &amp; install · Owner terminal</p>
-          <Link href="/login" className="text-sm text-brass-soft hover:text-brass">
-            Owner sign in
-          </Link>
+          <div>
+            <p className="font-display text-lg font-bold text-white">Loksy</p>
+            <p className="mt-1 text-sm">
+              Chicago lockbox supply &amp; install · Owner terminal
+            </p>
+          </div>
+          <nav className="flex flex-wrap gap-4 text-sm">
+            <a href="/#how" className="hover:text-brass-soft">
+              How it works
+            </a>
+            <a href="/#schedule" className="hover:text-brass-soft">
+              Schedule install
+            </a>
+            <a href="/#faq" className="hover:text-brass-soft">
+              FAQ
+            </a>
+            <Link href="/llms.txt" className="hover:text-brass-soft">
+              llms.txt
+            </Link>
+            <Link href="/login" className="text-brass-soft hover:text-brass">
+              Owner sign in
+            </Link>
+          </nav>
         </div>
       </footer>
     </div>
