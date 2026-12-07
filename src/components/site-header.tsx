@@ -4,24 +4,18 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
-export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
-  const preferLight = tone === "light";
+export function SiteHeader({ tone = "light" }: { tone?: "dark" | "light" }) {
+  const light = tone === "light";
   const [scrolled, setScrolled] = useState(false);
-  const [pastHero, setPastHero] = useState(preferLight);
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 18);
-      setPastHero(preferLight || y > window.innerHeight * 0.72);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 18);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [preferLight]);
+  }, []);
 
-  const lightChrome = pastHero;
-  const linkClass = lightChrome
+  const linkClass = light
     ? "text-slate hover:text-ink"
     : "text-white/75 hover:text-white";
 
@@ -29,16 +23,16 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
     <header
       className={`fixed inset-x-0 top-0 z-30 transition duration-300 ${
         scrolled
-          ? lightChrome
+          ? light
             ? "border-b border-steel/10 bg-loksy-white/92 text-ink backdrop-blur-md"
             : "border-b border-white/10 bg-ink/70 text-white backdrop-blur-md"
-          : lightChrome
+          : light
             ? "text-ink"
             : "text-white"
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-5 sm:py-4 md:px-8">
-        <BrandLogo size="nav" onDark={!lightChrome} priority />
+        <BrandLogo size="nav" onDark={!light} priority />
         <nav className="flex min-w-0 items-center gap-2 text-sm font-medium sm:gap-3 md:gap-6">
           <a href="/#capabilities" className={`hidden md:inline ${linkClass}`}>
             Capabilities
