@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { startCheckout, type BillingActionState } from "@/app/actions/billing";
-import { formatMoney, PRICING, type CheckoutKind } from "@/lib/pricing";
+import { formatMoney, newLockTotal, type CheckoutKind } from "@/lib/pricing";
 
 export function BillingCheckout({
   paymentsConfigured,
@@ -17,7 +17,7 @@ export function BillingCheckout({
     startCheckout,
     {},
   );
-  const isAdditional = checkoutKind === "additional";
+  const total = newLockTotal();
 
   return (
     <form action={action} className="mt-8 border border-steel/10 bg-loksy-white p-5">
@@ -25,14 +25,10 @@ export function BillingCheckout({
       {lockboxId ? (
         <input type="hidden" name="lockboxId" value={lockboxId} />
       ) : null}
-      <p className="font-semibold text-ink">
-        {isAdditional ? "Pay additional lock fee" : "Complete purchase"}
-      </p>
+      <p className="font-semibold text-ink">Complete purchase</p>
       <p className="mt-2 text-sm text-slate">
         {paymentsConfigured
-          ? isAdditional
-            ? `Starts Stripe Checkout for the ${formatMoney(PRICING.additionalBoxAmount)} additional lock fee.`
-            : "Starts Stripe Checkout for this virtual lock activation (and subscription when Price IDs are set)."
+          ? `Starts Stripe Checkout for ${formatMoney(total)} (lockbox market value + install).`
           : "Stripe is not connected yet — this runs in sample mode and returns you here without charging."}
       </p>
       {state.error ? (
@@ -44,12 +40,8 @@ export function BillingCheckout({
         {pending
           ? "Starting checkout…"
           : paymentsConfigured
-            ? isAdditional
-              ? `Pay ${formatMoney(PRICING.additionalBoxAmount)}`
-              : "Purchase virtual lock"
-            : isAdditional
-              ? `Complete sample ${formatMoney(PRICING.additionalBoxAmount)} fee`
-              : "Complete sample purchase"}
+            ? `Pay ${formatMoney(total)}`
+            : `Complete sample ${formatMoney(total)} purchase`}
       </button>
     </form>
   );

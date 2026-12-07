@@ -206,30 +206,30 @@ export default function HomePage() {
             Pricing
           </p>
           <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
-            Activate once, add more for $50, membership relocates free.
+            $50 lockbox + $40 install. Membership relocates free.
           </h2>
           <p className="mt-3 max-w-xl text-slate">
-            First lock uses activation pricing; each new lock is $50. Membership
-            includes free relocation of locks you already own.
+            You pay market value for the lockbox, plus a one-time install fee —
+            $90 total to get a lock live. Membership covers free relocation.
           </p>
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {PRICING.flatFeeLabel}
+                {PRICING.lockboxLabel}
               </p>
               <p className="font-display mt-2 text-4xl font-bold text-ink">
-                {formatMoney(PRICING.flatFeeAmount)}
+                {formatMoney(PRICING.lockboxAmount)}
               </p>
-              <p className="mt-2 text-sm text-slate">{PRICING.flatFeeNote}</p>
+              <p className="mt-2 text-sm text-slate">{PRICING.lockboxNote}</p>
             </div>
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {PRICING.additionalBoxLabel}
+                {PRICING.installFeeLabel}
               </p>
               <p className="font-display mt-2 text-4xl font-bold text-ink">
-                {formatMoney(PRICING.additionalBoxAmount)}
+                {formatMoney(PRICING.installFeeAmount)}
               </p>
-              <p className="mt-2 text-sm text-slate">{PRICING.additionalBoxNote}</p>
+              <p className="mt-2 text-sm text-slate">{PRICING.installFeeNote}</p>
             </div>
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
@@ -255,6 +255,14 @@ export default function HomePage() {
               </p>
             </div>
           </div>
+          <p className="mt-8 text-sm text-steel">
+            New lock total:{" "}
+            <strong className="font-display text-lg text-ink">
+              {formatMoney(PRICING.lockboxAmount + PRICING.installFeeAmount)}
+            </strong>{" "}
+            ({formatMoney(PRICING.lockboxAmount)} lockbox +{" "}
+            {formatMoney(PRICING.installFeeAmount)} install)
+          </p>
           <a href="#schedule" className="btn-primary mt-10 inline-flex">
             Activate a virtual lock
           </a>

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireOwnerForAction } from "@/lib/auth";
 import { recordCheckoutPayment } from "@/lib/db";
 import { createOwnerCheckoutSession } from "@/lib/integrations/payments";
-import { PRICING, type CheckoutKind } from "@/lib/pricing";
+import { newLockTotal, PRICING, type CheckoutKind } from "@/lib/pricing";
 
 export type BillingActionState = {
   error?: string;
@@ -49,14 +49,15 @@ export async function startCheckout(
     return { error: result.error };
   }
 
+  const lockTotal = newLockTotal();
   const amount =
     kind === "additional"
-      ? PRICING.additionalBoxAmount
-      : PRICING.flatFeeAmount + PRICING.subscriptionAmount;
+      ? lockTotal
+      : lockTotal + PRICING.subscriptionAmount;
   const description =
     kind === "additional"
-      ? PRICING.additionalBoxLabel
-      : `${PRICING.flatFeeLabel} + first month`;
+      ? `${PRICING.lockboxLabel} (${formatLockbox()}) + ${PRICING.installFeeLabel}`
+      : `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel} + first month`;
 
   await recordCheckoutPayment({
     ownerId: owner.id,
@@ -68,4 +69,8 @@ export async function startCheckout(
   });
 
   redirect(result.url);
+}
+
+function formatLockbox() {
+  return `market value ${PRICING.lockboxAmount}`;
 }

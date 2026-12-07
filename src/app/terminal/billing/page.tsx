@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
 import { getLockbox, listLockboxes } from "@/lib/db";
-import { formatMoney, PRICING, type CheckoutKind } from "@/lib/pricing";
+import {
+  formatMoney,
+  newLockTotal,
+  PRICING,
+  type CheckoutKind,
+} from "@/lib/pricing";
 import { getPaymentsConfig } from "@/lib/integrations/config";
 import { BillingCheckout } from "@/components/billing-checkout";
 
@@ -39,26 +44,17 @@ export default async function BillingPage({
       ? await getLockbox(owner.id, params.box)
       : null;
 
-  const isAdditional = checkoutKind === "additional";
-  const dueNow = isAdditional
-    ? PRICING.additionalBoxAmount
-    : PRICING.flatFeeAmount;
+  const dueNow = newLockTotal();
 
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="font-display text-3xl font-bold text-ink">
-        {purchaseBox
-          ? isAdditional
-            ? "Additional lock fee"
-            : "Purchase virtual lock"
-          : "Billing"}
+        {purchaseBox ? "Purchase lockbox + install" : "Billing"}
       </h1>
       <p className="mt-2 text-sm text-slate">
         {purchaseBox
-          ? isAdditional
-            ? "Your new lock is reserved — pay the one-time $50 fee to add it to your account."
-            : "Your new lock is reserved — complete purchase to keep it live on your account."
-          : "First lock uses activation pricing; each new lock is $50. Membership includes free relocation of locks you already own."}
+          ? `Your lock is reserved — pay ${formatMoney(PRICING.lockboxAmount)} for the lockbox (market value) plus ${formatMoney(PRICING.installFeeAmount)} install (${formatMoney(dueNow)} total).`
+          : `New locks are ${formatMoney(PRICING.lockboxAmount)} lockbox (market value) + ${formatMoney(PRICING.installFeeAmount)} install = ${formatMoney(dueNow)}. Membership includes free relocation.`}
       </p>
 
       <p className="mt-4 text-sm text-steel">
@@ -70,22 +66,29 @@ export default async function BillingPage({
       {purchaseBox ? (
         <div className="mt-6 border border-lake/25 bg-lake/5 px-4 py-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-lake">
-            {isAdditional ? "Additional lock ready" : "New lock ready for purchase"}
+            New lock ready for purchase
           </p>
           <p className="mt-1 font-semibold text-ink">{purchaseBox.label}</p>
           <p className="mt-1 text-sm text-slate">
             {purchaseBox.addressLine1}, {purchaseBox.city}, {purchaseBox.state}{" "}
             {purchaseBox.zip}
           </p>
-          <p className="mt-3 text-sm text-steel">
-            Due now: <strong>{formatMoney(dueNow)}</strong>
-            {isAdditional
-              ? " additional lock fee"
-              : " activation"}
-            {payments.configured
-              ? ""
-              : " (sample checkout until Stripe is connected)"}
-          </p>
+          <ul className="mt-3 space-y-1 text-sm text-steel">
+            <li>
+              Lockbox (market value):{" "}
+              <strong>{formatMoney(PRICING.lockboxAmount)}</strong>
+            </li>
+            <li>
+              Install fee:{" "}
+              <strong>{formatMoney(PRICING.installFeeAmount)}</strong>
+            </li>
+            <li>
+              Due now: <strong>{formatMoney(dueNow)}</strong>
+              {payments.configured
+                ? ""
+                : " (sample checkout until Stripe is connected)"}
+            </li>
+          </ul>
           <Link
             href={`/terminal/boxes/${purchaseBox.id}`}
             className="mt-3 inline-block text-sm text-lake hover:underline"
@@ -98,9 +101,7 @@ export default async function BillingPage({
       {params.paid || params.checkout === "sample" ? (
         <p className="mt-4 rounded-md border border-ok/20 bg-ok/10 px-3 py-2 text-sm text-ok">
           {params.checkout === "sample"
-            ? params.fee === "additional"
-              ? "Sample $50 additional-lock fee completed — no charge (Stripe not connected)."
-              : "Sample checkout completed — no charge (Stripe not connected)."
+            ? `Sample ${formatMoney(dueNow)} lockbox + install checkout completed — no charge (Stripe not connected).`
             : "Payment flow returned successfully."}
         </p>
       ) : null}
@@ -113,21 +114,21 @@ export default async function BillingPage({
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <div className="border border-steel/10 bg-loksy-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-fog">
-            {PRICING.flatFeeLabel}
+            {PRICING.lockboxLabel}
           </p>
           <p className="font-display mt-2 text-3xl font-bold text-ink">
-            {formatMoney(PRICING.flatFeeAmount)}
+            {formatMoney(PRICING.lockboxAmount)}
           </p>
-          <p className="mt-2 text-sm text-slate">{PRICING.flatFeeNote}</p>
+          <p className="mt-2 text-sm text-slate">{PRICING.lockboxNote}</p>
         </div>
         <div className="border border-steel/10 bg-loksy-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-fog">
-            {PRICING.additionalBoxLabel}
+            {PRICING.installFeeLabel}
           </p>
           <p className="font-display mt-2 text-3xl font-bold text-ink">
-            {formatMoney(PRICING.additionalBoxAmount)}
+            {formatMoney(PRICING.installFeeAmount)}
           </p>
-          <p className="mt-2 text-sm text-slate">{PRICING.additionalBoxNote}</p>
+          <p className="mt-2 text-sm text-slate">{PRICING.installFeeNote}</p>
         </div>
         <div className="border border-steel/10 bg-loksy-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-fog">
