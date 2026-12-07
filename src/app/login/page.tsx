@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth-form";
+import { BrandLogo } from "@/components/brand-logo";
 import { getCurrentAccount } from "@/lib/auth";
 
 export const metadata = {
@@ -14,9 +14,7 @@ export default function LoginPage() {
   return (
     <main className="flex flex-1 items-center justify-center bg-paper px-4 py-10 sm:px-5 sm:py-16">
       <div className="w-full max-w-md">
-        <Link href="/" className="font-display text-2xl font-bold text-ink">
-          Loksy
-        </Link>
+        <BrandLogo href="/" size="sidebar" />
         <h1 className="mt-6 text-2xl font-semibold text-ink">Sign in</h1>
         <p className="mt-2 text-sm text-slate">
           Owner terminal for customers. Admin terminal for Loksy ops.

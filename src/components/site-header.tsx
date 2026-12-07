@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 
 export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const preferLight = tone === "light";
@@ -36,15 +37,8 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
             : "text-white"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:gap-3 sm:px-5 sm:py-5 md:px-8">
-        <Link
-          href="/"
-          className={`font-display shrink-0 text-xl font-bold tracking-tight sm:text-2xl md:text-[1.7rem] ${
-            lightChrome ? "text-ink" : "text-white"
-          }`}
-        >
-          Loksy
-        </Link>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-5 sm:py-4 md:px-8">
+        <BrandLogo size="nav" onDark={!lightChrome} priority />
         <nav className="flex min-w-0 items-center gap-2 text-sm font-medium sm:gap-3 md:gap-6">
           <a href="/#capabilities" className={`hidden md:inline ${linkClass}`}>
             Capabilities

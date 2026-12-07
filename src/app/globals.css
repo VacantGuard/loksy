@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #10141a;
-  --steel: #243040;
-  --slate: #3a4a5c;
-  --lake: #1f7a88;
-  --lake-deep: #145760;
-  --brass: #d4a017;
-  --brass-soft: #f0c14a;
-  --paper: #e8edf2;
-  --mist: #c9d3de;
-  --fog: #9aabbc;
+  /* Aligned to Loksy logo: navy lock + orange pin */
+  --ink: #14233d;
+  --steel: #1c2f52;
+  --slate: #3a4d6b;
+  --lake: #1f3a66;
+  --lake-deep: #14233d;
+  --brass: #e85a1c;
+  --brass-soft: #ff7a3d;
+  --paper: #eef1f6;
+  --mist: #c9d0dc;
+  --fog: #8f9bb0;
   --white: #f7f9fb;
   --danger: #b42318;
   --ok: #1f7a4c;
@@ -68,9 +69,9 @@ body {
 
 .hero-atmosphere {
   background:
-    radial-gradient(120% 80% at 70% 20%, rgba(31, 122, 136, 0.45), transparent 55%),
-    radial-gradient(90% 70% at 15% 85%, rgba(212, 160, 23, 0.18), transparent 50%),
-    linear-gradient(160deg, #0b1016 0%, #16202c 42%, #1a3340 100%);
+    radial-gradient(120% 80% at 70% 20%, rgba(31, 58, 102, 0.55), transparent 55%),
+    radial-gradient(90% 70% at 15% 85%, rgba(232, 90, 28, 0.2), transparent 50%),
+    linear-gradient(160deg, #0b1220 0%, #14233d 42%, #1c2f52 100%);
 }
 
 .city-grain {
@@ -391,10 +392,10 @@ body {
 .capability-panel-active {
   border-color: transparent;
   background:
-    radial-gradient(120% 90% at 10% 0%, rgba(240, 193, 74, 0.22), transparent 50%),
-    linear-gradient(155deg, var(--lake) 0%, var(--lake-deep) 55%, #0f2f38 100%);
+    radial-gradient(120% 90% at 10% 0%, rgba(255, 122, 61, 0.28), transparent 50%),
+    linear-gradient(155deg, var(--lake) 0%, var(--lake-deep) 55%, #0b1220 100%);
   transform: translateY(-4px);
-  box-shadow: 0 18px 40px -28px rgba(20, 87, 96, 0.85);
+  box-shadow: 0 18px 40px -28px rgba(20, 35, 61, 0.85);
 }
 
 .how-steps .how-step {

@@ -7,6 +7,7 @@ import { VirtualLock } from "@/components/virtual-lock";
 import { CapabilityShowcase } from "@/components/capability-showcase";
 import { HowSteps } from "@/components/how-steps";
 import { FaqAccordion } from "@/components/faq-accordion";
+import { BrandLogo } from "@/components/brand-logo";
 import { getLivePricing } from "@/lib/db";
 import { formatMoney, newLockTotal } from "@/lib/pricing";
 
@@ -46,10 +47,10 @@ export default async function HomePage() {
         <SiteHeader />
 
         <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-4 pb-[max(4rem,env(safe-area-inset-bottom))] pt-24 sm:px-5 sm:pb-16 sm:pt-28 md:justify-center md:px-8 md:pb-24 md:pt-24">
-          <p className="animate-rise font-display text-4xl font-extrabold tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl">
-            Loksy
-          </p>
-          <h1 className="animate-rise-delay mt-4 max-w-xl text-xl font-semibold leading-tight text-white sm:text-3xl md:text-4xl">
+          <div className="animate-rise">
+            <BrandLogo href={false} size="hero" onDark priority />
+          </div>
+          <h1 className="animate-rise-delay mt-5 max-w-xl text-xl font-semibold leading-tight text-white sm:text-3xl md:text-4xl">
             Virtual locks for every Chicago address you manage.
           </h1>
           <p className="animate-rise-delay-2 mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-base md:text-lg">
@@ -286,9 +287,9 @@ export default async function HomePage() {
 
       <footer className="bg-ink px-5 py-10 text-white/60 md:px-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="font-display text-lg font-bold text-white">Loksy</p>
-            <p className="mt-1 text-sm">
+          <div className="flex items-center gap-3">
+            <BrandLogo href="/" size="footer" onDark />
+            <p className="text-sm">
               Chicago virtual locks · Owner terminal
             </p>
           </div>
