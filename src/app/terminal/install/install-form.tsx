@@ -148,8 +148,8 @@ export function InstallForm({
                 Use a lock I already own
               </span>
               <span className="mt-1 block text-sm text-slate">
-                Relocate an existing lock to a new address — no new purchase
-                fee.
+                Relocate an existing lock to a new address — free with your
+                Loksy membership.
               </span>
             </span>
           </label>
@@ -158,8 +158,8 @@ export function InstallForm({
 
       {usingOwned ? (
         <div className="mt-4 border border-steel/10 bg-mist/30 px-4 py-3 text-sm text-steel">
-          Relocating keeps the lock you already paid for. Unlock codes clear
-          until the lock is live at the new address.
+          Membership includes free relocation. Unlock codes clear until the
+          lock is live at the new address.
         </div>
       ) : existingCount > 0 && mode === "new" ? (
         <div className="mt-4 border border-lake/20 bg-lake/5 px-4 py-3 text-sm text-steel">
