@@ -57,13 +57,13 @@ export function HowSteps() {
           <path
             d="M20 50 C 180 10, 320 70, 500 35 S 820 75, 980 30"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="3"
             className="text-mist"
           />
           <path
             d="M20 50 C 180 10, 320 70, 500 35 S 820 75, 980 30"
             stroke="currentColor"
-            strokeWidth="2.5"
+            strokeWidth="3.5"
             className="how-path-draw text-lake"
           />
         </svg>

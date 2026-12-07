@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 const CAPABILITIES = [
   {
     id: "keys",
+    chip: "Virtual keys",
     title: "Virtual keys on demand",
     body: "Issue short-lived codes for cleaners, crews, or family — revoke without a truck roll.",
     points: [
@@ -16,6 +17,7 @@ const CAPABILITIES = [
   },
   {
     id: "codes",
+    chip: "Live codes",
     title: "Live master codes",
     body: "Your virtual lock stays tied to the Chicago address you manage, with a master code you control.",
     points: [
@@ -27,6 +29,7 @@ const CAPABILITIES = [
   },
   {
     id: "convert",
+    chip: "Convert",
     title: "Convert a lockbox you own",
     body: "Already have hardware? Bring it onto Loksy as a virtual lock instead of buying new.",
     points: [
@@ -38,6 +41,7 @@ const CAPABILITIES = [
   },
   {
     id: "relocate",
+    chip: "Relocate",
     title: "Relocate with membership",
     body: "Move a Loksy lock you already own to a new address — free when membership is active.",
     points: [
@@ -76,7 +80,7 @@ export function CapabilityShowcase() {
               }`}
               aria-pressed={selected}
             >
-              {item.title.split(" ").slice(0, 2).join(" ")}
+              {item.chip}
             </button>
           );
         })}
