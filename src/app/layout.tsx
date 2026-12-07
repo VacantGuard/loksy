@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Syne } from "next/font/google";
 import {
   getSiteUrl,
@@ -8,6 +8,16 @@ import {
   SITE_TAGLINE,
 } from "@/lib/site";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e8edf2" },
+    { media: "(prefers-color-scheme: dark)", color: "#10141a" },
+  ],
+};
 
 const display = Syne({
   variable: "--font-display",

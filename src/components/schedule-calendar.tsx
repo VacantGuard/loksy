@@ -97,7 +97,7 @@ export function ScheduleCalendar({
             <div className="flex gap-2">
               <button
                 type="button"
-                className="rounded-md border border-steel/15 px-3 py-1.5 text-sm text-steel hover:bg-paper"
+                className="min-h-10 min-w-10 rounded-md border border-steel/15 px-3 py-1.5 text-sm text-steel hover:bg-paper"
                 disabled={!cursor}
                 onClick={() =>
                   cursor &&
@@ -111,7 +111,7 @@ export function ScheduleCalendar({
               </button>
               <button
                 type="button"
-                className="rounded-md border border-steel/15 px-3 py-1.5 text-sm text-steel hover:bg-paper"
+                className="min-h-10 min-w-10 rounded-md border border-steel/15 px-3 py-1.5 text-sm text-steel hover:bg-paper"
                 disabled={!cursor}
                 onClick={() =>
                   cursor &&
@@ -153,7 +153,7 @@ export function ScheduleCalendar({
                       type="button"
                       disabled={disabled}
                       onClick={() => setSelected(cell.iso!)}
-                      className={`aspect-square rounded-md text-sm font-medium transition ${
+                      className={`aspect-square min-h-10 rounded-md text-sm font-medium transition ${
                         disabled
                           ? "cursor-not-allowed text-fog/50"
                           : isSelected

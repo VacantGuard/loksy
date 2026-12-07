@@ -27,22 +27,37 @@ export function AdminNav({ admin }: { admin: Admin }) {
   const pathname = usePathname() || "/admin";
 
   return (
-    <aside className="flex w-full flex-col border-b border-steel/20 bg-steel text-white lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:border-steel/40">
-      <div className="flex items-center justify-between px-5 py-5 lg:block">
-        <Link href="/admin" className="font-display text-xl font-bold tracking-tight">
-          Loksy
-        </Link>
-        <p className="hidden text-xs text-brass-soft lg:mt-2 lg:block">Admin terminal</p>
+    <aside className="sticky top-0 z-30 flex w-full flex-col border-b border-steel/20 bg-steel text-white lg:static lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:border-steel/40">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-5 lg:block">
+        <div>
+          <Link
+            href="/admin"
+            className="font-display text-xl font-bold tracking-tight"
+          >
+            Loksy
+          </Link>
+          <p className="hidden text-xs text-brass-soft lg:mt-2 lg:block">
+            Admin terminal
+          </p>
+        </div>
+        <form action={logout} className="lg:hidden">
+          <button
+            type="submit"
+            className="min-h-10 rounded-md px-2 text-sm text-brass-soft hover:text-brass"
+          >
+            Sign out
+          </button>
+        </form>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
+      <nav className="nav-scroll flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
         {LINKS.map((link) => {
           const active = isActive(pathname, link.href);
           return (
             <Link
               key={link.href}
               href={link.href}
-              className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition ${
+              className={`min-h-10 shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition ${
                 active
                   ? "bg-brass text-ink"
                   : "text-white/70 hover:bg-white/5 hover:text-white"
@@ -54,7 +69,7 @@ export function AdminNav({ admin }: { admin: Admin }) {
         })}
       </nav>
 
-      <div className="mt-auto border-t border-white/10 px-5 py-4">
+      <div className="mt-auto hidden border-t border-white/10 px-5 py-4 lg:block">
         <p className="truncate text-sm font-medium">{admin.name}</p>
         <p className="truncate text-xs text-white/50">{admin.email}</p>
         <form action={logout} className="mt-3">

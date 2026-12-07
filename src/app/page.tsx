@@ -39,18 +39,18 @@ export default function HomePage() {
         </div>
         <SiteHeader />
 
-        <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-5 pb-16 pt-28 md:justify-center md:px-8 md:pb-24 md:pt-24">
-          <p className="animate-rise font-display text-5xl font-extrabold tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl">
+        <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-4 pb-[max(4rem,env(safe-area-inset-bottom))] pt-24 sm:px-5 sm:pb-16 sm:pt-28 md:justify-center md:px-8 md:pb-24 md:pt-24">
+          <p className="animate-rise font-display text-4xl font-extrabold tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl">
             Loksy
           </p>
-          <h1 className="animate-rise-delay mt-4 max-w-xl text-2xl font-semibold leading-tight text-white sm:text-3xl md:text-4xl">
+          <h1 className="animate-rise-delay mt-4 max-w-xl text-xl font-semibold leading-tight text-white sm:text-3xl md:text-4xl">
             We supply and install lockboxes anywhere in Chicago.
           </h1>
-          <p className="animate-rise-delay-2 mt-4 max-w-md text-base leading-relaxed text-white/75 md:text-lg">
+          <p className="animate-rise-delay-2 mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-base md:text-lg">
             One local brand for individuals and businesses — hardware, install, and an
             owner-only terminal. Not a multi-service marketplace.
           </p>
-          <div className="animate-rise-delay-2 mt-8 flex flex-wrap gap-3">
+          <div className="animate-rise-delay-2 btn-row-mobile mt-8 flex flex-wrap gap-3 sm:flex-row">
             <a href="#schedule" className="btn-primary cta-pulse">
               Schedule your install
             </a>
@@ -61,7 +61,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="how" className="section-band px-5 py-20 md:px-8 md:py-24">
+      <section id="how" className="section-band px-4 py-16 sm:px-5 sm:py-20 md:px-8 md:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
             How it works
@@ -119,7 +119,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-steel px-5 py-20 text-white md:px-8 md:py-24">
+      <section className="bg-steel px-4 py-16 text-white sm:px-5 sm:py-20 md:px-8 md:py-24">
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-end">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brass-soft">
@@ -147,7 +147,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="schedule" className="bg-paper px-5 py-20 md:px-8 md:py-24">
+      <section id="schedule" className="bg-paper px-4 py-16 sm:px-5 sm:py-20 md:px-8 md:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
             Schedule
