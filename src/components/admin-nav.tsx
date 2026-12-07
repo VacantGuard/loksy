@@ -6,8 +6,13 @@ import { logout } from "@/app/actions/auth";
 import type { Admin } from "@/lib/auth";
 
 const LINKS = [
-  { href: "/admin", label: "Install requests" },
-  { href: "/admin/lockboxes", label: "All lockboxes" },
+  { href: "/admin", label: "Overview" },
+  { href: "/admin/orders", label: "Orders" },
+  { href: "/admin/payments", label: "Payments" },
+  { href: "/admin/installs", label: "Installs" },
+  { href: "/admin/lockboxes", label: "Lockboxes" },
+  { href: "/admin/customers", label: "Customers" },
+  { href: "/admin/support", label: "Support" },
   { href: "/admin/integrations", label: "Integrations" },
 ] as const;
 
