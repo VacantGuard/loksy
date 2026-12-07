@@ -12,7 +12,6 @@ import {
   convertLockTotal,
   formatMoney,
   newLockTotal,
-  PRICING,
 } from "@/lib/pricing";
 
 function addDays(d: Date, n: number) {
@@ -45,16 +44,24 @@ type OwnedLockOption = {
 
 type Mode = "new" | "owned" | "convert";
 
+type PricingAmounts = {
+  lockboxAmount: number;
+  installFeeAmount: number;
+  conversionFeeAmount: number;
+};
+
 export function InstallForm({
   needsPurchase,
   existingCount,
   hasMembership,
   ownedLocks,
+  pricing,
 }: {
   needsPurchase: boolean;
   existingCount: number;
   hasMembership: boolean;
   ownedLocks: OwnedLockOption[];
+  pricing: PricingAmounts;
 }) {
   const [mode, setMode] = useState<Mode>("new");
   const [ownedLockId, setOwnedLockId] = useState(ownedLocks[0]?.id || "");
@@ -77,7 +84,8 @@ export function InstallForm({
   const state = usingOwned ? ownedState : newState;
   const action = usingOwned ? ownedAction : newAction;
   const selectedOwned = ownedLocks.find((box) => box.id === ownedLockId);
-  const convertTotal = convertLockTotal(hasMembership);
+  const convertTotal = convertLockTotal(hasMembership, pricing);
+  const buyTotal = newLockTotal(pricing);
 
   useEffect(() => {
     const today = new Date();
@@ -129,9 +137,9 @@ export function InstallForm({
               Buy a new virtual lock
             </span>
             <span className="mt-1 block text-sm text-slate">
-              Lockbox at market value ({formatMoney(PRICING.lockboxAmount)}) +{" "}
-              {formatMoney(PRICING.installFeeAmount)} install ={" "}
-              {formatMoney(newLockTotal())}.
+              Lockbox at market value ({formatMoney(pricing.lockboxAmount)}) +{" "}
+              {formatMoney(pricing.installFeeAmount)} install ={" "}
+              {formatMoney(buyTotal)}.
             </span>
           </span>
         </label>
@@ -156,10 +164,10 @@ export function InstallForm({
             </span>
             <span className="mt-1 block text-sm text-slate">
               Bring your own lockbox onto Loksy for{" "}
-              {formatMoney(PRICING.conversionFeeAmount)}
+              {formatMoney(pricing.conversionFeeAmount)}
               {hasMembership
                 ? " with membership (install included)."
-                : ` + ${formatMoney(PRICING.installFeeAmount)} install without membership (${formatMoney(convertTotal)} total).`}
+                : ` + ${formatMoney(pricing.installFeeAmount)} install without membership (${formatMoney(convertTotal)} total).`}
             </span>
           </span>
         </label>
@@ -201,8 +209,8 @@ export function InstallForm({
           Conversion fee:{" "}
           <strong className="text-ink">{formatMoney(convertTotal)}</strong>
           {hasMembership
-            ? ` (${formatMoney(PRICING.conversionFeeAmount)} with membership — install covered).`
-            : ` (${formatMoney(PRICING.conversionFeeAmount)} conversion + ${formatMoney(PRICING.installFeeAmount)} install).`}{" "}
+            ? ` (${formatMoney(pricing.conversionFeeAmount)} with membership — install covered).`
+            : ` (${formatMoney(pricing.conversionFeeAmount)} conversion + ${formatMoney(pricing.installFeeAmount)} install).`}{" "}
           Membership status:{" "}
           <strong className="text-ink">
             {hasMembership ? "active" : "not active"}
@@ -212,9 +220,9 @@ export function InstallForm({
       ) : (
         <div className="mt-4 border border-lake/20 bg-lake/5 px-4 py-3 text-sm text-steel">
           New lockbox total:{" "}
-          <strong className="text-ink">{formatMoney(newLockTotal())}</strong> (
-          {formatMoney(PRICING.lockboxAmount)} lockbox +{" "}
-          {formatMoney(PRICING.installFeeAmount)} install).
+          <strong className="text-ink">{formatMoney(buyTotal)}</strong> (
+          {formatMoney(pricing.lockboxAmount)} lockbox +{" "}
+          {formatMoney(pricing.installFeeAmount)} install).
         </div>
       )}
 
@@ -349,8 +357,8 @@ export function InstallForm({
               : converting
                 ? `Convert lockbox · ${formatMoney(convertTotal)}`
                 : needsPurchase
-                  ? `Activate · ${formatMoney(newLockTotal())}`
-                  : `Buy new lock · ${formatMoney(newLockTotal())}`}
+                  ? `Activate · ${formatMoney(buyTotal)}`
+                  : `Buy new lock · ${formatMoney(buyTotal)}`}
         </button>
       </form>
     </div>

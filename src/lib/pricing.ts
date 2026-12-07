@@ -1,4 +1,4 @@
-/** Lockbox + install pricing. Owners pay market value for the lockbox. */
+/** Default lockbox + install pricing. Admin can override amounts in settings. */
 export const PRICING = {
   lockboxLabel: "Lockbox",
   lockboxAmount: 50,
@@ -32,18 +32,43 @@ export const PRICING = {
   currency: "USD",
 } as const;
 
+export type LivePricing = Omit<
+  { -readonly [K in keyof typeof PRICING]: (typeof PRICING)[K] },
+  | "lockboxAmount"
+  | "installFeeAmount"
+  | "conversionFeeAmount"
+  | "subscriptionAmount"
+  | "flatFeeAmount"
+  | "additionalBoxAmount"
+> & {
+  lockboxAmount: number;
+  installFeeAmount: number;
+  conversionFeeAmount: number;
+  subscriptionAmount: number;
+  flatFeeAmount: number;
+  additionalBoxAmount: number;
+};
+
 export type CheckoutKind = "activation" | "additional" | "convert";
 
 /** Total due for buying + installing a new lockbox. */
-export function newLockTotal(): number {
-  return PRICING.lockboxAmount + PRICING.installFeeAmount;
+export function newLockTotal(
+  pricing: Pick<LivePricing, "lockboxAmount" | "installFeeAmount"> = PRICING,
+): number {
+  return pricing.lockboxAmount + pricing.installFeeAmount;
 }
 
 /** Convert an owner-supplied lockbox into a Loksy virtual lock. */
-export function convertLockTotal(hasMembership: boolean): number {
+export function convertLockTotal(
+  hasMembership: boolean,
+  pricing: Pick<
+    LivePricing,
+    "conversionFeeAmount" | "installFeeAmount"
+  > = PRICING,
+): number {
   return hasMembership
-    ? PRICING.conversionFeeAmount
-    : PRICING.conversionFeeAmount + PRICING.installFeeAmount;
+    ? pricing.conversionFeeAmount
+    : pricing.conversionFeeAmount + pricing.installFeeAmount;
 }
 
 export function formatMoney(amount: number): string {

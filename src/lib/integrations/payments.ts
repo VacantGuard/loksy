@@ -1,9 +1,9 @@
 import "server-only";
 
+import { getLivePricing } from "@/lib/db";
 import {
   convertLockTotal,
   newLockTotal,
-  PRICING,
   type CheckoutKind,
 } from "@/lib/pricing";
 import { getPaymentsConfig } from "./config";
@@ -24,23 +24,24 @@ export async function createOwnerCheckoutSession(input: {
 }): Promise<CheckoutResult> {
   const kind = input.kind || "activation";
   const config = getPaymentsConfig();
-  const lockTotal = newLockTotal();
+  const pricing = await getLivePricing();
+  const lockTotal = newLockTotal(pricing);
   const hasMembership = Boolean(input.hasMembership);
-  const convertTotal = convertLockTotal(hasMembership);
+  const convertTotal = convertLockTotal(hasMembership, pricing);
   const amount =
     kind === "convert"
       ? convertTotal
       : kind === "additional"
         ? lockTotal
-        : lockTotal + PRICING.subscriptionAmount;
+        : lockTotal + pricing.subscriptionAmount;
   const productName =
     kind === "convert"
       ? hasMembership
-        ? PRICING.conversionFeeLabel
-        : `${PRICING.conversionFeeLabel} + ${PRICING.installFeeLabel}`
+        ? pricing.conversionFeeLabel
+        : `${pricing.conversionFeeLabel} + ${pricing.installFeeLabel}`
       : kind === "additional"
-        ? `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel}`
-        : `${PRICING.lockboxLabel} + ${PRICING.installFeeLabel} + first month`;
+        ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`
+        : `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + first month`;
 
   if (!config.configured) {
     const id = `sample-checkout-${Date.now()}`;
@@ -80,22 +81,22 @@ export async function createOwnerCheckoutSession(input: {
       params.set("line_items[0][price_data][currency]", "usd");
       params.set(
         "line_items[0][price_data][product_data][name]",
-        PRICING.conversionFeeLabel,
+        pricing.conversionFeeLabel,
       );
       params.set(
         "line_items[0][price_data][unit_amount]",
-        String(PRICING.conversionFeeAmount * 100),
+        String(pricing.conversionFeeAmount * 100),
       );
       if (!hasMembership) {
         params.set("line_items[1][quantity]", "1");
         params.set("line_items[1][price_data][currency]", "usd");
         params.set(
           "line_items[1][price_data][product_data][name]",
-          PRICING.installFeeLabel,
+          pricing.installFeeLabel,
         );
         params.set(
           "line_items[1][price_data][unit_amount]",
-          String(PRICING.installFeeAmount * 100),
+          String(pricing.installFeeAmount * 100),
         );
       }
     } else if (kind === "additional") {
@@ -104,21 +105,21 @@ export async function createOwnerCheckoutSession(input: {
       params.set("line_items[0][price_data][currency]", "usd");
       params.set(
         "line_items[0][price_data][product_data][name]",
-        PRICING.lockboxLabel,
+        pricing.lockboxLabel,
       );
       params.set(
         "line_items[0][price_data][unit_amount]",
-        String(PRICING.lockboxAmount * 100),
+        String(pricing.lockboxAmount * 100),
       );
       params.set("line_items[1][quantity]", "1");
       params.set("line_items[1][price_data][currency]", "usd");
       params.set(
         "line_items[1][price_data][product_data][name]",
-        PRICING.installFeeLabel,
+        pricing.installFeeLabel,
       );
       params.set(
         "line_items[1][price_data][unit_amount]",
-        String(PRICING.installFeeAmount * 100),
+        String(pricing.installFeeAmount * 100),
       );
     } else if (config.flatFeePriceId && config.subscriptionPriceId) {
       params.set("mode", "subscription");

@@ -6,18 +6,22 @@ import {
   findUserById,
   listAllSupportRequests,
   updateInstallRequestStatusAsAdmin,
+  updatePricingSettings,
   updateSupportStatusAsAdmin,
 } from "@/lib/db";
 import {
   notifyOwnerInstallStatus,
   notifyOwnerSupportStatus,
 } from "@/lib/integrations/notify";
+import { formatMoney, PRICING } from "@/lib/pricing";
 
 function revalidateAdminBusiness() {
+  revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/admin/installs");
   revalidatePath("/admin/orders");
   revalidatePath("/admin/payments");
+  revalidatePath("/admin/pricing");
   revalidatePath("/admin/lockboxes");
   revalidatePath("/admin/customers");
   revalidatePath("/admin/support");
@@ -25,6 +29,20 @@ function revalidateAdminBusiness() {
   revalidatePath("/terminal/schedule");
   revalidatePath("/terminal/support");
   revalidatePath("/terminal/billing");
+  revalidatePath("/terminal/install");
+}
+
+export type PricingActionState = {
+  error?: string;
+  ok?: string;
+};
+
+function parseAmount(raw: FormDataEntryValue | null, label: string): number | { error: string } {
+  const value = Number(String(raw ?? "").trim());
+  if (!Number.isFinite(value) || value < 0) {
+    return { error: `${label} must be a non-negative number.` };
+  }
+  return Math.round(value);
 }
 
 export async function setAdminInstallStatus(
@@ -71,4 +89,38 @@ export async function setAdminSupportStatus(
     }
   }
   revalidateAdminBusiness();
+}
+
+export async function saveAdminPricing(
+  _prev: PricingActionState,
+  formData: FormData,
+): Promise<PricingActionState> {
+  await requireAdminForAction();
+
+  const membership = parseAmount(
+    formData.get("membershipAmount"),
+    "Membership",
+  );
+  const lockbox = parseAmount(formData.get("lockboxAmount"), "Lockbox");
+  const install = parseAmount(formData.get("installFeeAmount"), "Install fee");
+  const conversion = parseAmount(
+    formData.get("conversionFeeAmount"),
+    "Conversion fee",
+  );
+
+  for (const parsed of [membership, lockbox, install, conversion]) {
+    if (typeof parsed === "object") return parsed;
+  }
+
+  const pricing = await updatePricingSettings({
+    membershipAmount: membership as number,
+    lockboxAmount: lockbox as number,
+    installFeeAmount: install as number,
+    conversionFeeAmount: conversion as number,
+  });
+
+  revalidateAdminBusiness();
+  return {
+    ok: `Saved. Membership ${formatMoney(pricing.subscriptionAmount)}/mo (default ${formatMoney(PRICING.subscriptionAmount)}).`,
+  };
 }

@@ -5,7 +5,8 @@ import { SiteHeader } from "@/components/site-header";
 import { ScheduleCalendar } from "@/components/schedule-calendar";
 import { HomeJsonLd } from "@/components/json-ld";
 import { VirtualLock } from "@/components/virtual-lock";
-import { formatMoney, PRICING } from "@/lib/pricing";
+import { getLivePricing } from "@/lib/db";
+import { formatMoney, newLockTotal } from "@/lib/pricing";
 
 const FAQS = [
   {
@@ -26,7 +27,9 @@ const FAQS = [
   },
 ] as const;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const pricing = await getLivePricing();
+
   return (
     <div className="flex flex-1 flex-col">
       <HomeJsonLd />
@@ -206,78 +209,83 @@ export default function HomePage() {
             Pricing
           </p>
           <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
-            $50 lockbox + $40 install. Convert yours for $5.
+            {formatMoney(pricing.lockboxAmount)} lockbox +{" "}
+            {formatMoney(pricing.installFeeAmount)} install. Convert yours for{" "}
+            {formatMoney(pricing.conversionFeeAmount)}.
           </h2>
           <p className="mt-3 max-w-xl text-slate">
-            Buy a lockbox at market value, or convert one you already own for $5
-            with membership ($5 + $40 install without). Membership also includes
-            free relocation.
+            Buy a lockbox at market value, or convert one you already own for{" "}
+            {formatMoney(pricing.conversionFeeAmount)} with membership (
+            {formatMoney(pricing.conversionFeeAmount)} +{" "}
+            {formatMoney(pricing.installFeeAmount)} install without). Membership
+            is {formatMoney(pricing.subscriptionAmount)}/mo and includes free
+            relocation.
           </p>
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {PRICING.lockboxLabel}
+                {pricing.lockboxLabel}
               </p>
               <p className="font-display mt-2 text-4xl font-bold text-ink">
-                {formatMoney(PRICING.lockboxAmount)}
+                {formatMoney(pricing.lockboxAmount)}
               </p>
-              <p className="mt-2 text-sm text-slate">{PRICING.lockboxNote}</p>
+              <p className="mt-2 text-sm text-slate">{pricing.lockboxNote}</p>
             </div>
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {PRICING.installFeeLabel}
+                {pricing.installFeeLabel}
               </p>
               <p className="font-display mt-2 text-4xl font-bold text-ink">
-                {formatMoney(PRICING.installFeeAmount)}
+                {formatMoney(pricing.installFeeAmount)}
               </p>
-              <p className="mt-2 text-sm text-slate">{PRICING.installFeeNote}</p>
+              <p className="mt-2 text-sm text-slate">{pricing.installFeeNote}</p>
             </div>
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {PRICING.conversionFeeLabel}
+                {pricing.conversionFeeLabel}
               </p>
               <p className="font-display mt-2 text-4xl font-bold text-ink">
-                {formatMoney(PRICING.conversionFeeAmount)}
+                {formatMoney(pricing.conversionFeeAmount)}
               </p>
-              <p className="mt-2 text-sm text-slate">{PRICING.conversionFeeNote}</p>
+              <p className="mt-2 text-sm text-slate">{pricing.conversionFeeNote}</p>
             </div>
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {PRICING.subscriptionLabel}
+                {pricing.subscriptionLabel}
               </p>
               <p className="font-display mt-2 text-4xl font-bold text-ink">
-                {formatMoney(PRICING.subscriptionAmount)}
+                {formatMoney(pricing.subscriptionAmount)}
                 <span className="text-lg font-medium text-fog">
-                  /{PRICING.subscriptionPeriod}
+                  /{pricing.subscriptionPeriod}
                 </span>
               </p>
-              <p className="mt-2 text-sm text-slate">{PRICING.subscriptionNote}</p>
+              <p className="mt-2 text-sm text-slate">{pricing.subscriptionNote}</p>
             </div>
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                {PRICING.relocationBenefitLabel}
+                {pricing.relocationBenefitLabel}
               </p>
               <p className="font-display mt-2 text-4xl font-bold text-ink">
                 Included
               </p>
               <p className="mt-2 text-sm text-slate">
-                {PRICING.relocationBenefitNote}
+                {pricing.relocationBenefitNote}
               </p>
             </div>
           </div>
           <p className="mt-8 text-sm text-steel">
             New lock total:{" "}
             <strong className="font-display text-lg text-ink">
-              {formatMoney(PRICING.lockboxAmount + PRICING.installFeeAmount)}
+              {formatMoney(newLockTotal(pricing))}
             </strong>
             . Convert owned lockbox:{" "}
             <strong className="font-display text-lg text-ink">
-              {formatMoney(PRICING.conversionFeeAmount)}
+              {formatMoney(pricing.conversionFeeAmount)}
             </strong>{" "}
             with membership, or{" "}
             <strong className="font-display text-lg text-ink">
               {formatMoney(
-                PRICING.conversionFeeAmount + PRICING.installFeeAmount,
+                pricing.conversionFeeAmount + pricing.installFeeAmount,
               )}
             </strong>{" "}
             without.
