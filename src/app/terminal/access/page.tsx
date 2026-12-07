@@ -3,7 +3,7 @@ import { listLockboxes } from "@/lib/db";
 import { AccessManager } from "./access-manager";
 
 export const metadata = {
-  title: "Codes & key holders",
+  title: "Virtual keys",
 };
 
 export default async function AccessPage() {
@@ -12,10 +12,10 @@ export default async function AccessPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="font-display text-3xl font-bold text-ink">Codes & key holders</h1>
+      <h1 className="font-display text-3xl font-bold text-ink">Virtual keys</h1>
       <p className="mt-2 text-sm text-slate">
-        Only you sign in. Share codes with people who need access — they never get a
-        terminal login.
+        Mint codes for people who need access. Only you sign in — key holders never get
+        a terminal login.
       </p>
       <div className="mt-8">
         <AccessManager

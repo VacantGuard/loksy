@@ -45,12 +45,13 @@ export default function InstallRequestPage() {
     <div className="mx-auto max-w-2xl">
       <p className="text-sm">
         <Link href="/terminal/schedule" className="font-medium text-lake hover:text-lake-deep">
-          ← Scheduled installs
+          ← Scheduled setups
         </Link>
       </p>
-      <h1 className="font-display mt-4 text-3xl font-bold text-ink">Request install</h1>
+      <h1 className="font-display mt-4 text-3xl font-bold text-ink">Activate virtual lock</h1>
       <p className="mt-2 text-sm text-slate">
-        Schedule another Loksy lockbox. We install anywhere you specify in Chicago.
+        Mint another digital lock for a Chicago address — setup window, then live codes
+        in your terminal.
       </p>
 
       <form action={action} className="mt-8 space-y-4">
@@ -115,7 +116,7 @@ export default function InstallRequestPage() {
         ) : null}
 
         <button type="submit" className="btn-primary" disabled={pending || !selected}>
-          {pending ? "Scheduling…" : "Schedule install"}
+          {pending ? "Activating…" : "Activate virtual lock"}
         </button>
       </form>
     </div>

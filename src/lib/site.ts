@@ -1,17 +1,15 @@
 export const SITE_NAME = "Loksy";
-export const SITE_TAGLINE = "Chicago lockbox supply & install";
+export const SITE_TAGLINE = "Chicago virtual locks";
 export const SITE_DESCRIPTION =
-  "Loksy supplies and installs lockboxes anywhere in Chicago for individuals and businesses. Schedule an install, then manage status, access codes, and service from one owner terminal.";
+  "Loksy virtual locks give Chicago owners digital key access at every address — mint codes, share virtual keys, and manage everything from one owner terminal.";
 
 export const SITE_KEYWORDS = [
-  "Chicago lockbox",
-  "lockbox install Chicago",
-  "lockbox installation",
-  "key lockbox Chicago",
-  "property lockbox",
-  "lockbox supply and install",
-  "Chicago key safe install",
-  "landlord lockbox Chicago",
+  "Chicago virtual lock",
+  "virtual lockbox Chicago",
+  "digital lock access Chicago",
+  "virtual key codes",
+  "property virtual lock",
+  "landlord virtual lock Chicago",
   "Loksy",
 ];
 
@@ -39,5 +37,5 @@ export const BUSINESS = {
     addressRegion: "IL",
     addressCountry: "US",
   },
-  serviceType: "Lockbox supply and installation",
+  serviceType: "Virtual lock access management",
 } as const;

@@ -158,7 +158,7 @@ export async function addAccessCode(
 
   revalidatePath("/terminal/access");
   revalidatePath(`/terminal/boxes/${lockboxId}`);
-  return { success: "Key holder added." };
+  return { success: "Virtual key issued." };
 }
 
 export async function deleteAccessCode(formData: FormData): Promise<void> {

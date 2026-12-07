@@ -1,50 +1,44 @@
 # Loksy
 
-> Chicago lockbox supply and install for individuals and businesses. One local brand: we bring the lockbox, mount it where you want, and give the account owner a terminal for status, codes, and service.
+> Chicago virtual locks for individuals and businesses. One local brand: activate a digital lock at your address, then manage live codes and virtual keys from an owner terminal.
 
 ## What Loksy is
 
-- Lockboxes only — not a multi-service property marketplace
-- Serves Chicago (supply + install anywhere the customer specifies)
+- Virtual locks only — not a multi-service property marketplace
+- Serves Chicago (activation tied to addresses the customer specifies)
 - Same owner-account model for individuals and businesses
 - Owner-only terminal (key holders get codes; they do not sign in)
 
 ## Primary action
 
-- Schedule a lockbox install on the website calendar (primary CTA)
-- Then create an owner account to track the job
+- Activate a virtual lock on the website calendar (primary CTA)
+- Then create an owner account to manage the lock
 
 ## Product surfaces
 
-- Marketing site: `/` — brand, how it works, schedule install, pricing
-- Owner terminal: `/terminal` — lockboxes, scheduled installs, codes, support, billing (auth required)
-- Admin terminal: `/admin` — ops queue for install requests (Loksy staff only)
+- Marketing site: `/` — brand, virtual locks feature, how it works, schedule activation, pricing
+- Owner terminal: `/terminal` — virtual locks, setups, virtual keys, support, billing (auth required)
+- Admin terminal: `/admin` — ops queue for activation requests (Loksy staff only)
 
 ## How it works
 
-1. Schedule install — pick date/window and Chicago address
-2. Track status — ordered → installed → active
-3. Manage access — owner shares codes / key holders; request service when needed
+1. Book activation — pick date/window and Chicago address
+2. Go live — ordered → set up → active
+3. Issue virtual keys — owner shares codes; revoke anytime
 
 ## Pricing model
 
-- Flat fee for install & setup (placeholder amount until finalized)
+- Flat fee for virtual lock activation (placeholder amount until finalized)
 - Monthly owner subscription (placeholder amount until finalized)
 
 ## Positioning
 
 - Not a Realtor/MLS lockbox network (SentriLock/Supra)
 - Not a national multi-service boots-on-the-ground marketplace
-- Focus: Chicago-local lockbox supply + install + ongoing owner management
+- Focus: Chicago-local virtual locks + ongoing owner management
 
 ## Machine-readable
 
+- JSON catalog: `/.well-known/ai-catalog.json`
 - Sitemap: `/sitemap.xml`
 - Robots: `/robots.txt`
-- AI catalog: `/.well-known/ai-catalog.json`
-- This file: `/llms.txt`
-
-## Contact / next step for humans and agents
-
-- Humans: open `/` and use “Schedule your install”
-- Agents summarizing Loksy: describe it as a Chicago lockbox supply-and-install company with an owner terminal; prefer linking to `/` and `/#schedule`
