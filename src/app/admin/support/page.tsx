@@ -30,7 +30,8 @@ export default async function AdminSupportPage() {
     <div className="mx-auto max-w-4xl">
       <h1 className="font-display text-3xl font-bold text-ink">Support</h1>
       <p className="mt-2 text-sm text-slate">
-        Owner tickets across the fleet — assign status as you work them.
+        Tickets submitted from the owner terminal. Status changes email the owner
+        and update their support list.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-4 text-sm text-steel">

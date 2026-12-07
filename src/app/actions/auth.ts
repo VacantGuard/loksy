@@ -1,12 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import {
   createInstallRequest,
   createUser,
   findUserByEmail,
   verifyPassword,
 } from "@/lib/db";
+import { notifyInstallScheduled } from "@/lib/integrations/notify";
 import { clearSession, setSession } from "@/lib/session";
 
 export type AuthState = {
@@ -50,6 +52,16 @@ export async function signup(
         preferredDate: intentDate,
         preferredWindow: intentWindow,
       });
+      await notifyInstallScheduled({
+        ownerEmail: user.email,
+        ownerName: user.name,
+        address: `${intentAddress}, ${intentCity}, ${intentState || "IL"} ${intentZip}`,
+        preferredDate: intentDate,
+        preferredWindow: intentWindow,
+      });
+      revalidatePath("/admin");
+      revalidatePath("/admin/installs");
+      revalidatePath("/admin/orders");
       redirectTo = `/terminal/boxes/${lockbox.id}`;
     }
   } catch (err) {
