@@ -6,6 +6,8 @@ export const metadata = {
   title: "Support",
 };
 
+export const instant = false;
+
 export default async function SupportPage() {
   const owner = await requireOwner();
   const [boxes, requests] = await Promise.all([

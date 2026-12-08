@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireOwnerForAction } from "@/lib/auth";
 import {
@@ -46,101 +46,114 @@ export async function requestInstall(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const owner = await requireOwnerForAction();
+  try {
+    const owner = await requireOwnerForAction();
 
-  const addressLine1 = String(formData.get("addressLine1") || "").trim();
-  const addressLine2 = String(formData.get("addressLine2") || "").trim();
-  const city = String(formData.get("city") || "").trim();
-  const state = String(formData.get("state") || "IL").trim();
-  const zip = String(formData.get("zip") || "").trim();
-  const preferredDate = String(formData.get("preferredDate") || "").trim();
-  const preferredWindow = String(formData.get("preferredWindow") || "").trim();
-  const notes = String(formData.get("notes") || "").trim();
-  const label = String(formData.get("label") || "").trim();
+    const addressLine1 = String(formData.get("addressLine1") || "").trim();
+    const addressLine2 = String(formData.get("addressLine2") || "").trim();
+    const city = String(formData.get("city") || "").trim();
+    const state = String(formData.get("state") || "IL").trim();
+    const zip = String(formData.get("zip") || "").trim();
+    const preferredDate = String(formData.get("preferredDate") || "").trim();
+    const preferredWindow = String(formData.get("preferredWindow") || "").trim();
+    const notes = String(formData.get("notes") || "").trim();
+    const label = String(formData.get("label") || "").trim();
 
-  if (!addressLine1 || !city || !zip || !preferredDate || !preferredWindow) {
-    return { error: "Address, city, ZIP, date, and time window are required." };
-  }
-
-  const placement = String(formData.get("placement") || "new").trim();
-  const existingBoxes = await listLockboxes(owner.id);
-  const hasMembership = await ownerHasMembership(owner.id);
-  const feeKind =
-    placement === "convert"
-      ? "convert"
-      : existingBoxes.length === 0
-        ? "activation"
-        : "additional";
-
-  const convertPhoto =
-    feeKind === "convert" ? formData.get("photo") : null;
-  const convertCaption =
-    feeKind === "convert"
-      ? String(formData.get("caption") || "").trim()
-      : "";
-  if (
-    convertPhoto instanceof File &&
-    convertPhoto.size > 0 &&
-    convertPhoto.size > 5 * 1024 * 1024
-  ) {
-    return { error: "Photo must be 5 MB or smaller." };
-  }
-  if (
-    convertPhoto instanceof File &&
-    convertPhoto.size > 0 &&
-    !/^image\/(jpeg|png|webp|gif)$/.test(convertPhoto.type)
-  ) {
-    return { error: "Use a JPEG, PNG, WebP, or GIF image." };
-  }
-
-  const { lockbox } = await createInstallRequest({
-    ownerId: owner.id,
-    addressLine1,
-    addressLine2: addressLine2 || undefined,
-    city,
-    state,
-    zip,
-    preferredDate,
-    preferredWindow,
-    notes: notes || undefined,
-    label: label || undefined,
-    feeKind,
-    hasMembership,
-  });
-
-  if (convertPhoto instanceof File && convertPhoto.size > 0) {
-    const uploaded = await uploadLockboxPhoto({
-      lockboxId: lockbox.id,
-      file: convertPhoto,
-      caption: convertCaption || "Where my lockbox is located",
-      uploadedById: owner.id,
-      uploadedByRole: "owner",
-      ownerId: owner.id,
-    });
-    if (!uploaded.ok) {
-      return { error: uploaded.error };
+    if (!addressLine1 || !city || !zip || !preferredDate || !preferredWindow) {
+      return {
+        error: "Address, city, ZIP, date, and time window are required.",
+      };
     }
+
+    const placement = String(formData.get("placement") || "new").trim();
+    const existingBoxes = await listLockboxes(owner.id);
+    const hasMembership = await ownerHasMembership(owner.id);
+    const feeKind =
+      placement === "convert"
+        ? "convert"
+        : existingBoxes.length === 0
+          ? "activation"
+          : "additional";
+
+    const convertPhoto =
+      feeKind === "convert" ? formData.get("photo") : null;
+    const convertCaption =
+      feeKind === "convert"
+        ? String(formData.get("caption") || "").trim()
+        : "";
+    if (
+      convertPhoto instanceof File &&
+      convertPhoto.size > 0 &&
+      convertPhoto.size > 5 * 1024 * 1024
+    ) {
+      return { error: "Photo must be 5 MB or smaller." };
+    }
+    if (
+      convertPhoto instanceof File &&
+      convertPhoto.size > 0 &&
+      !/^image\/(jpeg|png|webp|gif)$/.test(convertPhoto.type)
+    ) {
+      return { error: "Use a JPEG, PNG, WebP, or GIF image." };
+    }
+
+    const { lockbox } = await createInstallRequest({
+      ownerId: owner.id,
+      addressLine1,
+      addressLine2: addressLine2 || undefined,
+      city,
+      state,
+      zip,
+      preferredDate,
+      preferredWindow,
+      notes: notes || undefined,
+      label: label || undefined,
+      feeKind,
+      hasMembership,
+    });
+
+    if (convertPhoto instanceof File && convertPhoto.size > 0) {
+      const uploaded = await uploadLockboxPhoto({
+        lockboxId: lockbox.id,
+        file: convertPhoto,
+        caption: convertCaption || "Where my lockbox is located",
+        uploadedById: owner.id,
+        uploadedByRole: "owner",
+        ownerId: owner.id,
+      });
+      if (!uploaded.ok) {
+        return { error: uploaded.error };
+      }
+    }
+
+    await notifyInstallScheduled({
+      ownerEmail: owner.email,
+      ownerName: owner.name,
+      address: `${addressLine1}, ${city}, ${state} ${zip}`,
+      preferredDate,
+      preferredWindow,
+    });
+
+    revalidateOwnerAdminSurfaces();
+    revalidatePath("/terminal/billing");
+    const purchase =
+      feeKind === "convert"
+        ? "convert"
+        : feeKind === "additional"
+          ? "additional"
+          : "1";
+    redirect(
+      `/terminal/billing?purchase=${purchase}&box=${encodeURIComponent(lockbox.id)}`,
+    );
+  } catch (err) {
+    unstable_rethrow(err);
+    console.error("[loksy:terminal:install]", err);
+    return {
+      error:
+        err instanceof Error
+          ? err.message
+          : "Could not schedule this install — try again.",
+    };
   }
-
-  await notifyInstallScheduled({
-    ownerEmail: owner.email,
-    ownerName: owner.name,
-    address: `${addressLine1}, ${city}, ${state} ${zip}`,
-    preferredDate,
-    preferredWindow,
-  });
-
-  revalidateOwnerAdminSurfaces();
-  revalidatePath("/terminal/billing");
-  const purchase =
-    feeKind === "convert"
-      ? "convert"
-      : feeKind === "additional"
-        ? "additional"
-        : "1";
-  redirect(
-    `/terminal/billing?purchase=${purchase}&box=${encodeURIComponent(lockbox.id)}`,
-  );
 }
 
 export async function relocateOwnedLockbox(

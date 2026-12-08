@@ -7,6 +7,8 @@ export const metadata = {
   title: "Scheduled setups",
 };
 
+export const instant = false;
+
 const WINDOW_LABELS: Record<string, string> = {
   morning: "Morning · 8–12",
   afternoon: "Afternoon · 12–4",

@@ -1,9 +1,13 @@
 import "server-only";
 
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 
-const PHOTO_ROOT = path.join(process.cwd(), ".data", "lockbox-photos");
+// Vercel’s /var/task is read-only — keep uploads under /tmp (or local .data).
+const PHOTO_ROOT = process.env.VERCEL
+  ? path.join(os.tmpdir(), "loksy-lockbox-photos")
+  : path.join(process.cwd(), ".data", "lockbox-photos");
 
 const ALLOWED: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -34,11 +38,16 @@ export async function writeLockboxPhotoFile(input: {
   bytes: Buffer;
 }): Promise<void> {
   const dir = path.join(PHOTO_ROOT, input.lockboxId);
-  await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(
-    photoPath(input.lockboxId, input.photoId, input.ext),
-    input.bytes,
-  );
+  try {
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(
+      photoPath(input.lockboxId, input.photoId, input.ext),
+      input.bytes,
+    );
+  } catch (err) {
+    console.error("[loksy:lockbox-photos:write]", err);
+    throw new Error("Could not store the lockbox photo. Try again without it, or use a smaller image.");
+  }
 }
 
 export async function readLockboxPhotoFile(input: {

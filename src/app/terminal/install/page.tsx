@@ -6,6 +6,8 @@ export const metadata = {
   title: "Activate virtual lock",
 };
 
+export const instant = false;
+
 export default async function InstallRequestPage() {
   const owner = await requireOwner();
   const boxes = await listLockboxes(owner.id);

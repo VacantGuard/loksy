@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash, randomBytes } from "crypto";
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 import { cookies } from "next/headers";
 import { sealData, unsealData } from "iron-session";
@@ -12,7 +13,9 @@ export type SessionData = {
 };
 
 const COOKIE_NAME = "loksy_session";
-const LOCAL_SECRET_PATH = path.join(process.cwd(), ".data", "session-secret");
+const LOCAL_SECRET_PATH = process.env.VERCEL
+  ? path.join(os.tmpdir(), "loksy-session-secret")
+  : path.join(process.cwd(), ".data", "session-secret");
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
 
 let cachedPassword: string | null = null;
