@@ -6,6 +6,8 @@ export const metadata = {
   title: "Virtual keys",
 };
 
+export const instant = false;
+
 export default async function AccessPage() {
   const owner = await requireOwner();
   const boxes = await listLockboxes(owner.id);

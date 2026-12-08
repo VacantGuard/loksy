@@ -1,6 +1,7 @@
 import "server-only";
 
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 import { createHash, randomBytes, randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
@@ -26,7 +27,10 @@ import type {
 import { deleteLockboxPhotoFile } from "./lockbox-photos";
 import { getTursoEnv, readStoreFromTurso, writeStoreToTurso } from "./turso";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+// Local: .data under the repo. On Vercel, /var/task is read-only — use /tmp.
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "loksy-data")
+  : path.join(process.cwd(), ".data");
 const DATA_FILE = path.join(DATA_DIR, "loksy.json");
 
 declare global {
