@@ -222,6 +222,9 @@ export async function relocateOwnedLockbox(
     revalidatePath(`/terminal/boxes/${lockboxId}`);
     redirect(`/terminal/boxes/${lockboxId}?relocated=1`);
   } catch (err) {
+    // redirect() throws NEXT_REDIRECT — must not surface as form error text.
+    unstable_rethrow(err);
+    console.error("[loksy:terminal:relocate]", err);
     return {
       error:
         err instanceof Error
