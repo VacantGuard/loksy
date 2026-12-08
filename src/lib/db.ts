@@ -353,7 +353,8 @@ async function ensureEnvBootstrapAdmin(store: StoreData): Promise<StoreData> {
   const password = process.env.BOOTSTRAP_ADMIN_PASSWORD || "";
   if (!email || password.length < 8) return store;
 
-  const syncKey = `${email}:${password.length}`;
+  // Hash the secret so same-length password rotations still re-sync.
+  const syncKey = `${email}:${createHash("sha256").update(password).digest("hex")}`;
   const existing = store.users.find((u) => u.email.toLowerCase() === email);
 
   if (!existing) {
