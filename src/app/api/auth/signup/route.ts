@@ -5,6 +5,7 @@ import {
 } from "@/lib/db";
 import { notifyInstallScheduled } from "@/lib/integrations/notify";
 import { applySessionCookie } from "@/lib/session";
+import { getTursoEnv } from "@/lib/turso";
 
 function signupErrorRedirect(
   request: Request,
@@ -42,6 +43,16 @@ export async function POST(request: Request) {
 
   if (!name || !email || password.length < 8) {
     return signupErrorRedirect(request, "invalid", intentParams);
+  }
+
+  // Without Turso on Vercel, createUser only lives in one serverless instance —
+  // the next request can't find the owner and bounces to /login.
+  if (process.env.NODE_ENV === "production" && !getTursoEnv().configured) {
+    console.error(
+      "[loksy:auth:signup] missing Turso env",
+      getTursoEnv().missing,
+    );
+    return signupErrorRedirect(request, "server", intentParams);
   }
 
   try {

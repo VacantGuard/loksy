@@ -390,15 +390,31 @@ async function ensureEnvBootstrapAdmin(store: StoreData): Promise<StoreData> {
   };
 }
 
+function assertProductionTurso(): void {
+  if (process.env.NODE_ENV !== "production") return;
+  const env = getTursoEnv();
+  if (env.configured) return;
+  throw new Error(
+    `Production requires ${env.missing.join(" and ")}. Accounts cannot persist without Turso.`,
+  );
+}
+
 async function loadRawStore(): Promise<StoreData> {
   // Turso: always read remote so published instances share one store.
   if (getTursoEnv().configured) {
     const remote = await readStoreFromTurso();
     if (remote) return normalizeStore(remote);
     const seeded = await seedStore();
-    await writeStoreToTurso(seeded);
+    const wrote = await writeStoreToTurso(seeded);
+    if (!wrote && process.env.NODE_ENV === "production") {
+      throw new Error(
+        "Could not initialize Turso store. Check TURSO_DATABASE_URL and TURSO_AUTH_TOKEN.",
+      );
+    }
     return seeded;
   }
+
+  assertProductionTurso();
 
   if (globalThis.__loksyStore) {
     return globalThis.__loksyStore;
@@ -426,9 +442,15 @@ async function getStore(): Promise<StoreData> {
 async function saveStore(store: StoreData): Promise<void> {
   globalThis.__loksyStore = store;
   if (getTursoEnv().configured) {
-    await writeStoreToTurso(store);
+    const wrote = await writeStoreToTurso(store);
+    if (!wrote && process.env.NODE_ENV === "production") {
+      throw new Error(
+        "Could not persist data to Turso. Check TURSO_DATABASE_URL and TURSO_AUTH_TOKEN.",
+      );
+    }
     return;
   }
+  assertProductionTurso();
   await writeToDisk(store);
 }
 
