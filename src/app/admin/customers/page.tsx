@@ -177,8 +177,13 @@ export default async function AdminCustomersPage({
                     Joined {formatAdminDate(row.owner.createdAt)}
                   </p>
                   <p className="mt-3 text-sm text-steel">
-                    {row.boxCount} lockbox{row.boxCount === 1 ? "" : "es"} ·{" "}
-                    {row.openOrders} open order
+                    {row.membership.planName} ·{" "}
+                    {formatMoney(row.membership.planAmount)}/mo ·{" "}
+                    {row.membership.activeBoxCount}/
+                    {row.membership.maxActiveBoxes} boxes · {row.boxCount}{" "}
+                    lockbox
+                    {row.boxCount === 1 ? "" : "es"} · {row.openOrders} open
+                    order
                     {row.openOrders === 1 ? "" : "s"} · {row.queuedInstalls}{" "}
                     install
                     {row.queuedInstalls === 1 ? "" : "s"} queued ·{" "}
