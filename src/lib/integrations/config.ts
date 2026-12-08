@@ -107,8 +107,8 @@ export function listIntegrationStatuses(): IntegrationStatus[] {
       missing: payments.missing,
       note: payments.configured
         ? payments.pricesConfigured
-          ? "Checkout ready with configured Price IDs."
-          : "API key set — add STRIPE_PRICE_FLAT_FEE and STRIPE_PRICE_SUBSCRIPTION for live checkout."
+          ? "Checkout ready with configured Price IDs (price_…). Product ids (prod_…) are resolved to their default price."
+          : "API key set — add STRIPE_PRICE_FLAT_FEE and STRIPE_PRICE_SUBSCRIPTION (use price_… ids from Stripe)."
         : "Flat fee + subscription checkout for owners.",
     },
     {
