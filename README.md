@@ -38,6 +38,7 @@ Configure via env vars (see `.env.example`). Admin → **Integrations** shows Co
 | Email | Resend | `RESEND_API_KEY` (+ optional `EMAIL_FROM`) |
 | SMS | Twilio | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` |
 | Payments | Stripe | `STRIPE_SECRET_KEY` (+ optional price IDs / webhook secret) |
+| Database | Turso | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` |
 
 When keys are missing, Loksy uses **sample mode** (logs only — no real sends or charges).
 
