@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { SignupForm } from "@/components/auth-form";
+import { ClientRedirect } from "@/components/client-redirect";
 import { getCurrentOwner } from "@/lib/auth";
 
 export const metadata = {
@@ -51,6 +51,7 @@ async function SignupGate({
 }) {
   const defaults = await searchParams;
   const owner = await getCurrentOwner();
-  if (owner) redirect("/terminal");
+  // Client replace instead of redirect() — same Next/React #86060 workaround as login.
+  if (owner) return <ClientRedirect href="/terminal" />;
   return <SignupForm defaults={defaults} />;
 }

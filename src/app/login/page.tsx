@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth-form";
 import { BrandLogo } from "@/components/brand-logo";
+import { ClientRedirect } from "@/components/client-redirect";
 import { getCurrentAccount } from "@/lib/auth";
 
 export const metadata = {
@@ -31,7 +31,9 @@ export default function LoginPage() {
 
 async function LoginGate() {
   const account = await getCurrentAccount();
-  if (account?.role === "admin") redirect("/admin");
-  if (account?.role === "owner") redirect("/terminal");
+  // Client replace instead of redirect() — avoids Next/React #86060 negative
+  // timestamp TypeError when this gate aborts during prerender measurement.
+  if (account?.role === "admin") return <ClientRedirect href="/admin" />;
+  if (account?.role === "owner") return <ClientRedirect href="/terminal" />;
   return <LoginForm />;
 }
