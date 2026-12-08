@@ -28,6 +28,18 @@ export async function sendEmail(input: {
 }): Promise<EmailResult> {
   const config = getEmailConfig();
   if (!config.configured) {
+    // Local/preview can soft-sample. Production must not pretend a reset/install
+    // email was delivered.
+    if (process.env.VERCEL_ENV === "production") {
+      console.error("[loksy:email] RESEND_API_KEY missing in production", {
+        to: input.to,
+        subject: input.subject,
+      });
+      return {
+        ok: false,
+        error: "Email is not configured (RESEND_API_KEY).",
+      };
+    }
     const id = `sample-email-${Date.now()}`;
     // Do not log body — may include access codes.
     console.info("[loksy:email:sample]", {
