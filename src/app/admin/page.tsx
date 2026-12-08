@@ -39,6 +39,29 @@ export default async function AdminOverviewPage() {
 
   const ownerName = new Map(owners.map((o) => [o.id, o.name]));
 
+  const stats = [
+    {
+      label: "Open orders",
+      value: String(openOrders.length),
+      href: "/admin/orders",
+    },
+    {
+      label: "Collected",
+      value: formatMoney(revenue),
+      href: "/admin/payments",
+    },
+    {
+      label: "Installs queued",
+      value: String(queuedInstalls.length),
+      href: "/admin/installs",
+    },
+    {
+      label: "Active memberships",
+      value: String(memberships.active),
+      href: "/admin/customers?filter=active",
+    },
+  ] as const;
+
   return (
     <div className="mx-auto max-w-5xl">
       <h1 className="font-display text-3xl font-bold text-ink">Business overview</h1>
@@ -47,54 +70,57 @@ export default async function AdminOverviewPage() {
       </p>
 
       <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: "Open orders", value: String(openOrders.length) },
-          { label: "Collected", value: formatMoney(revenue) },
-          { label: "Installs queued", value: String(queuedInstalls.length) },
-          {
-            label: "Active memberships",
-            value: String(memberships.active),
-          },
-        ].map((stat) => (
-          <div key={stat.label} className="border border-steel/10 bg-loksy-white px-4 py-4">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-fog">
-              {stat.label}
-            </dt>
-            <dd className="font-display mt-2 text-2xl font-bold text-ink">
-              {stat.value}
-            </dd>
+        {stats.map((stat) => (
+          <div key={stat.label}>
+            <Link
+              href={stat.href}
+              className="block border border-steel/10 bg-loksy-white px-4 py-4 transition hover:border-lake/30 hover:bg-white"
+            >
+              <dt className="text-xs font-semibold uppercase tracking-wide text-fog">
+                {stat.label}
+              </dt>
+              <dd className="font-display mt-2 text-2xl font-bold text-ink">
+                {stat.value}
+              </dd>
+            </Link>
           </div>
         ))}
       </dl>
 
-      <div className="mt-4 flex flex-wrap gap-4 text-sm text-steel">
-        <p>
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-steel">
+        <Link
+          href="/admin/customers?filter=active"
+          className="hover:text-ink hover:underline"
+        >
           <span className="font-semibold text-ink">{memberships.active}</span>{" "}
           active membership
           {memberships.active === 1 ? "" : "s"}
           {memberships.cancelAtPeriodEnd > 0
             ? ` (${memberships.cancelAtPeriodEnd} ending)`
             : ""}
-        </p>
-        <p>
+        </Link>
+        <Link
+          href="/admin/customers?filter=inactive"
+          className="hover:text-ink hover:underline"
+        >
           <span className="font-semibold text-ink">{memberships.inactive}</span>{" "}
           inactive membership
           {memberships.inactive === 1 ? "" : "s"}
-        </p>
-        <p>
+        </Link>
+        <Link href="/admin/customers" className="hover:text-ink hover:underline">
           <span className="font-semibold text-ink">{memberships.totalOwners}</span>{" "}
           owners
-        </p>
-        <p>
+        </Link>
+        <Link href="/admin/lockboxes" className="hover:text-ink hover:underline">
           <span className="font-semibold text-ink">{boxes.length}</span> lockboxes
-        </p>
-        <p>
+        </Link>
+        <Link href="/admin/payments" className="hover:text-ink hover:underline">
           <span className="font-semibold text-ink">{pendingPay.length}</span> payments
           pending
-        </p>
-        <p>
+        </Link>
+        <Link href="/admin/support" className="hover:text-ink hover:underline">
           <span className="font-semibold text-ink">{openSupport.length}</span> open support
-        </p>
+        </Link>
       </div>
 
       <div className="mt-12 grid gap-10 lg:grid-cols-2">
@@ -107,18 +133,23 @@ export default async function AdminOverviewPage() {
           </div>
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
             {orders.slice(0, 5).map((order) => (
-              <li key={order.id} className="flex justify-between gap-3 py-3 text-sm">
-                <div>
-                  <p className="font-medium text-ink">{order.description}</p>
-                  <p className="mt-0.5 text-fog">
-                    {ownerName.get(order.ownerId) || "Owner"} ·{" "}
-                    {formatAdminDate(order.createdAt)}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-medium text-ink">{formatMoney(order.amount)}</p>
-                  <p className="mt-0.5 capitalize text-fog">{order.status}</p>
-                </div>
+              <li key={order.id}>
+                <Link
+                  href={`/admin/customers/${order.ownerId}`}
+                  className="flex justify-between gap-3 py-3 text-sm transition hover:bg-loksy-white/80"
+                >
+                  <div>
+                    <p className="font-medium text-ink">{order.description}</p>
+                    <p className="mt-0.5 text-fog">
+                      {ownerName.get(order.ownerId) || "Owner"} ·{" "}
+                      {formatAdminDate(order.createdAt)}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-medium text-ink">{formatMoney(order.amount)}</p>
+                    <p className="mt-0.5 capitalize text-fog">{order.status}</p>
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>
@@ -133,17 +164,22 @@ export default async function AdminOverviewPage() {
           </div>
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
             {payments.slice(0, 5).map((payment) => (
-              <li key={payment.id} className="flex justify-between gap-3 py-3 text-sm">
-                <div>
-                  <p className="font-medium text-ink">{payment.description}</p>
-                  <p className="mt-0.5 text-fog">
-                    {ownerName.get(payment.ownerId) || "Owner"} · {payment.method}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-medium text-ink">{formatMoney(payment.amount)}</p>
-                  <p className="mt-0.5 capitalize text-fog">{payment.status}</p>
-                </div>
+              <li key={payment.id}>
+                <Link
+                  href={`/admin/customers/${payment.ownerId}`}
+                  className="flex justify-between gap-3 py-3 text-sm transition hover:bg-loksy-white/80"
+                >
+                  <div>
+                    <p className="font-medium text-ink">{payment.description}</p>
+                    <p className="mt-0.5 text-fog">
+                      {ownerName.get(payment.ownerId) || "Owner"} · {payment.method}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-medium text-ink">{formatMoney(payment.amount)}</p>
+                    <p className="mt-0.5 capitalize text-fog">{payment.status}</p>
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>
@@ -162,12 +198,17 @@ export default async function AdminOverviewPage() {
         ) : (
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
             {queuedInstalls.slice(0, 4).map((job) => (
-              <li key={job.id} className="py-3 text-sm">
-                <p className="font-medium text-ink">{job.addressLine1}</p>
-                <p className="mt-0.5 text-fog">
-                  {formatAdminDate(job.preferredDate)} ·{" "}
-                  {ownerName.get(job.ownerId) || "Owner"}
-                </p>
+              <li key={job.id}>
+                <Link
+                  href={`/admin/customers/${job.ownerId}`}
+                  className="block py-3 text-sm transition hover:bg-loksy-white/80"
+                >
+                  <p className="font-medium text-ink">{job.addressLine1}</p>
+                  <p className="mt-0.5 text-fog">
+                    {formatAdminDate(job.preferredDate)} ·{" "}
+                    {ownerName.get(job.ownerId) || "Owner"}
+                  </p>
+                </Link>
               </li>
             ))}
           </ul>

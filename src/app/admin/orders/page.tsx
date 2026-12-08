@@ -55,9 +55,24 @@ export default async function AdminOrdersPage() {
                       {order.kind} · {formatAdminDate(order.createdAt)}
                     </p>
                     <p className="mt-1 text-sm text-fog">
-                      {owner ? `${owner.name} · ${owner.email}` : order.ownerId}
+                      {owner ? (
+                        <Link
+                          href={`/admin/customers/${owner.id}`}
+                          className="text-lake hover:underline"
+                        >
+                          {owner.name} · {owner.email}
+                        </Link>
+                      ) : (
+                        order.ownerId
+                      )}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
+                      <Link
+                        href={`/admin/customers/${order.ownerId}`}
+                        className="rounded-md border border-steel/15 px-3 py-1.5 text-sm text-steel hover:bg-white"
+                      >
+                        Customer
+                      </Link>
                       {order.lockboxId ? (
                         <Link
                           href={`/admin/lockboxes#${order.lockboxId}`}

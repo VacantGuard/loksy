@@ -17,8 +17,22 @@ export const metadata = {
   title: "Admin · Customers",
 };
 
-export default async function AdminCustomersPage() {
+type Filter = "all" | "active" | "inactive";
+
+function parseFilter(raw: string | undefined): Filter {
+  if (raw === "active" || raw === "inactive") return raw;
+  return "all";
+}
+
+export default async function AdminCustomersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filter?: string }>;
+}) {
   await requireAdmin();
+  const params = await searchParams;
+  const filter = parseFilter(params.filter);
+
   const [users, boxes, orders, payments, memberships] = await Promise.all([
     listAllUsers(),
     listAllLockboxes(),
@@ -57,6 +71,33 @@ export default async function AdminCustomersPage() {
     }),
   );
 
+  const visible = rows.filter((row) => {
+    if (filter === "active") return row.membership.active;
+    if (filter === "inactive") return !row.membership.active;
+    return true;
+  });
+
+  const tabs: { id: Filter; label: string; count: number; href: string }[] = [
+    {
+      id: "all",
+      label: "All",
+      count: memberships.totalOwners,
+      href: "/admin/customers",
+    },
+    {
+      id: "active",
+      label: "Active",
+      count: memberships.active,
+      href: "/admin/customers?filter=active",
+    },
+    {
+      id: "inactive",
+      label: "Inactive",
+      count: memberships.inactive,
+      href: "/admin/customers?filter=inactive",
+    },
+  ];
+
   return (
     <div className="mx-auto max-w-4xl">
       <h1 className="font-display text-3xl font-bold text-ink">Customers</h1>
@@ -64,75 +105,99 @@ export default async function AdminCustomersPage() {
         Owner accounts and their activity across the Loksy business.
       </p>
 
-      <div className="mt-6 flex flex-wrap gap-4 text-sm text-steel">
-        <p>
-          <span className="font-semibold text-ink">{memberships.active}</span>{" "}
+      <nav
+        className="mt-6 flex flex-wrap gap-2"
+        aria-label="Membership filter"
+      >
+        {tabs.map((tab) => {
+          const selected = filter === tab.id;
+          return (
+            <Link
+              key={tab.id}
+              href={tab.href}
+              aria-current={selected ? "page" : undefined}
+              className={`rounded-md px-3 py-2 text-sm font-semibold transition ${
+                selected
+                  ? "bg-steel text-white"
+                  : "border border-steel/15 text-steel hover:bg-loksy-white"
+              }`}
+            >
+              {tab.label}{" "}
+              <span className={selected ? "text-brass-soft" : "text-fog"}>
+                ({tab.count})
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {memberships.cancelAtPeriodEnd > 0 ? (
+        <p className="mt-3 text-sm text-steel">
+          <span className="font-semibold text-ink">
+            {memberships.cancelAtPeriodEnd}
+          </span>{" "}
           active membership
-          {memberships.active === 1 ? "" : "s"}
-          {memberships.cancelAtPeriodEnd > 0
-            ? ` (${memberships.cancelAtPeriodEnd} ending)`
-            : ""}
+          {memberships.cancelAtPeriodEnd === 1 ? "" : "s"} ending at period close
         </p>
-        <p>
-          <span className="font-semibold text-ink">{memberships.inactive}</span>{" "}
-          inactive
-        </p>
-        <p>
-          <span className="font-semibold text-ink">{memberships.totalOwners}</span>{" "}
-          owners total
-        </p>
-      </div>
+      ) : null}
 
       <ul className="mt-8 divide-y divide-steel/10 border-y border-steel/10">
-        {rows.map((row) => (
-          <li key={row.owner.id} className="py-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold text-ink">{row.owner.name}</p>
-                  <span
-                    className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${
-                      row.membership.active
-                        ? "status-active"
-                        : "bg-mist text-steel"
-                    }`}
-                  >
-                    {row.membership.active
-                      ? row.membership.cancelAtPeriodEnd
-                        ? "Membership ending"
-                        : "Membership active"
-                      : "No membership"}
-                  </span>
-                </div>
-                <p className="mt-1 text-sm text-slate">{row.owner.email}</p>
-                <p className="mt-1 text-sm text-fog">
-                  Joined {formatAdminDate(row.owner.createdAt)}
-                </p>
-                <p className="mt-3 text-sm text-steel">
-                  {row.boxCount} lockbox{row.boxCount === 1 ? "" : "es"} ·{" "}
-                  {row.openOrders} open order{row.openOrders === 1 ? "" : "s"} ·{" "}
-                  {row.queuedInstalls} install
-                  {row.queuedInstalls === 1 ? "" : "s"} queued ·{" "}
-                  {row.openSupport} support open
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs font-semibold uppercase tracking-wide text-fog">
-                  Collected
-                </p>
-                <p className="font-display mt-1 text-xl font-bold text-ink">
-                  {formatMoney(row.collected)}
-                </p>
-                <Link
-                  href="/admin/orders"
-                  className="mt-3 inline-block text-sm text-lake hover:underline"
-                >
-                  View orders
-                </Link>
-              </div>
-            </div>
+        {visible.length === 0 ? (
+          <li className="py-6 text-sm text-fog">
+            No customers in this view.
           </li>
-        ))}
+        ) : (
+          visible.map((row) => (
+            <li key={row.owner.id}>
+              <Link
+                href={`/admin/customers/${row.owner.id}`}
+                className="flex flex-wrap items-start justify-between gap-3 py-5 transition hover:bg-loksy-white/80"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold text-ink">{row.owner.name}</p>
+                    <span
+                      className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${
+                        row.membership.active
+                          ? "status-active"
+                          : "bg-mist text-steel"
+                      }`}
+                    >
+                      {row.membership.active
+                        ? row.membership.cancelAtPeriodEnd
+                          ? "Membership ending"
+                          : "Membership active"
+                        : "No membership"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-slate">{row.owner.email}</p>
+                  <p className="mt-1 text-sm text-fog">
+                    Joined {formatAdminDate(row.owner.createdAt)}
+                  </p>
+                  <p className="mt-3 text-sm text-steel">
+                    {row.boxCount} lockbox{row.boxCount === 1 ? "" : "es"} ·{" "}
+                    {row.openOrders} open order
+                    {row.openOrders === 1 ? "" : "s"} · {row.queuedInstalls}{" "}
+                    install
+                    {row.queuedInstalls === 1 ? "" : "s"} queued ·{" "}
+                    {row.openSupport} support open
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-fog">
+                    Collected
+                  </p>
+                  <p className="font-display mt-1 text-xl font-bold text-ink">
+                    {formatMoney(row.collected)}
+                  </p>
+                  <p className="mt-3 text-sm font-medium text-lake">
+                    Open profile →
+                  </p>
+                </div>
+              </Link>
+            </li>
+          ))
+        )}
       </ul>
     </div>
   );

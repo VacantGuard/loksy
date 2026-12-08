@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import {
   deleteAdminLockboxPhoto,
@@ -44,7 +45,16 @@ export default async function AdminLockboxesPage() {
                     </p>
                     <p className="mt-2 text-sm text-fog">
                       Owner:{" "}
-                      {owner ? `${owner.name} · ${owner.email}` : box.ownerId}
+                      {owner ? (
+                        <Link
+                          href={`/admin/customers/${owner.id}`}
+                          className="text-lake hover:underline"
+                        >
+                          {owner.name} · {owner.email}
+                        </Link>
+                      ) : (
+                        box.ownerId
+                      )}
                     </p>
                     {box.installDate ? (
                       <p className="mt-1 text-sm text-steel">

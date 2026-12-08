@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import {
   listAllLockboxes,
@@ -58,7 +59,16 @@ export default async function AdminSupportPage() {
                       {ticket.message}
                     </p>
                     <p className="mt-2 text-sm text-fog">
-                      {owner ? `${owner.name} · ${owner.email}` : ticket.ownerId}
+                      {owner ? (
+                        <Link
+                          href={`/admin/customers/${owner.id}`}
+                          className="text-lake hover:underline"
+                        >
+                          {owner.name} · {owner.email}
+                        </Link>
+                      ) : (
+                        ticket.ownerId
+                      )}
                       {ticket.lockboxId
                         ? ` · ${labels.get(ticket.lockboxId) || "Lockbox"}`
                         : ""}
