@@ -20,6 +20,10 @@ import {
   notifyInstallScheduled,
   notifySupportReceived,
 } from "@/lib/integrations/notify";
+import {
+  deleteUploadedLockboxPhoto,
+  uploadLockboxPhoto,
+} from "@/lib/lockbox-photo-upload";
 
 export type ActionState = {
   error?: string;
@@ -210,6 +214,54 @@ export async function setBoxStatus(
   revalidatePath("/terminal");
   revalidatePath("/terminal/schedule");
   revalidatePath(`/terminal/boxes/${lockboxId}`);
+}
+
+export type PhotoActionState = {
+  error?: string;
+  success?: string;
+};
+
+export async function uploadLockboxInstallPhoto(
+  _prev: PhotoActionState,
+  formData: FormData,
+): Promise<PhotoActionState> {
+  const owner = await requireOwnerForAction();
+  const lockboxId = String(formData.get("lockboxId") || "").trim();
+  const caption = String(formData.get("caption") || "").trim();
+  const file = formData.get("photo");
+
+  if (!lockboxId) return { error: "Lockbox is required." };
+  if (!(file instanceof File)) return { error: "Choose a photo to upload." };
+
+  const result = await uploadLockboxPhoto({
+    lockboxId,
+    file,
+    caption,
+    uploadedById: owner.id,
+    uploadedByRole: "owner",
+    ownerId: owner.id,
+  });
+
+  if (!result.ok) return { error: result.error };
+
+  revalidatePath(`/terminal/boxes/${lockboxId}`);
+  revalidatePath("/admin/lockboxes");
+  return { success: "Photo added." };
+}
+
+export async function deleteLockboxInstallPhoto(
+  formData: FormData,
+): Promise<void> {
+  const owner = await requireOwnerForAction();
+  const lockboxId = String(formData.get("lockboxId") || "").trim();
+  const photoId = String(formData.get("photoId") || "").trim();
+  await deleteUploadedLockboxPhoto({
+    lockboxId,
+    photoId,
+    ownerId: owner.id,
+  });
+  revalidatePath(`/terminal/boxes/${lockboxId}`);
+  revalidatePath("/admin/lockboxes");
 }
 
 export async function setInstallStatus(

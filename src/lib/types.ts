@@ -29,6 +29,18 @@ export type KeyHolder = {
   createdAt: string;
 };
 
+/** Photo of where a lockbox is installed (file under .data/lockbox-photos). */
+export type LockboxPhoto = {
+  id: string;
+  /** Stored filename extension, e.g. jpg / png / webp */
+  ext: string;
+  contentType: string;
+  caption?: string;
+  uploadedById: string;
+  uploadedByRole: UserRole;
+  createdAt: string;
+};
+
 export type Lockbox = {
   id: string;
   ownerId: string;
@@ -42,6 +54,8 @@ export type Lockbox = {
   installDate?: string;
   masterCode?: string;
   keyHolders: KeyHolder[];
+  /** Install-site photos (owner or admin uploads). */
+  photos?: LockboxPhoto[];
   createdAt: string;
   updatedAt: string;
 };
