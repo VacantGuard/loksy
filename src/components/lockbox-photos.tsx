@@ -41,8 +41,8 @@ export function LockboxPhotos({
     <section className="mt-10 border-t border-steel/10 pt-8">
       <h2 className="text-xl font-semibold text-ink">{heading}</h2>
       <p className="mt-2 text-sm text-slate">
-        Pictures of the installed lockbox help ops and owners confirm location
-        and mounting.
+        Upload pictures of where the lockbox is mounted. Owners and Loksy ops
+        can both add photos here.
       </p>
 
       {photos.length === 0 ? (
