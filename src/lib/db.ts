@@ -337,17 +337,34 @@ async function writeToDisk(store: StoreData): Promise<void> {
   }
 }
 
-async function getStore(): Promise<StoreData> {
+/**
+ * Create the first admin from host secrets (never hardcoded).
+ * Set BOOTSTRAP_ADMIN_EMAIL + BOOTSTRAP_ADMIN_PASSWORD (min 8 chars).
+ */
+async function ensureEnvBootstrapAdmin(store: StoreData): Promise<StoreData> {
+  const email = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase() || "";
+  const password = process.env.BOOTSTRAP_ADMIN_PASSWORD || "";
+  if (!email || password.length < 8) return store;
+  if (store.users.some((u) => u.email.toLowerCase() === email)) return store;
+
+  const now = new Date().toISOString();
+  const admin: User = {
+    id: randomUUID(),
+    email,
+    name: "Loksy Admin",
+    passwordHash: await bcrypt.hash(password, 10),
+    role: "admin",
+    createdAt: now,
+  };
+  return { ...store, users: [...store.users, admin] };
+}
+
+async function loadRawStore(): Promise<StoreData> {
   // Turso: always read remote so published instances share one store.
   if (getTursoEnv().configured) {
     const remote = await readStoreFromTurso();
-    if (remote) {
-      const normalized = normalizeStore(remote);
-      globalThis.__loksyStore = normalized;
-      return normalized;
-    }
+    if (remote) return normalizeStore(remote);
     const seeded = await seedStore();
-    globalThis.__loksyStore = seeded;
     await writeStoreToTurso(seeded);
     return seeded;
   }
@@ -357,15 +374,22 @@ async function getStore(): Promise<StoreData> {
   }
 
   const fromDisk = await readFromDisk();
-  if (fromDisk) {
-    globalThis.__loksyStore = fromDisk;
-    return fromDisk;
-  }
+  if (fromDisk) return fromDisk;
 
   const seeded = await seedStore();
-  globalThis.__loksyStore = seeded;
   await writeToDisk(seeded);
   return seeded;
+}
+
+async function getStore(): Promise<StoreData> {
+  const raw = await loadRawStore();
+  const withAdmin = await ensureEnvBootstrapAdmin(raw);
+  if (withAdmin !== raw) {
+    await saveStore(withAdmin);
+    return withAdmin;
+  }
+  globalThis.__loksyStore = withAdmin;
+  return withAdmin;
 }
 
 async function saveStore(store: StoreData): Promise<void> {
