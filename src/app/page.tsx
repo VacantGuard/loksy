@@ -66,6 +66,10 @@ export default async function HomePage() {
       <HomeJsonLd />
 
       <section className="relative min-h-[100svh] overflow-hidden hero-atmosphere text-ink">
+        <div
+          className="hero-skyline pointer-events-none absolute inset-y-0 left-0 w-full md:w-[62%]"
+          aria-hidden
+        />
         <SiteHeader tone="light" />
 
         <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-6xl items-center gap-8 px-4 pb-14 pt-[5.5rem] sm:px-5 md:grid-cols-[1.08fr_0.92fr] md:gap-6 md:px-8 md:pb-12 md:pt-28 lg:gap-8">
