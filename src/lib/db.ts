@@ -23,6 +23,7 @@ import type {
   User,
 } from "./types";
 import { deleteLockboxPhotoFile } from "./lockbox-photos";
+import { getTursoEnv, readStoreFromTurso, writeStoreToTurso } from "./turso";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 const DATA_FILE = path.join(DATA_DIR, "loksy.json");
@@ -337,6 +338,20 @@ async function writeToDisk(store: StoreData): Promise<void> {
 }
 
 async function getStore(): Promise<StoreData> {
+  // Turso: always read remote so published instances share one store.
+  if (getTursoEnv().configured) {
+    const remote = await readStoreFromTurso();
+    if (remote) {
+      const normalized = normalizeStore(remote);
+      globalThis.__loksyStore = normalized;
+      return normalized;
+    }
+    const seeded = await seedStore();
+    globalThis.__loksyStore = seeded;
+    await writeStoreToTurso(seeded);
+    return seeded;
+  }
+
   if (globalThis.__loksyStore) {
     return globalThis.__loksyStore;
   }
@@ -355,6 +370,10 @@ async function getStore(): Promise<StoreData> {
 
 async function saveStore(store: StoreData): Promise<void> {
   globalThis.__loksyStore = store;
+  if (getTursoEnv().configured) {
+    await writeStoreToTurso(store);
+    return;
+  }
   await writeToDisk(store);
 }
 

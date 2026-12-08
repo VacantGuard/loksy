@@ -1,6 +1,8 @@
 import "server-only";
 
-export type IntegrationId = "email" | "sms" | "payments";
+import { getTursoEnv } from "@/lib/turso";
+
+export type IntegrationId = "email" | "sms" | "payments" | "database";
 
 export type IntegrationStatus = {
   id: IntegrationId;
@@ -67,6 +69,7 @@ export function listIntegrationStatuses(): IntegrationStatus[] {
   const email = getEmailConfig();
   const sms = getSmsConfig();
   const payments = getPaymentsConfig();
+  const database = getTursoEnv();
 
   return [
     {
@@ -100,6 +103,16 @@ export function listIntegrationStatuses(): IntegrationStatus[] {
           ? "Checkout ready with configured Price IDs."
           : "API key set — add STRIPE_PRICE_FLAT_FEE and STRIPE_PRICE_SUBSCRIPTION for live checkout."
         : "Flat fee + subscription checkout for owners.",
+    },
+    {
+      id: "database",
+      label: "Database",
+      provider: "Turso",
+      configured: database.configured,
+      missing: database.missing,
+      note: database.configured
+        ? "App data persists in Turso (users, locks, keys, orders)."
+        : "Optional durable store. Without it, published data is ephemeral.",
     },
   ];
 }
