@@ -4,7 +4,6 @@ import { SiteHeader } from "@/components/site-header";
 import { ScheduleCalendar } from "@/components/schedule-calendar";
 import { HomeJsonLd } from "@/components/json-ld";
 import { VirtualLock } from "@/components/virtual-lock";
-import { CapabilityShowcase } from "@/components/capability-showcase";
 import { HowSteps } from "@/components/how-steps";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { BrandLogo } from "@/components/brand-logo";
@@ -30,94 +29,121 @@ const FAQS = [
   },
 ] as const;
 
+const FEATURES = [
+  {
+    title: "Virtual locks",
+    body: "One digital lock per Chicago address — master codes you control from the owner terminal.",
+  },
+  {
+    title: "Live codes",
+    body: "Reveal, copy, and rotate codes without a truck roll when access needs to change.",
+  },
+  {
+    title: "Virtual keys",
+    body: "Issue short-lived keys by email for cleaners, crews, or family — revoke anytime.",
+  },
+  {
+    title: "Install & relocate",
+    body: "We handle setup. Membership includes free relocation when the lock moves with you.",
+  },
+  {
+    title: "Owner terminal",
+    body: "Billing, schedule, photos, and access in one place — built for people who run places.",
+  },
+  {
+    title: "Chicago-first",
+    body: "Address-tied locks for homes, shops, and crews — not a national field-service marketplace.",
+  },
+] as const;
+
 export default async function HomePage() {
   const pricing = await getLivePricing();
+  const membership = `${formatMoney(pricing.subscriptionAmount)}/${pricing.subscriptionPeriod}`;
+  const newTotal = formatMoney(newLockTotal(pricing));
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col bg-loksy-white">
       <HomeJsonLd />
+
+      {/* Hero — MealPrepAI-style: brand, one headline, one line, CTAs, dominant product */}
       <section className="relative min-h-[100svh] overflow-hidden hero-atmosphere text-ink">
         <div className="pointer-events-none absolute inset-0 city-grain" aria-hidden />
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-[58%] opacity-30 md:opacity-45"
+          className="pointer-events-none absolute -right-16 top-24 h-[70%] w-[55%] rounded-[2rem] bg-gradient-to-br from-lake/10 via-brass/5 to-transparent blur-2xl md:right-0"
           aria-hidden
-        >
-          <LockboxHeroArt />
-        </div>
+        />
         <SiteHeader tone="light" />
 
-        <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-start px-4 pb-16 pt-24 sm:px-5 sm:pb-20 sm:pt-28 md:px-8 md:pb-24 md:pt-28">
-          <div className="animate-rise">
-            <BrandLogo href={false} size="hero" priority />
-          </div>
-          <h1 className="animate-rise-delay mt-5 max-w-2xl text-xl font-semibold leading-tight text-ink sm:text-3xl md:text-4xl">
-            Chicago&apos;s #1 option for lockbox management.
-          </h1>
-          <p className="animate-rise-delay-2 mt-4 max-w-lg text-sm leading-relaxed text-slate sm:text-base md:text-lg">
-            We install lockboxes so you don&apos;t have to — and manage them for
-            you with live codes and virtual keys from one owner terminal.
-          </p>
-          <div className="animate-rise-delay-2 btn-row-mobile mt-8 flex flex-wrap gap-3 sm:flex-row">
-            <a href="#schedule" className="btn-primary cta-pulse">
-              Activate a virtual lock
-            </a>
-            <Link href="/login" className="btn-secondary-light">
-              Owner sign in
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section id="virtual-locks" className="bg-loksy-white px-4 py-16 sm:px-5 sm:py-20 md:px-8 md:py-24">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-6xl items-center gap-10 px-4 pb-16 pt-28 sm:px-5 md:grid-cols-[1.05fr_0.95fr] md:gap-12 md:px-8 md:pb-20 md:pt-24">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
-              The cool part
+            <div className="animate-rise">
+              <BrandLogo href={false} size="hero" priority />
+            </div>
+            <p className="animate-rise-delay mt-6 text-sm font-semibold uppercase tracking-[0.16em] text-lake">
+              Chicago lock access
             </p>
-            <h2 className="font-display mt-3 max-w-xl text-3xl font-bold text-ink md:text-4xl">
-              Your lock is virtual — the access is real.
-            </h2>
-            <p className="mt-3 max-w-xl text-base text-slate md:text-lg">
-              Tap to unlock, reveal the master code, copy it, and share short-lived
-              virtual keys with cleaners, crews, or family. Status stays live in your
-              terminal.
+            <h1 className="font-display animate-rise-delay mt-3 max-w-xl text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl md:text-[3.25rem]">
+              Lockbox management, perfected.
+            </h1>
+            <p className="animate-rise-delay-2 mt-5 max-w-md text-base leading-relaxed text-slate sm:text-lg">
+              We install lockboxes so you don&apos;t have to — then run live codes
+              and virtual keys from one owner terminal.
             </p>
-            <ul className="mt-6 space-y-3 text-sm text-steel md:text-base">
-              <li>Instant master code after activation</li>
-              <li>Virtual keys you can revoke without a truck roll</li>
-              <li>Chicago-address based — one lock per place you manage</li>
-            </ul>
+            <div className="animate-rise-delay-2 btn-row-mobile mt-8 flex flex-wrap gap-3">
+              <a href="#schedule" className="btn-primary cta-pulse">
+                Activate a virtual lock
+              </a>
+              <Link href="/login" className="btn-secondary-light">
+                Owner sign in
+              </Link>
+            </div>
+            <p className="animate-rise-delay-2 mt-4 text-sm text-fog">
+              Membership {membership} · free relocation included
+            </p>
           </div>
-          <VirtualLock
-            label="Demo · Wicker Park storefront"
-            code="4829"
-            status="active"
-          />
+
+          <div className="animate-fade relative mx-auto w-full max-w-md md:mx-0 md:justify-self-end">
+            <div
+              className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-lake/15 via-transparent to-brass/10 blur-xl"
+              aria-hidden
+            />
+            <VirtualLock
+              label="Demo · Wicker Park storefront"
+              code="4829"
+              status="active"
+            />
+          </div>
         </div>
       </section>
 
-      <section
-        id="capabilities"
-        className="section-band px-4 py-16 sm:px-5 sm:py-20 md:px-8 md:py-24"
-      >
+      {/* Features — MealPrepAI “Everything you need” grid */}
+      <section id="features" className="border-t border-steel/10 px-4 py-20 sm:px-5 md:px-8 md:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
-            Capabilities
+            Features
           </p>
           <h2 className="font-display mt-3 max-w-2xl text-3xl font-bold text-ink md:text-4xl">
-            One owner terminal for every lock you run.
+            Everything you need
           </h2>
           <p className="mt-3 max-w-xl text-base text-slate md:text-lg">
-            Explore what membership unlocks — tap a panel to focus, or let it
-            cycle through on its own.
+            From install to virtual keys, Loksy handles lock access end to end.
           </p>
-          <div className="mt-10">
-            <CapabilityShowcase />
-          </div>
+          <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((item) => (
+              <li key={item.title} className="border-t border-steel/10 pt-5">
+                <h3 className="font-display text-xl font-semibold text-ink">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate md:text-base">
+                  {item.body}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section id="how" className="bg-loksy-white px-4 py-16 sm:px-5 sm:py-20 md:px-8 md:py-24">
+      <section id="how" className="section-band px-4 py-20 sm:px-5 md:px-8 md:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
             How it works
@@ -126,8 +152,8 @@ export default async function HomePage() {
             Activate, go live, share access.
           </h2>
           <p className="mt-3 max-w-xl text-base text-slate md:text-lg">
-            Schedule setup for your address, flip the virtual lock live, then run codes
-            from one Loksy owner account.
+            Schedule setup for your address, flip the virtual lock live, then run
+            codes from one Loksy owner account.
           </p>
           <div className="mt-12">
             <HowSteps />
@@ -135,38 +161,57 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="bg-steel px-4 py-16 text-white sm:px-5 sm:py-20 md:px-8 md:py-24">
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-end">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brass-soft">
-              Who it&apos;s for
+      {/* Pricing — MealPrepAI single-plan focus */}
+      <section id="pricing" className="border-t border-steel/10 px-4 py-20 sm:px-5 md:px-8 md:py-24">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
+              Pricing
             </p>
-            <h2 className="font-display mt-3 text-3xl font-bold md:text-4xl">
-              Homeowners, landlords, shops, and crews — same owner model.
+            <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
+              Simple pricing
             </h2>
-            <p className="mt-4 max-w-lg text-white/70">
-              Built for people who need reliable key access without joining a Realtor
-              lockbox network or shopping a national field-service marketplace.
+            <p className="mt-3 text-base text-slate md:text-lg">
+              Buy a lockbox or convert one you own. Membership runs the terminal.
             </p>
           </div>
-          <ul className="space-y-1 text-sm text-white/80 md:text-base">
-            {[
-              "Individuals managing one home or a few properties",
-              "Small businesses and contractors sharing site access",
-              "Chicago-first virtual locks tied to addresses you choose",
-            ].map((line) => (
-              <li
-                key={line}
-                className="border-t border-white/15 py-3 transition hover:border-brass-soft/50 hover:text-white"
-              >
-                {line}
+
+          <div className="mx-auto mt-12 max-w-lg rounded-2xl border border-steel/10 bg-paper/80 px-6 py-8 shadow-[0_8px_32px_rgba(20,35,61,0.06)] sm:px-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass">
+              Owner membership
+            </p>
+            <p className="font-display mt-3 text-5xl font-bold text-ink">
+              {formatMoney(pricing.subscriptionAmount)}
+              <span className="text-lg font-semibold text-fog">
+                /{pricing.subscriptionPeriod}
+              </span>
+            </p>
+            <p className="mt-2 text-sm text-slate">{pricing.subscriptionNote}</p>
+            <ul className="mt-6 space-y-2.5 text-sm text-steel">
+              <li>
+                New lock total{" "}
+                <strong className="text-ink">{newTotal}</strong> (
+                {formatMoney(pricing.lockboxAmount)} +{" "}
+                {formatMoney(pricing.installFeeAmount)} install)
               </li>
-            ))}
-          </ul>
+              <li>
+                Convert owned lockbox{" "}
+                <strong className="text-ink">
+                  {formatMoney(pricing.conversionFeeAmount)}
+                </strong>{" "}
+                with membership
+              </li>
+              <li>{pricing.relocationBenefitLabel} with membership</li>
+              <li>Live codes, virtual keys, and owner terminal</li>
+            </ul>
+            <a href="#schedule" className="btn-primary mt-8 inline-flex w-full justify-center">
+              Activate a virtual lock
+            </a>
+          </div>
         </div>
       </section>
 
-      <section id="schedule" className="bg-paper px-4 py-16 sm:px-5 sm:py-20 md:px-8 md:py-24">
+      <section id="schedule" className="section-band px-4 py-20 sm:px-5 md:px-8 md:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
             Schedule
@@ -175,13 +220,13 @@ export default async function HomePage() {
             Book your first virtual lock activation.
           </h2>
           <p className="mt-3 max-w-xl text-base text-slate md:text-lg">
-            Choose a day and window. Next you&apos;ll create your owner account so the
-            lock appears in your terminal.
+            Choose a day and window. Next you&apos;ll create your owner account so
+            the lock appears in your terminal.
           </p>
           <div className="mt-10">
             <Suspense
               fallback={
-                <div className="h-96 animate-pulse rounded-xl border border-steel/10 bg-loksy-white" />
+                <div className="h-96 animate-pulse rounded-2xl border border-steel/10 bg-loksy-white" />
               }
             >
               <ScheduleCalendar />
@@ -190,118 +235,33 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-steel/10 bg-loksy-white px-5 py-20 md:px-8 md:py-24">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
-            Pricing
-          </p>
-          <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
-            {formatMoney(pricing.lockboxAmount)} lockbox +{" "}
-            {formatMoney(pricing.installFeeAmount)} install. Convert yours for{" "}
-            {formatMoney(pricing.conversionFeeAmount)}.
-          </h2>
-          <p className="mt-3 max-w-xl text-slate">
-            Buy a lockbox at market value, or convert one you already own for{" "}
-            {formatMoney(pricing.conversionFeeAmount)} with membership (
-            {formatMoney(pricing.conversionFeeAmount)} +{" "}
-            {formatMoney(pricing.installFeeAmount)} install without). Membership
-            is {formatMoney(pricing.subscriptionAmount)}/mo and includes free
-            relocation.
-          </p>
-          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                label: pricing.lockboxLabel,
-                amount: formatMoney(pricing.lockboxAmount),
-                note: pricing.lockboxNote,
-              },
-              {
-                label: pricing.installFeeLabel,
-                amount: formatMoney(pricing.installFeeAmount),
-                note: pricing.installFeeNote,
-              },
-              {
-                label: pricing.conversionFeeLabel,
-                amount: formatMoney(pricing.conversionFeeAmount),
-                note: pricing.conversionFeeNote,
-              },
-              {
-                label: pricing.subscriptionLabel,
-                amount: `${formatMoney(pricing.subscriptionAmount)}/${pricing.subscriptionPeriod}`,
-                note: pricing.subscriptionNote,
-              },
-              {
-                label: pricing.relocationBenefitLabel,
-                amount: "Included",
-                note: pricing.relocationBenefitNote,
-              },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="border-t border-steel/10 pt-4 transition hover:border-lake"
-              >
-                <p className="text-sm font-semibold uppercase tracking-wide text-fog">
-                  {item.label}
-                </p>
-                <p className="font-display mt-2 text-4xl font-bold text-ink">
-                  {item.amount}
-                </p>
-                <p className="mt-2 text-sm text-slate">{item.note}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-8 text-sm text-steel">
-            New lock total:{" "}
-            <strong className="font-display text-lg text-ink">
-              {formatMoney(newLockTotal(pricing))}
-            </strong>
-            . Convert owned lockbox:{" "}
-            <strong className="font-display text-lg text-ink">
-              {formatMoney(pricing.conversionFeeAmount)}
-            </strong>{" "}
-            with membership, or{" "}
-            <strong className="font-display text-lg text-ink">
-              {formatMoney(
-                pricing.conversionFeeAmount + pricing.installFeeAmount,
-              )}
-            </strong>{" "}
-            without.
-          </p>
-          <a href="#schedule" className="btn-primary mt-10 inline-flex">
-            Activate a virtual lock
-          </a>
-        </div>
-      </section>
-
-      <section id="faq" className="section-band px-5 py-20 md:px-8 md:py-24">
+      <section id="faq" className="border-t border-steel/10 px-4 py-20 sm:px-5 md:px-8 md:py-24">
         <div className="mx-auto max-w-3xl">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
             FAQ
           </p>
           <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
-            Chicago virtual locks — common questions.
+            Common questions.
           </h2>
           <FaqAccordion items={FAQS} />
         </div>
       </section>
 
-      <footer className="bg-ink px-5 py-10 text-white/60 md:px-8">
+      <footer className="bg-ink px-4 py-10 text-white/60 sm:px-5 md:px-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
             <BrandLogo href="/" size="footer" onDark />
-            <p className="text-sm">
-              Chicago virtual locks · Owner terminal
-            </p>
+            <p className="text-sm">Chicago virtual locks · Owner terminal</p>
           </div>
           <nav className="flex flex-wrap gap-4 text-sm">
-            <a href="/#virtual-locks" className="hover:text-brass-soft">
-              Virtual locks
-            </a>
-            <a href="/#capabilities" className="hover:text-brass-soft">
-              Capabilities
+            <a href="/#features" className="hover:text-brass-soft">
+              Features
             </a>
             <a href="/#how" className="hover:text-brass-soft">
               How it works
+            </a>
+            <a href="/#pricing" className="hover:text-brass-soft">
+              Pricing
             </a>
             <a href="/#schedule" className="hover:text-brass-soft">
               Activate
@@ -319,45 +279,5 @@ export default async function HomePage() {
         </div>
       </footer>
     </div>
-  );
-}
-
-function LockboxHeroArt() {
-  return (
-    <svg
-      viewBox="0 0 640 720"
-      className="h-full w-full animate-fade"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-    >
-      <rect
-        x="180"
-        y="90"
-        width="280"
-        height="420"
-        rx="28"
-        fill="#1a2a36"
-        stroke="#3d5568"
-        strokeWidth="3"
-      />
-      <rect
-        x="210"
-        y="130"
-        width="220"
-        height="160"
-        rx="16"
-        fill="#0f1a22"
-        stroke="#4a657a"
-        strokeWidth="2"
-      />
-      <circle cx="320" cy="210" r="34" fill="#1c2f52" stroke="#e85a1c" strokeWidth="4" />
-      <rect x="312" y="210" width="16" height="38" rx="4" fill="#e85a1c" />
-      <rect x="230" y="330" width="180" height="18" rx="4" fill="#2f4556" />
-      <rect x="230" y="368" width="140" height="12" rx="3" fill="#2a3f4e" />
-      <rect x="230" y="396" width="160" height="12" rx="3" fill="#2a3f4e" />
-      <path d="M120 560h400" stroke="#9aabbc" strokeWidth="2" opacity="0.7" />
-      <path d="M80 600h480" stroke="#9aabbc" strokeWidth="2" opacity="0.45" />
-    </svg>
   );
 }

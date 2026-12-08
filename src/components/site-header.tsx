@@ -34,15 +34,18 @@ export function SiteHeader({ tone = "light" }: { tone?: "dark" | "light" }) {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-5 sm:py-4 md:px-8">
         <BrandLogo size="nav" onDark={!light} priority />
         <nav className="flex min-w-0 items-center gap-2 text-sm font-medium sm:gap-3 md:gap-6">
-          <a href="/#capabilities" className={`hidden md:inline ${linkClass}`}>
-            Capabilities
+          <a href="/#features" className={`hidden md:inline ${linkClass}`}>
+            Features
+          </a>
+          <a href="/#pricing" className={`hidden md:inline ${linkClass}`}>
+            Pricing
           </a>
           <a href="/#how" className={`hidden sm:inline ${linkClass}`}>
             How it works
           </a>
           <Link href="/login" className={`shrink-0 ${linkClass}`}>
             <span className="sm:hidden">Sign in</span>
-            <span className="hidden sm:inline">Owner sign in</span>
+            <span className="hidden sm:inline">Log in</span>
           </Link>
           <a
             href="/#schedule"
