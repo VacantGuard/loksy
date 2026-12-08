@@ -422,7 +422,7 @@ body {
 
 .how-steps .how-step {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translateY(18px);
   transition:
     opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
@@ -431,24 +431,4 @@ body {
 .how-steps.is-visible .how-step {
   opacity: 1;
   transform: translateY(0);
-}
-
-.how-path-draw {
-  stroke-dasharray: 1200;
-  stroke-dashoffset: 1200;
-  transition: stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
-}
-
-.how-steps.is-visible .how-path-draw {
-  stroke-dashoffset: 0;
-}
-
-.how-node {
-  box-shadow: 0 0 0 6px color-mix(in oklab, var(--lake) 18%, transparent);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.how-step.is-active .how-node {
-  transform: scale(1.15);
-  box-shadow: 0 0 0 8px color-mix(in oklab, var(--lake) 28%, transparent);
 }

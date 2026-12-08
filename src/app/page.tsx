@@ -143,21 +143,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="how" className="section-band px-4 py-20 sm:px-5 md:px-8 md:py-24">
+      <section id="how" className="section-band px-4 py-16 sm:px-5 md:px-8 md:py-20">
         <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
-            How it works
-          </p>
-          <h2 className="font-display mt-3 max-w-2xl text-3xl font-bold text-ink md:text-4xl">
-            Activate, go live, share access.
-          </h2>
-          <p className="mt-3 max-w-xl text-base text-slate md:text-lg">
-            Schedule setup for your address, flip the virtual lock live, then run
-            codes from one Loksy owner account.
-          </p>
-          <div className="mt-12">
-            <HowSteps />
-          </div>
+          <h2 className="sr-only">How it works</h2>
+          <HowSteps />
         </div>
       </section>
 
