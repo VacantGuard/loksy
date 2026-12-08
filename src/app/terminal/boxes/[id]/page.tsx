@@ -1,7 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
-import { getLockbox } from "@/lib/db";
+import {
+  getLockbox,
+  getOpenInstallOrderForLockbox,
+  isOwnerLockboxPaid,
+} from "@/lib/db";
 import { StatusBadge } from "@/components/status-badge";
 import { VirtualLock } from "@/components/virtual-lock";
 import { RelocateLockboxForm } from "@/components/relocate-lockbox-form";
@@ -31,6 +35,20 @@ export default async function BoxDetailPage({
   const owner = await requireOwner();
   const box = await getLockbox(owner.id, id);
   if (!box) notFound();
+
+  const paid = await isOwnerLockboxPaid(owner.id, id);
+  if (!paid) {
+    const openOrder = await getOpenInstallOrderForLockbox(owner.id, id);
+    const purchase =
+      openOrder?.checkoutKind === "convert"
+        ? "convert"
+        : openOrder?.checkoutKind === "additional"
+          ? "additional"
+          : "1";
+    redirect(
+      `/terminal/billing?purchase=${purchase}&box=${encodeURIComponent(id)}`,
+    );
+  }
 
   return (
     <div className="mx-auto max-w-3xl">

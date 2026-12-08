@@ -99,6 +99,7 @@ export async function startCheckout(
     method: result.mode === "sample" ? "sample" : "stripe",
     externalId: result.id,
     status: result.mode === "sample" ? "succeeded" : "pending",
+    lockboxId,
   });
 
   if (kind === "activation" && result.mode === "sample") {

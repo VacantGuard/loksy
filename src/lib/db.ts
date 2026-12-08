@@ -670,11 +670,71 @@ export async function recordMembershipCycle(input: {
   return { order, payment };
 }
 
-export async function listLockboxes(ownerId: string): Promise<Lockbox[]> {
+/** True once the install order for this lock is paid (or legacy with no order). */
+function lockboxHasCompletedPayment(
+  store: StoreData,
+  lockboxId: string,
+): boolean {
+  const installOrders = store.orders.filter(
+    (o) => o.lockboxId === lockboxId && o.kind === "install",
+  );
+  // Legacy lockboxes without an install order are treated as already paid.
+  if (installOrders.length === 0) return true;
+
+  return installOrders.some((order) => {
+    if (order.status === "fulfilled") return true;
+    return store.payments.some(
+      (p) => p.orderId === order.id && p.status === "succeeded",
+    );
+  });
+}
+
+/**
+ * Owner terminal lock list. Unpaid (pre-checkout) locks stay hidden until
+ * Stripe/sample payment succeeds — pass `includeUnpaid` for fee/pricing checks.
+ */
+export async function listLockboxes(
+  ownerId: string,
+  options?: { includeUnpaid?: boolean },
+): Promise<Lockbox[]> {
   const store = await getStore();
   return store.lockboxes
     .filter((b) => b.ownerId === ownerId)
+    .filter(
+      (b) =>
+        options?.includeUnpaid === true ||
+        lockboxHasCompletedPayment(store, b.id),
+    )
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+/** Whether this owner lock has a completed install payment. */
+export async function isOwnerLockboxPaid(
+  ownerId: string,
+  lockboxId: string,
+): Promise<boolean> {
+  const store = await getStore();
+  const box = store.lockboxes.find(
+    (b) => b.id === lockboxId && b.ownerId === ownerId,
+  );
+  if (!box) return false;
+  return lockboxHasCompletedPayment(store, lockboxId);
+}
+
+/** Open install order for a lock — used to resume unpaid checkout. */
+export async function getOpenInstallOrderForLockbox(
+  ownerId: string,
+  lockboxId: string,
+): Promise<Order | null> {
+  const store = await getStore();
+  const order = store.orders.find(
+    (o) =>
+      o.ownerId === ownerId &&
+      o.lockboxId === lockboxId &&
+      o.kind === "install" &&
+      o.status === "open",
+  );
+  return order ?? null;
 }
 
 export async function getLockbox(
@@ -770,6 +830,7 @@ export async function createInstallRequest(input: {
     lockboxId,
     installRequestId: request.id,
     kind: "install",
+    checkoutKind: feeKind,
     description: orderDescription,
     amount: orderAmount,
     currency: PRICING.currency,
@@ -1254,11 +1315,41 @@ export async function recordCheckoutPayment(input: {
   externalId?: string;
   status?: Payment["status"];
   orderId?: string;
+  lockboxId?: string;
 }): Promise<Payment> {
   const store = await getStore();
   const now = new Date().toISOString();
 
+  // Idempotent webhook/sample retries: reuse the existing payment row.
+  if (input.externalId) {
+    const existing = store.payments.find(
+      (p) =>
+        p.ownerId === input.ownerId &&
+        p.externalId === input.externalId &&
+        p.status === (input.status ?? "succeeded"),
+    );
+    if (existing) {
+      if (existing.orderId && existing.status === "succeeded") {
+        const order = store.orders.find((o) => o.id === existing.orderId);
+        if (order && order.status === "open") {
+          order.status = "fulfilled";
+          await saveStore(store);
+        }
+      }
+      return existing;
+    }
+  }
+
   let orderId = input.orderId;
+  if (!orderId && input.lockboxId) {
+    orderId = store.orders.find(
+      (o) =>
+        o.ownerId === input.ownerId &&
+        o.lockboxId === input.lockboxId &&
+        o.kind === "install" &&
+        o.status === "open",
+    )?.id;
+  }
   if (!orderId) {
     const openInstall = store.orders.find(
       (o) =>
@@ -1267,6 +1358,31 @@ export async function recordCheckoutPayment(input: {
         o.status === "open",
     );
     orderId = openInstall?.id;
+  }
+
+  // Promote a matching pending row (created when Stripe Checkout started)
+  // instead of inserting a second payment for the same session.
+  if (input.externalId && input.status === "succeeded") {
+    const pending = store.payments.find(
+      (p) =>
+        p.ownerId === input.ownerId &&
+        p.externalId === input.externalId &&
+        p.status === "pending",
+    );
+    if (pending) {
+      pending.status = "succeeded";
+      pending.amount = input.amount;
+      pending.description = input.description;
+      if (orderId) pending.orderId = orderId;
+      const order = orderId
+        ? store.orders.find((o) => o.id === orderId)
+        : undefined;
+      if (order && order.status === "open") {
+        order.status = "fulfilled";
+      }
+      await saveStore(store);
+      return pending;
+    }
   }
 
   const payment: Payment = {

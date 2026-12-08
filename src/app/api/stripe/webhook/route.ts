@@ -166,6 +166,7 @@ export async function POST(request: Request) {
           method: "stripe",
           externalId: obj.id,
           status: "succeeded",
+          lockboxId: obj.metadata?.lockboxId,
         });
       }
     }
