@@ -14,10 +14,11 @@ export async function sendSms(input: {
   const config = getSmsConfig();
   if (!config.configured) {
     const id = `sample-sms-${Date.now()}`;
+    // Do not log body — may include access codes or PII.
     console.info("[loksy:sms:sample]", {
       id,
       to: input.to,
-      body: input.body,
+      bytes: input.body.length,
     });
     return { ok: true, mode: "sample", id };
   }

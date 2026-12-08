@@ -51,6 +51,12 @@ export async function createMembershipCheckoutSession(input: {
   const pricing = await getLivePricing();
 
   if (!config.configured) {
+    if (process.env.NODE_ENV === "production") {
+      return {
+        ok: false,
+        error: "Payments are not configured. Connect Stripe to subscribe.",
+      };
+    }
     const id = `sample-membership-${Date.now()}`;
     console.info("[loksy:membership:sample:subscribe]", {
       id,
