@@ -13,7 +13,7 @@ export function HomeJsonLd() {
         legalName: BUSINESS.legalName,
         description: BUSINESS.description,
         url,
-        image: `${url}/how/install.jpg`,
+        image: `${url}/brand/lockbox-hero.jpg`,
         areaServed: {
           "@type": "City",
           name: "Chicago",
