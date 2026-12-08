@@ -22,8 +22,10 @@ export default async function AdminIntegrationsPage({
     <div className="mx-auto max-w-3xl">
       <h1 className="font-display text-3xl font-bold text-ink">Integrations</h1>
       <p className="mt-2 text-sm text-slate">
-        Connect API keys via environment secrets. Values never appear here —
-        only whether each provider is configured.
+        Connect API keys via host secrets (Grok Build / deploy env). Values never
+        appear here — only whether each provider is configured in this
+        environment. Local preview stays sample until keys are in the process
+        env; the published app picks up bound secrets after publish.
       </p>
 
       {params.email === "sent" || params.email === "sample" ? (
@@ -112,12 +114,16 @@ export default async function AdminIntegrationsPage({
       <div className="mt-8 border border-dashed border-steel/20 px-5 py-5 text-sm text-slate">
         <p className="font-semibold text-ink">How to connect</p>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
-          <li>Add keys in your host secrets / <code>.env.local</code> (local only).</li>
-          <li>Restart the app so env vars load.</li>
-          <li>This page flips to Connected when required vars are present.</li>
+          <li>
+            Bind secrets in Grok Build (or set them in the host env). Email needs{" "}
+            <code>RESEND_API_KEY</code>; optional <code>EMAIL_FROM</code>.
+          </li>
+          <li>Publish / redeploy so the live app receives those values.</li>
+          <li>This page flips to Connected when the required vars are present here.</li>
         </ol>
         <p className="mt-3 text-fog">
-          Without keys, Loksy runs in sample mode (logs only — no real sends/charges).
+          Without keys in this process, Loksy runs in sample mode (logs only —
+          no real sends/charges). Bound secrets do not reach the local preview VM.
         </p>
       </div>
     </div>
