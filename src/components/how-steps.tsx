@@ -6,24 +6,24 @@ import { useEffect, useRef, useState } from "react";
 const STEPS = [
   {
     step: "01",
-    title: "Book activation",
+    title: "Book Activation",
     body: "Pick a date and Chicago address. We line up setup so your virtual lock is ready for that place.",
     image: "/how/install.jpg",
-    alt: "Scheduling a Loksy virtual lock activation",
+    alt: "Laptop showing Loksy Book Activation calendar and Chicago address",
   },
   {
     step: "02",
-    title: "Go live",
+    title: "Go Live",
     body: "Ordered → set up → active. Every virtual lock shows with its address in your owner terminal.",
     image: "/how/track.jpg",
-    alt: "Owner terminal showing virtual lock status",
+    alt: "Loksy combination lockbox mounted and ready",
   },
   {
     step: "03",
-    title: "Issue virtual keys",
+    title: "Issue Virtual Keys",
     body: "Mint codes for key holders yourself. Revoke or rotate anytime without swapping hardware.",
     image: "/how/manage.jpg",
-    alt: "Managing virtual key codes in Loksy",
+    alt: "Phone issuing guest and cleaner virtual keys in Loksy",
   },
 ] as const;
 
