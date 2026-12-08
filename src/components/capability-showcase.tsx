@@ -10,7 +10,7 @@ const CAPABILITIES = [
     body: "Issue short-lived codes for cleaners, crews, or family — revoke without a truck roll.",
     points: [
       "Mint a key in seconds",
-      "Share by phone or email",
+      "Access codes sent by email",
       "Revoke anytime from the terminal",
       "No hardware swap when access changes",
     ],
@@ -35,9 +35,9 @@ const CAPABILITIES = [
     points: [
       "Low conversion fee with membership",
       "Install covered for members",
+      "Add a photo of where the lockbox sits",
       "Same owner terminal after conversion",
-      "Chicago addresses only",
-    ],
+    ]
   },
   {
     id: "relocate",

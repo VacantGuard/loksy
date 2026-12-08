@@ -19,6 +19,7 @@ import {
 import {
   notifyInstallScheduled,
   notifySupportReceived,
+  notifyVirtualKeyIssued,
 } from "@/lib/integrations/notify";
 import {
   deleteUploadedLockboxPhoto,
@@ -72,6 +73,27 @@ export async function requestInstall(
         ? "activation"
         : "additional";
 
+  const convertPhoto =
+    feeKind === "convert" ? formData.get("photo") : null;
+  const convertCaption =
+    feeKind === "convert"
+      ? String(formData.get("caption") || "").trim()
+      : "";
+  if (
+    convertPhoto instanceof File &&
+    convertPhoto.size > 0 &&
+    convertPhoto.size > 5 * 1024 * 1024
+  ) {
+    return { error: "Photo must be 5 MB or smaller." };
+  }
+  if (
+    convertPhoto instanceof File &&
+    convertPhoto.size > 0 &&
+    !/^image\/(jpeg|png|webp|gif)$/.test(convertPhoto.type)
+  ) {
+    return { error: "Use a JPEG, PNG, WebP, or GIF image." };
+  }
+
   const { lockbox } = await createInstallRequest({
     ownerId: owner.id,
     addressLine1,
@@ -86,6 +108,20 @@ export async function requestInstall(
     feeKind,
     hasMembership,
   });
+
+  if (convertPhoto instanceof File && convertPhoto.size > 0) {
+    const uploaded = await uploadLockboxPhoto({
+      lockboxId: lockbox.id,
+      file: convertPhoto,
+      caption: convertCaption || "Where my lockbox is located",
+      uploadedById: owner.id,
+      uploadedByRole: "owner",
+      ownerId: owner.id,
+    });
+    if (!uploaded.ok) {
+      return { error: uploaded.error };
+    }
+  }
 
   await notifyInstallScheduled({
     ownerEmail: owner.email,
@@ -281,19 +317,20 @@ export async function addAccessCode(
   const lockboxId = String(formData.get("lockboxId") || "");
   const name = String(formData.get("name") || "").trim();
   const code = String(formData.get("code") || "").trim();
-  const phone = String(formData.get("phone") || "").trim();
-  const email = String(formData.get("email") || "").trim();
+  const email = String(formData.get("email") || "").trim().toLowerCase();
   const notes = String(formData.get("notes") || "").trim();
 
   if (!lockboxId || !name || !code) {
     return { error: "Lockbox, name, and code are required." };
   }
+  if (!email || !email.includes("@")) {
+    return { error: "Email is required — the access code is sent by email." };
+  }
 
   const box = await addKeyHolder(owner.id, lockboxId, {
     name,
     code,
-    phone: phone || undefined,
-    email: email || undefined,
+    email,
     notes: notes || undefined,
   });
 
@@ -301,9 +338,19 @@ export async function addAccessCode(
     return { error: "Lockbox not found." };
   }
 
+  await notifyVirtualKeyIssued({
+    recipientEmail: email,
+    recipientName: name,
+    lockLabel: box.label,
+    address: `${box.addressLine1}, ${box.city}, ${box.state} ${box.zip}`,
+    code,
+    ownerName: owner.name,
+    notes: notes || undefined,
+  });
+
   revalidatePath("/terminal/access");
   revalidatePath(`/terminal/boxes/${lockboxId}`);
-  return { success: "Virtual key issued." };
+  return { success: "Virtual key issued — access code emailed." };
 }
 
 export async function deleteAccessCode(formData: FormData): Promise<void> {

@@ -14,8 +14,8 @@ export default async function AccessPage() {
     <div className="mx-auto max-w-3xl">
       <h1 className="font-display text-3xl font-bold text-ink">Virtual keys</h1>
       <p className="mt-2 text-sm text-slate">
-        Mint codes for people who need access. Only you sign in — key holders never get
-        a terminal login.
+        Mint codes for people who need access. Codes are emailed to the key
+        holder — only you sign in; they never get a terminal login.
       </p>
       <div className="mt-8">
         <AccessManager

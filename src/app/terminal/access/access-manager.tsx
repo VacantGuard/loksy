@@ -39,6 +39,9 @@ export function AccessManager({ boxes }: { boxes: BoxSummary[] }) {
     <div className="space-y-10">
       <form action={action} className="space-y-4 border border-steel/10 bg-loksy-white p-5">
         <h2 className="text-lg font-semibold text-ink">Mint a virtual key</h2>
+        <p className="text-sm text-slate">
+          Access codes are emailed to the key holder — no phone or SMS.
+        </p>
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-steel">
             Virtual lock
@@ -63,6 +66,18 @@ export function AccessManager({ boxes }: { boxes: BoxSummary[] }) {
           </label>
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-steel">
+              Email
+            </span>
+            <input
+              className="input-field"
+              type="email"
+              name="email"
+              required
+              placeholder="keyholder@example.com"
+            />
+          </label>
+          <label className="block sm:col-span-2">
+            <span className="mb-1.5 block text-sm font-semibold text-steel">
               Access code
             </span>
             <div className="flex gap-2">
@@ -82,14 +97,6 @@ export function AccessManager({ boxes }: { boxes: BoxSummary[] }) {
                 Mint
               </button>
             </div>
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-steel">Phone</span>
-            <input className="input-field" name="phone" />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-steel">Email</span>
-            <input className="input-field" type="email" name="email" />
           </label>
         </div>
         <label className="block">
@@ -111,7 +118,7 @@ export function AccessManager({ boxes }: { boxes: BoxSummary[] }) {
           </p>
         ) : null}
         <button type="submit" className="btn-lake" disabled={pending}>
-          {pending ? "Minting…" : "Issue virtual key"}
+          {pending ? "Minting…" : "Issue virtual key · email code"}
         </button>
       </form>
 
@@ -135,6 +142,9 @@ export function AccessManager({ boxes }: { boxes: BoxSummary[] }) {
                 >
                   <div>
                     <p className="font-medium text-ink">{holder.name}</p>
+                    <p className="text-sm text-slate">
+                      {[holder.email, holder.notes].filter(Boolean).join(" · ")}
+                    </p>
                     <p className="font-mono text-sm text-steel">{holder.code}</p>
                   </div>
                   <form action={deleteAccessCode}>

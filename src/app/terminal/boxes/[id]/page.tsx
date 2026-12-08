@@ -163,9 +163,7 @@ export default async function BoxDetailPage({
                 <div>
                   <p className="font-medium text-ink">{holder.name}</p>
                   <p className="text-sm text-slate">
-                    {[holder.phone, holder.email, holder.notes]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {[holder.email, holder.notes].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <p className="font-mono text-ink">{holder.code}</p>

@@ -337,6 +337,39 @@ export function InstallForm({
           />
         </label>
 
+        {converting ? (
+          <div className="space-y-3 border border-steel/10 bg-mist/30 p-4">
+            <p className="text-sm font-semibold text-ink">
+              Photo of where your lockbox is located
+            </p>
+            <p className="text-sm text-slate">
+              Optional — helps Loksy ops find it during conversion. JPEG, PNG,
+              WebP, or GIF up to 5 MB.
+            </p>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-steel">
+                Image
+              </span>
+              <input
+                className="block w-full text-sm text-steel file:mr-3 file:rounded-md file:border file:border-steel/15 file:bg-mist/40 file:px-3 file:py-1.5 file:text-sm file:text-ink"
+                type="file"
+                name="photo"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-steel">
+                Caption (optional)
+              </span>
+              <input
+                className="input-field"
+                name="caption"
+                placeholder="Front door, garage side, etc."
+              />
+            </label>
+          </div>
+        ) : null}
+
         {state.error ? (
           <p className="text-sm text-danger" role="alert">
             {state.error}
