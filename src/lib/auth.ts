@@ -53,7 +53,9 @@ export async function getCurrentOwner(): Promise<Owner | null> {
 }
 
 export async function requireOwner(): Promise<Owner> {
-  const account = await getCurrentAccount();
+  // Fresh session/store read — do not use private cache here. After signup/login
+  // redirects, a cached null account would bounce owners back to /login.
+  const account = await loadAccount();
   if (!account) redirect("/login");
   if (account.role === "admin") redirect("/admin");
   if (account.role !== "owner") redirect("/login");
@@ -69,7 +71,7 @@ export async function requireOwnerForAction(): Promise<Owner> {
 }
 
 export async function requireAdmin(): Promise<Admin> {
-  const account = await getCurrentAccount();
+  const account = await loadAccount();
   if (!account) redirect("/login");
   if (account.role !== "admin") redirect("/terminal");
   return { id: account.id, email: account.email, name: account.name };
