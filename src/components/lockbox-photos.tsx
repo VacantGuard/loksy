@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { LockboxPhoto } from "@/lib/types";
 import { lockboxPhotoUrl } from "@/lib/lockbox-photo-urls";
 
@@ -16,6 +16,36 @@ type UploadAction = (
 ) => Promise<PhotoActionState>;
 
 type DeleteAction = (formData: FormData) => Promise<void>;
+
+function PhotoThumb({
+  lockboxId,
+  photo,
+}: {
+  lockboxId: string;
+  photo: LockboxPhoto;
+}) {
+  const [missing, setMissing] = useState(false);
+
+  if (missing) {
+    return (
+      <div className="flex h-full items-center justify-center px-4 text-center text-sm text-fog">
+        File missing — remove and upload again.
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={lockboxPhotoUrl(lockboxId, photo.id)}
+      alt={photo.caption || "Lockbox install photo"}
+      fill
+      unoptimized
+      className="object-cover"
+      sizes="(max-width: 640px) 100vw, 320px"
+      onError={() => setMissing(true)}
+    />
+  );
+}
 
 export function LockboxPhotos({
   lockboxId,
@@ -56,14 +86,7 @@ export function LockboxPhotos({
             >
               <div className="relative aspect-[4/3] bg-mist/40">
                 {/* Auth-gated API images — unoptimized so Next Image doesn't proxy. */}
-                <Image
-                  src={lockboxPhotoUrl(lockboxId, photo.id)}
-                  alt={photo.caption || "Lockbox install photo"}
-                  fill
-                  unoptimized
-                  className="object-cover"
-                  sizes="(max-width: 640px) 100vw, 320px"
-                />
+                <PhotoThumb lockboxId={lockboxId} photo={photo} />
               </div>
               <div className="flex items-start justify-between gap-2 px-3 py-2">
                 <div>

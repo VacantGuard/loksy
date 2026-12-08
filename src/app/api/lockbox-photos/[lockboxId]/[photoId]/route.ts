@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { findUserById, getLockboxById } from "@/lib/db";
 import {
   contentTypeForExtension,
-  readLockboxPhotoFile,
+  openLockboxPhotoFile,
 } from "@/lib/lockbox-photos";
 import { getSession } from "@/lib/session";
 
@@ -39,22 +39,32 @@ export async function GET(_request: Request, { params }: RouteParams) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const bytes = await readLockboxPhotoFile({
+  const opened = await openLockboxPhotoFile({
     lockboxId,
     photoId,
     ext: photo.ext,
+    blobPathname: photo.blobPathname,
   });
-  if (!bytes) {
+  if (!opened) {
     return NextResponse.json({ error: "Missing file" }, { status: 404 });
   }
 
   const contentType =
-    photo.contentType || contentTypeForExtension(photo.ext) || "image/jpeg";
+    opened.contentType ||
+    photo.contentType ||
+    contentTypeForExtension(photo.ext) ||
+    "image/jpeg";
 
-  return new NextResponse(new Uint8Array(bytes), {
+  const body =
+    opened.body instanceof ReadableStream
+      ? opened.body
+      : Buffer.from(opened.body);
+
+  return new NextResponse(body, {
     headers: {
       "Content-Type": contentType,
       "Cache-Control": "private, max-age=3600",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

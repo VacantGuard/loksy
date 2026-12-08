@@ -45,12 +45,14 @@ export type KeyHolder = {
   createdAt: string;
 };
 
-/** Photo of where a lockbox is installed (file under .data/lockbox-photos). */
+/** Photo of where a lockbox is installed (Vercel Blob or local .data fallback). */
 export type LockboxPhoto = {
   id: string;
   /** Stored filename extension, e.g. jpg / png / webp */
   ext: string;
   contentType: string;
+  /** Private Blob pathname when stored in Vercel Blob (preferred on deploy). */
+  blobPathname?: string;
   caption?: string;
   uploadedById: string;
   uploadedByRole: UserRole;
