@@ -99,8 +99,8 @@ export default async function HomePage() {
               </span>
             </h1>
             <p className="animate-rise-delay-2 relative mt-5 max-w-md text-base font-medium leading-relaxed text-slate sm:text-lg">
-              Install lockboxes without the hassle — then run live codes and
-              virtual keys from one owner terminal.
+              We install lockboxes so you don&apos;t have to — then run live
+              codes and virtual keys from one owner terminal.
             </p>
             <div className="animate-rise-delay-2 btn-row-mobile relative mt-8 flex flex-wrap gap-3">
               <a href="#schedule" className="btn-primary cta-pulse">
