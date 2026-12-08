@@ -221,10 +221,10 @@ export default async function HomePage() {
       <section id="schedule" className="section-band px-4 py-20 sm:px-5 md:px-8 md:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
-            Schedule
+            Book activation
           </p>
           <h2 className="font-display mt-3 max-w-2xl text-3xl font-bold text-ink md:text-4xl">
-            Book your first virtual lock activation.
+            Pick a date, we install the lockbox and input the code you select.
           </h2>
           <p className="mt-3 max-w-xl text-base text-slate md:text-lg">
             Choose a day and window. Next you&apos;ll create your owner account so
@@ -278,9 +278,6 @@ export default async function HomePage() {
             </a>
             <Link href="/terms" className="hover:text-brass-soft">
               Terms
-            </Link>
-            <Link href="/llms.txt" className="hover:text-brass-soft">
-              llms.txt
             </Link>
             <Link href="/login" className="text-brass-soft hover:text-brass">
               Owner sign in

@@ -60,14 +60,30 @@ export type Lockbox = {
   updatedAt: string;
 };
 
+export type SupportMessageAuthor = "owner" | "admin";
+
+export type SupportMessage = {
+  id: string;
+  authorRole: SupportMessageAuthor;
+  authorId: string;
+  body: string;
+  createdAt: string;
+};
+
 export type SupportRequest = {
   id: string;
   ownerId: string;
   lockboxId?: string;
   subject: string;
-  message: string;
+  /**
+   * Legacy single-body field from pre-thread tickets.
+   * Prefer `messages`; kept so old store rows still load.
+   */
+  message?: string;
+  messages: SupportMessage[];
   status: "open" | "in_progress" | "resolved";
   createdAt: string;
+  updatedAt: string;
 };
 
 export type InstallRequest = {

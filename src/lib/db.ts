@@ -21,6 +21,7 @@ import type {
   Payment,
   PricingSettings,
   StoreData,
+  SupportMessage,
   SupportRequest,
   User,
 } from "./types";
@@ -143,9 +144,18 @@ async function seedStore(): Promise<StoreData> {
         ownerId,
         lockboxId: lincolnId,
         subject: "Code reset for cleaner",
-        message: "Need a temporary code for the Friday cleaning crew.",
+        messages: [
+          {
+            id: randomUUID(),
+            authorRole: "owner",
+            authorId: ownerId,
+            body: "Need a temporary code for the Friday cleaning crew.",
+            createdAt: now,
+          },
+        ],
         status: "open",
         createdAt: now,
+        updatedAt: now,
       },
     ],
     installRequests: [
@@ -256,10 +266,35 @@ async function seedStore(): Promise<StoreData> {
   return store;
 }
 
+/** Upgrade legacy single-message tickets into a chat thread. */
+function normalizeSupportRequest(
+  raw: SupportRequest & { message?: string },
+): SupportRequest {
+  const messages: SupportMessage[] =
+    Array.isArray(raw.messages) && raw.messages.length > 0
+      ? raw.messages
+      : raw.message
+        ? [
+            {
+              id: `${raw.id}-legacy`,
+              authorRole: "owner",
+              authorId: raw.ownerId,
+              body: raw.message,
+              createdAt: raw.createdAt,
+            },
+          ]
+        : [];
+  return {
+    ...raw,
+    messages,
+    updatedAt: raw.updatedAt ?? raw.createdAt,
+  };
+}
+
 function normalizeStore(raw: StoreData): StoreData {
   return {
     ...raw,
-    supportRequests: raw.supportRequests ?? [],
+    supportRequests: (raw.supportRequests ?? []).map(normalizeSupportRequest),
     orders: raw.orders ?? [],
     payments: raw.payments ?? [],
     passwordResetTokens: raw.passwordResetTokens ?? [],
@@ -1062,18 +1097,77 @@ export async function createSupportRequest(input: {
   message: string;
 }): Promise<SupportRequest> {
   const store = await getStore();
+  const now = new Date().toISOString();
+  const body = input.message.trim();
   const request: SupportRequest = {
     id: randomUUID(),
     ownerId: input.ownerId,
     lockboxId: input.lockboxId || undefined,
     subject: input.subject.trim(),
-    message: input.message.trim(),
+    messages: [
+      {
+        id: randomUUID(),
+        authorRole: "owner",
+        authorId: input.ownerId,
+        body,
+        createdAt: now,
+      },
+    ],
     status: "open",
-    createdAt: new Date().toISOString(),
+    createdAt: now,
+    updatedAt: now,
   };
   store.supportRequests.push(request);
   await saveStore(store);
   return request;
+}
+
+export async function getSupportRequest(
+  id: string,
+  ownerId?: string,
+): Promise<SupportRequest | null> {
+  const store = await getStore();
+  const request = store.supportRequests.find((r) => r.id === id);
+  if (!request) return null;
+  if (ownerId && request.ownerId !== ownerId) return null;
+  return normalizeSupportRequest(request);
+}
+
+export async function addSupportMessage(input: {
+  requestId: string;
+  authorRole: SupportMessage["authorRole"];
+  authorId: string;
+  body: string;
+  /** When author is owner, must match the ticket owner. */
+  ownerId?: string;
+}): Promise<SupportRequest | null> {
+  const store = await getStore();
+  const request = store.supportRequests.find((r) => r.id === input.requestId);
+  if (!request) return null;
+  if (input.ownerId && request.ownerId !== input.ownerId) return null;
+
+  const body = input.body.trim();
+  if (!body) return null;
+
+  const normalized = normalizeSupportRequest(request);
+  request.messages = normalized.messages;
+  const now = new Date().toISOString();
+  request.messages.push({
+    id: randomUUID(),
+    authorRole: input.authorRole,
+    authorId: input.authorId,
+    body,
+    createdAt: now,
+  });
+  request.updatedAt = now;
+  if (input.authorRole === "admin" && request.status === "open") {
+    request.status = "in_progress";
+  }
+  if (input.authorRole === "owner" && request.status === "resolved") {
+    request.status = "open";
+  }
+  await saveStore(store);
+  return normalizeSupportRequest(request);
 }
 
 export async function listSupportRequests(
@@ -1082,7 +1176,8 @@ export async function listSupportRequests(
   const store = await getStore();
   return store.supportRequests
     .filter((r) => r.ownerId === ownerId)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    .map(normalizeSupportRequest)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 export async function listInstallRequests(
@@ -1288,9 +1383,9 @@ export async function listAllPayments(): Promise<Payment[]> {
 
 export async function listAllSupportRequests(): Promise<SupportRequest[]> {
   const store = await getStore();
-  return [...store.supportRequests].sort((a, b) =>
-    b.createdAt.localeCompare(a.createdAt),
-  );
+  return store.supportRequests
+    .map(normalizeSupportRequest)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 export async function listOwnerOrders(ownerId: string): Promise<Order[]> {
@@ -1419,6 +1514,7 @@ export async function updateSupportStatusAsAdmin(
   const request = store.supportRequests.find((r) => r.id === id);
   if (!request) return null;
   request.status = status;
+  request.updatedAt = new Date().toISOString();
   await saveStore(store);
-  return request;
+  return normalizeSupportRequest(request);
 }

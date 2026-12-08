@@ -3,6 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { requireAdminForAction } from "@/lib/auth";
 import {
+  addSupportMessage,
   findUserById,
   listAllSupportRequests,
   updateInstallRequestStatusAsAdmin,
@@ -136,6 +137,46 @@ export async function setAdminSupportStatus(
     }
   }
   revalidateAdminBusiness();
+  revalidatePath(`/admin/support/${requestId}`);
+  revalidatePath(`/terminal/support/${requestId}`);
+}
+
+export type AdminSupportReplyState = {
+  error?: string;
+  success?: string;
+};
+
+export async function replyAdminSupport(
+  requestId: string,
+  _prev: AdminSupportReplyState,
+  formData: FormData,
+): Promise<AdminSupportReplyState> {
+  const admin = await requireAdminForAction();
+  const body = String(formData.get("body") || "").trim();
+  if (!body) return { error: "Write a reply before sending." };
+
+  const updated = await addSupportMessage({
+    requestId,
+    authorRole: "admin",
+    authorId: admin.id,
+    body,
+  });
+  if (!updated) return { error: "Thread not found." };
+
+  const owner = await findUserById(updated.ownerId);
+  if (owner) {
+    await notifyOwnerSupportStatus({
+      ownerEmail: owner.email,
+      ownerName: owner.name,
+      subject: updated.subject,
+      status: "in_progress",
+    });
+  }
+
+  revalidateAdminBusiness();
+  revalidatePath(`/admin/support/${requestId}`);
+  revalidatePath(`/terminal/support/${requestId}`);
+  return { success: "Reply sent to owner." };
 }
 
 export async function saveAdminPricing(

@@ -38,8 +38,13 @@ export function SupportForm({
         />
       </label>
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-steel">Details</span>
-        <textarea className="input-field min-h-28" name="message" required />
+        <span className="mb-1.5 block text-sm font-semibold text-steel">Message</span>
+        <textarea
+          className="input-field min-h-28"
+          name="message"
+          required
+          placeholder="Describe what’s going on — Loksy will reply in this thread."
+        />
       </label>
       {state.error ? (
         <p className="text-sm text-danger" role="alert">
@@ -52,7 +57,7 @@ export function SupportForm({
         </p>
       ) : null}
       <button type="submit" className="btn-lake" disabled={pending}>
-        {pending ? "Sending…" : "Submit support request"}
+        {pending ? "Starting…" : "Start conversation"}
       </button>
     </form>
   );
