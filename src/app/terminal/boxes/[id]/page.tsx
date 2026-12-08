@@ -6,9 +6,12 @@ import { StatusBadge } from "@/components/status-badge";
 import { VirtualLock } from "@/components/virtual-lock";
 import { RelocateLockboxForm } from "@/components/relocate-lockbox-form";
 import {
+  deleteLockboxInstallPhoto,
   removeOwnedLockbox,
   setBoxStatus,
+  uploadLockboxInstallPhoto,
 } from "@/app/actions/terminal";
+import { LockboxPhotos } from "@/components/lockbox-photos";
 
 export const metadata = {
   title: "Virtual lock",
@@ -103,6 +106,13 @@ export default async function BoxDetailPage({
           ))}
         </div>
       </div>
+
+      <LockboxPhotos
+        lockboxId={box.id}
+        photos={box.photos ?? []}
+        uploadAction={uploadLockboxInstallPhoto}
+        deleteAction={deleteLockboxInstallPhoto}
+      />
 
       <section className="mt-10 border-t border-steel/10 pt-8">
         <h2 className="text-xl font-semibold text-ink">Relocate</h2>

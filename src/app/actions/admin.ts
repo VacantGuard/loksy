@@ -13,6 +13,10 @@ import {
   notifyOwnerInstallStatus,
   notifyOwnerSupportStatus,
 } from "@/lib/integrations/notify";
+import {
+  deleteUploadedLockboxPhoto,
+  uploadLockboxPhoto,
+} from "@/lib/lockbox-photo-upload";
 import { formatMoney, PRICING } from "@/lib/pricing";
 
 function revalidateAdminBusiness() {
@@ -43,6 +47,49 @@ function parseAmount(raw: FormDataEntryValue | null, label: string): number | { 
     return { error: `${label} must be a non-negative number.` };
   }
   return Math.round(value);
+}
+
+export type AdminPhotoActionState = {
+  error?: string;
+  success?: string;
+};
+
+export async function uploadAdminLockboxPhoto(
+  _prev: AdminPhotoActionState,
+  formData: FormData,
+): Promise<AdminPhotoActionState> {
+  const admin = await requireAdminForAction();
+  const lockboxId = String(formData.get("lockboxId") || "").trim();
+  const caption = String(formData.get("caption") || "").trim();
+  const file = formData.get("photo");
+
+  if (!lockboxId) return { error: "Lockbox is required." };
+  if (!(file instanceof File)) return { error: "Choose a photo to upload." };
+
+  const result = await uploadLockboxPhoto({
+    lockboxId,
+    file,
+    caption,
+    uploadedById: admin.id,
+    uploadedByRole: "admin",
+  });
+
+  if (!result.ok) return { error: result.error };
+
+  revalidateAdminBusiness();
+  revalidatePath(`/terminal/boxes/${lockboxId}`);
+  return { success: "Photo added." };
+}
+
+export async function deleteAdminLockboxPhoto(
+  formData: FormData,
+): Promise<void> {
+  await requireAdminForAction();
+  const lockboxId = String(formData.get("lockboxId") || "").trim();
+  const photoId = String(formData.get("photoId") || "").trim();
+  await deleteUploadedLockboxPhoto({ lockboxId, photoId });
+  revalidateAdminBusiness();
+  revalidatePath(`/terminal/boxes/${lockboxId}`);
 }
 
 export async function setAdminInstallStatus(

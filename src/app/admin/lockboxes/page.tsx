@@ -1,6 +1,11 @@
 import { requireAdmin } from "@/lib/auth";
+import {
+  deleteAdminLockboxPhoto,
+  uploadAdminLockboxPhoto,
+} from "@/app/actions/admin";
 import { listAllLockboxes, listAllUsers } from "@/lib/db";
 import { StatusBadge } from "@/components/status-badge";
+import { LockboxPhotos } from "@/components/lockbox-photos";
 
 export const metadata = {
   title: "Admin · Lockboxes",
@@ -15,7 +20,8 @@ export default async function AdminLockboxesPage() {
     <div className="mx-auto max-w-4xl">
       <h1 className="font-display text-3xl font-bold text-ink">All lockboxes</h1>
       <p className="mt-2 text-sm text-slate">
-        Fleet view across every owner account.
+        Fleet view across every owner account — add install photos to document
+        where each box is mounted.
       </p>
 
       {boxes.length === 0 ? (
@@ -24,6 +30,7 @@ export default async function AdminLockboxesPage() {
         <ul className="mt-8 divide-y divide-steel/10 border-y border-steel/10">
           {boxes.map((box) => {
             const owner = owners.get(box.ownerId);
+            const photoCount = box.photos?.length ?? 0;
             return (
               <li key={box.id} id={box.id} className="scroll-mt-8 py-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -44,9 +51,19 @@ export default async function AdminLockboxesPage() {
                         Install date: {box.installDate}
                       </p>
                     ) : null}
+                    <p className="mt-1 text-sm text-steel">
+                      {photoCount} install photo{photoCount === 1 ? "" : "s"}
+                    </p>
                   </div>
                   <StatusBadge status={box.status} />
                 </div>
+                <LockboxPhotos
+                  lockboxId={box.id}
+                  photos={box.photos ?? []}
+                  uploadAction={uploadAdminLockboxPhoto}
+                  deleteAction={deleteAdminLockboxPhoto}
+                  heading="Install photos"
+                />
               </li>
             );
           })}

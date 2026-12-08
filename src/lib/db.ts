@@ -13,6 +13,7 @@ import {
 import type {
   InstallRequest,
   Lockbox,
+  LockboxPhoto,
   Order,
   Payment,
   PricingSettings,
@@ -20,6 +21,7 @@ import type {
   SupportRequest,
   User,
 } from "./types";
+import { deleteLockboxPhotoFile } from "./lockbox-photos";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 const DATA_FILE = path.join(DATA_DIR, "loksy.json");
@@ -89,6 +91,7 @@ async function seedStore(): Promise<StoreData> {
             createdAt: now,
           },
         ],
+        photos: [],
         createdAt: now,
         updatedAt: now,
       },
@@ -103,6 +106,7 @@ async function seedStore(): Promise<StoreData> {
         status: "ordered",
         installDate: upcomingDate,
         keyHolders: [],
+        photos: [],
         createdAt: now,
         updatedAt: now,
       },
@@ -617,6 +621,7 @@ export async function createInstallRequest(input: {
     status: "ordered",
     installDate: input.preferredDate,
     keyHolders: [],
+    photos: [],
     createdAt: now,
     updatedAt: now,
   };
@@ -661,6 +666,59 @@ export async function updateLockboxStatus(
   return box;
 }
 
+export async function getLockboxById(id: string): Promise<Lockbox | null> {
+  const store = await getStore();
+  return store.lockboxes.find((b) => b.id === id) ?? null;
+}
+
+export async function addLockboxPhoto(input: {
+  lockboxId: string;
+  /** When set, only that owner’s lockbox may be updated. Omit for admin. */
+  ownerId?: string;
+  photo: Omit<LockboxPhoto, "createdAt"> & { createdAt?: string };
+}): Promise<Lockbox | null> {
+  const store = await getStore();
+  const box = store.lockboxes.find(
+    (b) =>
+      b.id === input.lockboxId &&
+      (input.ownerId ? b.ownerId === input.ownerId : true),
+  );
+  if (!box) return null;
+  if (!box.photos) box.photos = [];
+  box.photos.push({
+    ...input.photo,
+    createdAt: input.photo.createdAt ?? new Date().toISOString(),
+  });
+  box.updatedAt = new Date().toISOString();
+  await saveStore(store);
+  return box;
+}
+
+export async function removeLockboxPhoto(input: {
+  lockboxId: string;
+  photoId: string;
+  ownerId?: string;
+}): Promise<LockboxPhoto | null> {
+  const store = await getStore();
+  const box = store.lockboxes.find(
+    (b) =>
+      b.id === input.lockboxId &&
+      (input.ownerId ? b.ownerId === input.ownerId : true),
+  );
+  if (!box?.photos) return null;
+  const photo = box.photos.find((p) => p.id === input.photoId);
+  if (!photo) return null;
+  box.photos = box.photos.filter((p) => p.id !== input.photoId);
+  box.updatedAt = new Date().toISOString();
+  await saveStore(store);
+  await deleteLockboxPhotoFile({
+    lockboxId: input.lockboxId,
+    photoId: photo.id,
+    ext: photo.ext,
+  });
+  return photo;
+}
+
 export async function removeLockbox(
   ownerId: string,
   id: string,
@@ -668,6 +726,14 @@ export async function removeLockbox(
   const store = await getStore();
   const box = store.lockboxes.find((b) => b.id === id && b.ownerId === ownerId);
   if (!box) return false;
+
+  for (const photo of box.photos ?? []) {
+    await deleteLockboxPhotoFile({
+      lockboxId: id,
+      photoId: photo.id,
+      ext: photo.ext,
+    });
+  }
 
   store.lockboxes = store.lockboxes.filter(
     (b) => !(b.id === id && b.ownerId === ownerId),
