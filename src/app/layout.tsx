@@ -72,8 +72,12 @@ export const metadata: Metadata = {
     images: ["/brand/loksy-logo.png"],
   },
   icons: {
-    icon: "/brand/loksy-logo.png",
-    apple: "/brand/loksy-logo.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
   robots: {
     index: true,
