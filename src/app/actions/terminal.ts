@@ -335,7 +335,7 @@ export async function addAccessCode(
     return { error: "Lockbox not found." };
   }
 
-  await notifyVirtualKeyIssued({
+  const mailed = await notifyVirtualKeyIssued({
     recipientEmail: email,
     recipientName: name,
     lockLabel: box.label,
@@ -347,6 +347,18 @@ export async function addAccessCode(
 
   revalidatePath("/terminal/access");
   revalidatePath(`/terminal/boxes/${lockboxId}`);
+
+  if (!mailed.ok) {
+    return {
+      error: `Key saved, but email failed: ${mailed.error}`,
+    };
+  }
+  if (mailed.mode === "sample") {
+    return {
+      success:
+        "Virtual key saved — email is sample-only here (Resend not in this process env). Real sends need the published app with RESEND_API_KEY.",
+    };
+  }
   return { success: "Virtual key issued — access code emailed." };
 }
 
