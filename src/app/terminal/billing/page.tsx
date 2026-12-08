@@ -19,6 +19,9 @@ export const metadata = {
   title: "Billing",
 };
 
+/** URL query drives purchase/checkout messaging — allow blocking navigations. */
+export const instant = false;
+
 export default async function BillingPage({
   searchParams,
 }: {

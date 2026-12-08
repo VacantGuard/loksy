@@ -14,6 +14,9 @@ export const metadata = {
   title: "Virtual lock",
 };
 
+/** params + searchParams are URL-specific — allow blocking navigations. */
+export const instant = false;
+
 export default async function BoxDetailPage({
   params,
   searchParams,
