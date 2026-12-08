@@ -22,12 +22,14 @@ Copy `.env.example` to `.env.local` and set secrets as needed. A session passwor
 
 ### Demo logins (local / Cloud Desktop only)
 
-Not created in production — use **Sign up** on the published app.
-
 | Role | Email | Password | Lands on |
 | --- | --- | --- | --- |
 | Owner | `owner@loksy.demo` | `demo1234` | `/terminal` |
 | Admin | `admin@loksy.demo` | `demo1234` | `/admin` |
+
+### Published admin
+
+Bind `BOOTSTRAP_ADMIN_EMAIL` + `BOOTSTRAP_ADMIN_PASSWORD` (min 8 chars) as host secrets. On first load, Loksy creates that admin if missing. Owners use **Sign up**.
 
 ## Integrations
 
