@@ -15,6 +15,7 @@ import {
   relocateLockbox,
   removeKeyHolder,
   removeLockbox,
+  setLockboxMasterCode,
   updateInstallRequestStatus,
 } from "@/lib/db";
 import {
@@ -327,6 +328,60 @@ export async function setInstallStatus(
   // orders is admin-only so unpaid fees cannot be bypassed.
   await updateInstallRequestStatus(owner.id, requestId, status);
   revalidateOwnerAdminSurfaces();
+}
+
+function mintFourDigitCode(): string {
+  return String(1000 + Math.floor(Math.random() * 9000));
+}
+
+function parseFourDigitCode(raw: string): string | null {
+  const code = raw.trim();
+  return /^\d{4}$/.test(code) ? code : null;
+}
+
+/** Owner mints a random 4-digit unlock code or sets a custom one. */
+export async function setMasterUnlockCode(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const owner = await requireOwnerForAction();
+  const lockboxId = String(formData.get("lockboxId") || "").trim();
+  const mode = String(formData.get("mode") || "").trim(); // mint | custom
+
+  if (!lockboxId) {
+    return { error: "Lockbox is required." };
+  }
+  if (!(await isOwnerLockboxPaid(owner.id, lockboxId))) {
+    return { error: "Complete payment before setting an unlock code." };
+  }
+
+  const code =
+    mode === "mint"
+      ? mintFourDigitCode()
+      : parseFourDigitCode(String(formData.get("code") || ""));
+
+  if (!code) {
+    return { error: "Enter a 4-digit code (0000–9999), or mint one." };
+  }
+
+  const box = await setLockboxMasterCode(owner.id, lockboxId, code);
+  if (!box) {
+    return { error: "Lockbox not found." };
+  }
+
+  revalidatePath("/terminal");
+  revalidatePath(`/terminal/boxes/${lockboxId}`);
+  revalidatePath("/terminal/access");
+  revalidatePath("/admin/lockboxes");
+  revalidatePath(`/admin/customers/${owner.id}`);
+  revalidatePath("/admin/installs");
+
+  return {
+    success:
+      mode === "mint"
+        ? `Minted unlock code ${code}.`
+        : `Unlock code set to ${code}.`,
+  };
 }
 
 export async function addAccessCode(

@@ -1138,6 +1138,23 @@ export async function relocateLockbox(input: {
   return { request, lockbox: box };
 }
 
+/** Set or replace the 4-digit master unlock code for an owner lockbox. */
+export async function setLockboxMasterCode(
+  ownerId: string,
+  lockboxId: string,
+  code: string,
+): Promise<Lockbox | null> {
+  const store = await getStore();
+  const box = store.lockboxes.find(
+    (b) => b.id === lockboxId && b.ownerId === ownerId,
+  );
+  if (!box) return null;
+  box.masterCode = code;
+  box.updatedAt = new Date().toISOString();
+  await saveStore(store);
+  return box;
+}
+
 export async function addKeyHolder(
   ownerId: string,
   lockboxId: string,
