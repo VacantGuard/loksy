@@ -8,7 +8,7 @@ type BrandLogoProps = {
   size?: "nav" | "hero" | "footer" | "sidebar";
   /** Use the light (white ink) mark on dark surfaces. */
   onDark?: boolean;
-  /** Compact lock + wordmark used in marketing header. */
+  /** Full stacked brand mark (lock + Loksy + arc) for the marketing header. */
   wordmark?: boolean;
   priority?: boolean;
   className?: string;
@@ -21,6 +21,7 @@ const SIZES = {
   hero: { box: "h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32", px: 128 },
 } as const;
 
+/** Full stacked logo — tall enough in the header that the wordmark isn't clipped. */
 function WordmarkMark({
   onDark = false,
   priority = false,
@@ -28,37 +29,18 @@ function WordmarkMark({
   onDark?: boolean;
   priority?: boolean;
 }) {
-  const ink = onDark ? "#ffffff" : "#0a1128";
-  const accent = "#ff6b00";
   const src = onDark ? "/brand/loksy-logo-light.png" : "/brand/loksy-logo.png";
 
   return (
-    <span className="inline-flex items-center gap-2.5 overflow-visible">
-      <span className="relative h-11 w-11 shrink-0 sm:h-12 sm:w-12">
-        <Image
-          src={src}
-          alt=""
-          width={48}
-          height={48}
-          className="h-full w-full object-contain"
-          priority={priority}
-        />
-      </span>
-      <span
-        className="text-[1.35rem] font-extrabold leading-none tracking-tight sm:text-[1.5rem]"
-        style={{ color: ink }}
-      >
-        L
-        <span className="relative inline-block px-[0.02em]">
-          o
-          <span
-            className="absolute left-1/2 top-1/2 h-[0.32em] w-[0.32em] -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{ background: accent }}
-            aria-hidden
-          />
-        </span>
-        ksy
-      </span>
+    <span className="relative block h-14 w-14 shrink-0 overflow-visible sm:h-16 sm:w-16">
+      <Image
+        src={src}
+        alt="Loksy"
+        width={64}
+        height={64}
+        className="h-full w-full object-contain object-left"
+        priority={priority}
+      />
     </span>
   );
 }
@@ -97,7 +79,7 @@ export function BrandLogo({
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-2 overflow-visible"
+      className="inline-flex items-center overflow-visible"
       aria-label="Loksy home"
     >
       {mark}

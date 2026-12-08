@@ -21,7 +21,7 @@ export function SiteHeader({ tone = "light" }: { tone?: "dark" | "light" }) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-30 transition duration-300 ${
+      className={`fixed inset-x-0 top-0 z-30 overflow-visible transition duration-300 ${
         light
           ? scrolled
             ? "border-b border-steel/10 bg-white/95 text-ink backdrop-blur-md"
@@ -31,7 +31,7 @@ export function SiteHeader({ tone = "light" }: { tone?: "dark" | "light" }) {
             : "text-white"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 overflow-visible px-4 py-3.5 sm:px-5 md:px-8">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 overflow-visible px-4 py-2.5 sm:px-5 md:px-8">
         <BrandLogo wordmark size="nav" onDark={!light} priority />
 
         <div className="flex items-center gap-3 sm:gap-5 md:gap-7">
