@@ -2,20 +2,19 @@ import Image from "next/image";
 
 export function HeroLockPreview() {
   return (
-    <div className="relative mx-auto w-full max-w-lg md:max-w-none">
-      <div className="relative overflow-hidden rounded-[1.75rem] shadow-[0_24px_60px_rgba(20,35,61,0.18)]">
+    <div className="relative mx-auto h-full min-h-[22rem] w-full max-w-xl md:max-w-none md:min-h-[32rem]">
+      <div className="absolute inset-0 overflow-hidden rounded-[1.5rem] md:rounded-[2rem]">
         <Image
           src="/brand/lockbox-hero.jpg"
           alt="Loksy lockbox mounted and ready"
-          width={1200}
-          height={900}
+          fill
           priority
-          className="h-auto w-full object-cover"
+          className="object-cover object-[center_30%]"
           sizes="(max-width: 768px) 100vw, 48vw"
         />
       </div>
 
-      <div className="hero-glass absolute left-3 top-[18%] z-10 w-[min(100%,17.5rem)] -translate-y-2 rounded-2xl p-3.5 sm:left-0 sm:w-72 sm:p-4 md:-left-6 lg:-left-10">
+      <div className="hero-glass absolute left-3 top-[22%] z-10 w-[min(100%,17rem)] rounded-2xl p-3.5 sm:left-0 sm:w-[17.5rem] sm:p-4 md:-left-10 lg:-left-14">
         <div className="flex items-start gap-3">
           <span
             className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink text-brass"
@@ -28,30 +27,47 @@ export function HeroLockPreview() {
             </svg>
           </span>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate">
-                Virtual Lock
-              </p>
-              <span className="inline-flex items-center gap-1 rounded-full bg-ok/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ok">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate">
+                  Virtual Lock
+                </p>
+                <p className="mt-0.5 truncate text-sm font-bold text-ink">
+                  Demo — Wicker Park Storefront
+                </p>
+              </div>
+              <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full bg-ok/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ok">
                 <span className="h-1.5 w-1.5 rounded-full bg-ok" />
                 Live
               </span>
             </div>
-            <p className="mt-1 truncate text-sm font-semibold text-ink">
-              Demo — Wicker Park storefront
-            </p>
           </div>
         </div>
 
         <div className="mt-3 grid grid-cols-3 gap-2 border-t border-steel/10 pt-3">
           {[
-            { label: "Issue Keys", path: "M7 7h7l3 3v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm7 0v3h3" },
-            { label: "Manage Access", path: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" },
-            { label: "View Activity", path: "M4 19V9m6 10V5m6 14v-7m6 7V11" },
+            {
+              label: "Issue Keys",
+              path: "M15 7h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2m6 0V5a3 3 0 0 0-6 0v2m6 0H9",
+            },
+            {
+              label: "Manage Access",
+              path: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+            },
+            {
+              label: "View Activity",
+              path: "M4 19V9m6 10V5m6 14v-7m6 7V11",
+            },
           ].map((item) => (
             <div key={item.label} className="text-center">
               <span className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-paper text-lake">
-                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
                   <path d={item.path} strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>

@@ -66,25 +66,30 @@ export default async function HomePage() {
       <HomeJsonLd />
 
       <section className="relative min-h-[100svh] overflow-hidden hero-atmosphere text-ink">
-        <div className="pointer-events-none absolute inset-0 city-grain" aria-hidden />
         <SiteHeader tone="light" />
 
-        <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-6xl items-center gap-10 px-4 pb-16 pt-28 sm:px-5 md:grid-cols-[1.05fr_0.95fr] md:gap-10 md:px-8 md:pb-14 md:pt-24 lg:gap-14">
-          <div>
-            <p className="animate-rise text-sm font-semibold uppercase tracking-[0.16em] text-ink">
-              Chicago lock access
-            </p>
-            <h1 className="font-display animate-rise-delay mt-4 max-w-xl text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl md:text-[3.4rem]">
-              Lockbox management,{" "}
-              <span className="font-script text-brass relative inline-block text-[1.15em] leading-none">
+        <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-6xl items-center gap-8 px-4 pb-14 pt-[5.5rem] sm:px-5 md:grid-cols-[1.05fr_0.95fr] md:gap-8 md:px-8 md:pb-12 md:pt-28 lg:gap-10">
+          <div className="max-w-xl">
+            <div className="animate-rise">
+              <span
+                className="mb-3 block h-1 w-10 rounded-full bg-brass"
+                aria-hidden
+              />
+              <p className="text-[0.8rem] font-bold uppercase tracking-[0.18em] text-ink">
+                Chicago lock access
+              </p>
+            </div>
+            <h1 className="animate-rise-delay mt-4 text-[2.6rem] font-black leading-[1.05] tracking-tight text-ink sm:text-5xl md:text-[3.55rem]">
+              <span className="block">Lockbox management,</span>
+              <span className="relative mt-1 inline-block text-brass">
                 perfected.
                 <span
-                  className="absolute -bottom-1 left-0 right-0 h-[3px] rounded-full bg-brass/80"
+                  className="perfected-underline absolute inset-x-[-2%] bottom-0"
                   aria-hidden
                 />
               </span>
             </h1>
-            <p className="animate-rise-delay-2 mt-5 max-w-md text-base leading-relaxed text-slate sm:text-lg">
+            <p className="animate-rise-delay-2 mt-5 max-w-md text-base font-medium leading-relaxed text-ink/75 sm:text-lg">
               Install lockboxes without the hassle — then run live codes and
               virtual keys from one owner terminal.
             </p>
@@ -97,7 +102,7 @@ export default async function HomePage() {
                 Owner Sign In
               </Link>
             </div>
-            <p className="animate-rise-delay-2 mt-5 flex items-center gap-2 text-sm text-ink">
+            <p className="animate-rise-delay-2 mt-5 flex items-center gap-2 text-sm font-medium text-ink/80">
               <svg
                 viewBox="0 0 24 24"
                 className="h-4 w-4 shrink-0 text-lake"
@@ -110,7 +115,7 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="animate-fade relative w-full md:justify-self-end">
+          <div className="animate-fade relative w-full self-stretch md:justify-self-end">
             <HeroLockPreview />
           </div>
         </div>
