@@ -35,10 +35,14 @@ export default async function TerminalHomePage() {
       ) : (
         <>
           <p className="mt-6 text-sm text-steel">
-            Open a lock to manage it, or use Add to buy ($90), convert your own lockbox ($5 with membership), or relocate a Loksy lock (free with membership).
+            Open a lock to manage codes, keys, and install photos — or use Add to
+            buy ($90), convert your own lockbox ($5 with membership), or relocate
+            (free with membership).
           </p>
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
-            {boxes.map((box) => (
+            {boxes.map((box) => {
+              const photoCount = box.photos?.length ?? 0;
+              return (
               <li key={box.id}>
                 <Link
                   href={`/terminal/boxes/${box.id}`}
@@ -58,16 +62,20 @@ export default async function TerminalHomePage() {
                       {box.city}, {box.state} {box.zip}
                     </p>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <StatusBadge status={box.status} />
                     <span className="text-sm text-fog">
-                      Manage · {box.keyHolders.length} key
-                      {box.keyHolders.length === 1 ? "" : "s"}
+                      {box.keyHolders.length} key
+                      {box.keyHolders.length === 1 ? "" : "s"} ·{" "}
+                      {photoCount > 0
+                        ? `${photoCount} photo${photoCount === 1 ? "" : "s"}`
+                        : "Add install photos"}
                     </span>
                   </div>
                 </Link>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </>
       )}
