@@ -26,6 +26,14 @@ export function getSiteUrl(): string {
   const vercel = process.env.VERCEL_URL?.trim();
   if (vercel) return `https://${vercel.replace(/\/$/, "")}`;
 
+  // Grok Build / Cursor published apps
+  const grokSlug = process.env.CURSOR_APP_SLUG?.trim() || process.env.GROK_APP_SLUG?.trim();
+  if (grokSlug) return `https://${grokSlug}.apps.grok.bot`;
+
+  if (process.env.NODE_ENV === "production") {
+    return "https://loksy.apps.grok.bot";
+  }
+
   return "http://localhost:3000";
 }
 

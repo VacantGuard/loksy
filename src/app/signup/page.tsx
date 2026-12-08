@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { SignupForm } from "@/components/auth-form";
-import { ClientRedirect } from "@/components/client-redirect";
-import { getCurrentOwner } from "@/lib/auth";
 
 export const metadata = {
   title: "Create owner account",
@@ -50,8 +48,6 @@ async function SignupGate({
   searchParams: Promise<Search>;
 }) {
   const defaults = await searchParams;
-  const owner = await getCurrentOwner();
-  // Client replace instead of redirect() — same Next/React #86060 workaround as login.
-  if (owner) return <ClientRedirect href="/terminal" />;
+  // No session read during signup render — avoids cookie/cache crashes on hosted runtimes.
   return <SignupForm defaults={defaults} />;
 }

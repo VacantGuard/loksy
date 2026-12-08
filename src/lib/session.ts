@@ -40,18 +40,22 @@ async function sessionPassword(): Promise<string> {
   }
 
   const generated = randomBytes(48).toString("base64url");
-  await fs.mkdir(path.dirname(LOCAL_SECRET_PATH), { recursive: true });
-  await fs.writeFile(LOCAL_SECRET_PATH, generated, { mode: 0o600 });
+  try {
+    await fs.mkdir(path.dirname(LOCAL_SECRET_PATH), { recursive: true });
+    await fs.writeFile(LOCAL_SECRET_PATH, generated, { mode: 0o600 });
+  } catch {
+    // Read-only / ephemeral FS (published hosts): keep in-memory only for this process.
+  }
   cachedPassword = generated;
   return cachedPassword;
 }
 
 export async function getSession(): Promise<SessionData> {
-  const cookie = (await cookies()).get(COOKIE_NAME)?.value;
-  if (!cookie) {
-    return {};
-  }
   try {
+    const cookie = (await cookies()).get(COOKIE_NAME)?.value;
+    if (!cookie) {
+      return {};
+    }
     return await unsealData<SessionData>(cookie, {
       password: await sessionPassword(),
     });
@@ -65,7 +69,8 @@ export async function setSession(data: SessionData): Promise<void> {
     password: await sessionPassword(),
     ttl: 60 * 60 * 24 * 14,
   });
-  (await cookies()).set(COOKIE_NAME, sealed, {
+  const jar = await cookies();
+  jar.set(COOKIE_NAME, sealed, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -75,11 +80,16 @@ export async function setSession(data: SessionData): Promise<void> {
 }
 
 export async function clearSession(): Promise<void> {
-  (await cookies()).set(COOKIE_NAME, "", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-  });
+  try {
+    const jar = await cookies();
+    jar.set(COOKIE_NAME, "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    });
+  } catch {
+    // Ignore cookie clear failures on restricted hosts.
+  }
 }
