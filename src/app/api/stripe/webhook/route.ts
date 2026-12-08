@@ -3,15 +3,11 @@ import {
   findOwnerByStripeCustomerId,
   findOwnerByStripeSubscriptionId,
   getLivePricing,
-  recordCheckoutPayment,
   recordMembershipCycle,
   setOwnerMembership,
 } from "@/lib/db";
 import { getPaymentsConfig } from "@/lib/integrations/config";
-import {
-  getMembershipPlan,
-  parseMembershipPlanId,
-} from "@/lib/membership-plans";
+import { fulfillCheckoutSession } from "@/lib/integrations/stripe-fulfill";
 import { verifyStripeWebhookSignature } from "@/lib/stripe-webhook";
 
 type StripeObject = {
@@ -24,7 +20,9 @@ type StripeObject = {
   mode?: string;
   cancel_at_period_end?: boolean;
   status?: string;
+  payment_status?: string;
   amount_paid?: number;
+  amount_total?: number;
   billing_reason?: string;
 };
 
@@ -119,77 +117,12 @@ export async function POST(request: Request) {
   try {
     if (event.type === "checkout.session.completed") {
       const ownerId = await resolveOwnerId(obj);
-      const kind = obj.metadata?.checkoutKind;
-      const includeMembership = obj.metadata?.includeMembership === "1";
-      const isMembershipOnly = kind === "membership";
-      const activatesMembership =
-        isMembershipOnly ||
-        includeMembership ||
-        (obj.mode === "subscription" && kind === "activation");
-
-      if (ownerId && activatesMembership) {
-        const subId = subscriptionId(obj.subscription);
-        const custId = customerId(obj.customer);
-        const planId = parseMembershipPlanId(obj.metadata?.membershipPlanId);
-        await setOwnerMembership(ownerId, true, {
-          planId: planId ?? undefined,
-          stripeCustomerId: custId ?? null,
-          stripeSubscriptionId: subId ?? null,
-          cancelAtPeriodEnd: false,
-        });
-        if (isMembershipOnly) {
-          const pricing = await getLivePricing();
-          const plan = getMembershipPlan(planId);
-          await recordMembershipCycle({
-            ownerId,
-            amount: plan.amount,
-            description: `${pricing.subscriptionLabel} · ${plan.name} · subscribe`,
-            method: "stripe",
-            externalId: obj.id,
-            status: "succeeded",
-          });
-        }
-      }
-
-      // Record lock/install (or convert) payment even when membership was
-      // bundled in the same Stripe subscription-mode session.
-      if (
-        ownerId &&
-        !isMembershipOnly &&
-        (obj.mode === "payment" ||
-          obj.mode === "subscription" ||
-          kind === "install" ||
-          kind === "activation" ||
-          kind === "convert" ||
-          kind === "additional")
-      ) {
-        const pricing = await getLivePricing();
-        const amountCents =
-          typeof (obj as { amount_total?: number }).amount_total === "number"
-            ? (obj as { amount_total?: number }).amount_total!
-            : null;
-        const description =
-          kind === "convert"
-            ? pricing.conversionFeeLabel
-            : kind === "additional"
-              ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`
-              : includeMembership || obj.mode === "subscription"
-                ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + first month`
-                : pricing.flatFeeLabel;
-        await recordCheckoutPayment({
-          ownerId,
-          amount:
-            amountCents !== null
-              ? Math.round(amountCents) / 100
-              : includeMembership
-                ? pricing.flatFeeAmount + pricing.subscriptionAmount
-                : pricing.flatFeeAmount,
-          description,
-          method: "stripe",
-          externalId: obj.id,
-          status: "succeeded",
-          lockboxId: obj.metadata?.lockboxId,
-        });
+      const result = await fulfillCheckoutSession({
+        session: obj,
+        ownerId,
+      });
+      if (!result.ok) {
+        console.error("[loksy:stripe:webhook:fulfill]", result.error);
       }
     }
 
