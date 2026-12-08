@@ -9,15 +9,20 @@ import { FaqAccordion } from "@/components/faq-accordion";
 import { BrandLogo } from "@/components/brand-logo";
 import { getLivePricing } from "@/lib/db";
 import { formatMoney, newLockTotal } from "@/lib/pricing";
+import { SERVICE_AREA_LABEL, SERVICE_COUNTIES } from "@/lib/site";
 
 const FAQS = [
   {
     q: "What is a Loksy virtual lock?",
-    a: "A digital lock tied to your Chicago address. You buy access in the owner terminal — mint a master code, issue virtual keys, and revoke them anytime. No heavy hardware marketplace.",
+    a: "A digital lock tied to your property address. You buy access in the owner terminal — mint a master code, issue virtual keys, and revoke them anytime. No heavy hardware marketplace.",
   },
   {
     q: "Who is Loksy for?",
     a: "Individuals and businesses: homeowners, landlords, shops, and crews who need reliable key access without joining a Realtor lockbox network.",
+  },
+  {
+    q: "Where do you install?",
+    a: `Chicago and the surrounding suburbs across ${SERVICE_COUNTIES.join(", ")} Counties.`,
   },
   {
     q: "How do I get a virtual lock?",
@@ -32,7 +37,7 @@ const FAQS = [
 const FEATURES = [
   {
     title: "Virtual locks",
-    body: "One digital lock per Chicago address — master codes you control from the owner terminal.",
+    body: "One digital lock per address — master codes you control from the owner terminal.",
   },
   {
     title: "Live codes",
@@ -44,15 +49,15 @@ const FEATURES = [
   },
   {
     title: "Install & relocate",
-    body: "We handle setup. Membership includes free relocation when the lock moves with you.",
+    body: "We install and relocate lockboxes for you. Membership includes free relocation when the lock moves.",
   },
   {
     title: "Owner terminal",
     body: "Billing, schedule, photos, and access in one place — built for people who run places.",
   },
   {
-    title: "Chicago-first",
-    body: "Address-tied locks for homes, shops, and crews — not a national field-service marketplace.",
+    title: "Chicagoland coverage",
+    body: `Cook, DuPage, Lake, Will, and Kane Counties — homes, shops, and crews across the metro.`,
   },
 ] as const;
 
@@ -78,9 +83,9 @@ export default async function HomePage() {
               className="pointer-events-none absolute -left-2 top-10 select-none text-[clamp(2.8rem,7vw,5.5rem)] font-black uppercase leading-none tracking-tight text-ink/[0.045] sm:top-6 md:-left-4"
               aria-hidden
             >
-              Chicago
+              Loksy
               <br />
-              lock access
+              lockboxes
             </p>
 
             <div className="animate-rise relative">
@@ -89,13 +94,13 @@ export default async function HomePage() {
                 aria-hidden
               />
               <p className="text-[0.8rem] font-bold uppercase tracking-[0.18em] text-slate">
-                Chicago lock access
+                Chicagoland lockbox service
               </p>
             </div>
             <h1 className="animate-rise-delay relative mt-4 text-[2.55rem] font-black leading-[1.08] tracking-tight text-ink sm:text-5xl md:text-[3.4rem]">
-              Lockbox management,{" "}
+              Loksy{" "}
               <span className="relative inline-block text-brass">
-                perfected.
+                lockboxes.
                 <span
                   className="perfected-underline absolute inset-x-[-4%] bottom-0"
                   aria-hidden
@@ -103,8 +108,8 @@ export default async function HomePage() {
               </span>
             </h1>
             <p className="animate-rise-delay-2 relative mt-5 max-w-md text-base font-medium leading-relaxed text-slate sm:text-lg">
-              We install lockboxes so you don&apos;t have to — then run live
-              codes and virtual keys from one owner terminal.
+              We install, relocate, and manage lockboxes so you don&apos;t have
+              to — with live codes and virtual keys in one owner terminal.
             </p>
             <div className="animate-rise-delay-2 btn-row-mobile relative mt-8 flex flex-wrap gap-3">
               <a href="#schedule" className="btn-primary cta-pulse">
@@ -124,7 +129,7 @@ export default async function HomePage() {
               >
                 <path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" />
               </svg>
-              Chicago · {membership} · Free relocation included
+              {SERVICE_AREA_LABEL} · {membership}
             </p>
           </div>
 
@@ -258,7 +263,9 @@ export default async function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
             <BrandLogo href="/" size="footer" onDark />
-            <p className="text-sm">Chicago virtual locks · Owner terminal</p>
+            <p className="text-sm">
+              Chicagoland lockboxes · Owner terminal
+            </p>
           </div>
           <nav className="flex flex-wrap gap-4 text-sm">
             <a href="/#features" className="hover:text-brass-soft">

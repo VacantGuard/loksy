@@ -7,7 +7,7 @@ export const PRICING = {
   installFeeLabel: "Install fee",
   installFeeAmount: 40,
   installFeeNote:
-    "One-time fee to install a lockbox at your Chicago address.",
+    "One-time fee to install a lockbox at your address.",
   /** @deprecated Prefer lockboxAmount + installFeeAmount */
   flatFeeLabel: "Lockbox + install",
   flatFeeAmount: 90,
@@ -28,7 +28,7 @@ export const PRICING = {
     "Monthly membership for the owner terminal, live codes, virtual keys, free lock relocations, and $5 lockbox conversions.",
   relocationBenefitLabel: "Free lock relocation",
   relocationBenefitNote:
-    "Included with membership — move a Loksy lock you already own to a new Chicago address at no extra charge.",
+    "Included with membership — move a Loksy lock you already own to a new address in our service area at no extra charge.",
   currency: "USD",
 } as const;
 

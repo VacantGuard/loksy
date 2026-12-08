@@ -256,7 +256,7 @@ export async function schedulePublicInstall(
 
   if (!preferredDate || !preferredWindow || !addressLine1 || !city || !zip) {
     return {
-      error: "Pick a date, window, and Chicago address to continue.",
+      error: "Pick a date, window, and service-area address to continue.",
     };
   }
 

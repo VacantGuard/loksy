@@ -16,7 +16,7 @@ const STEPS = [
     image: "/how/go-live.jpg",
     alt: "Go Live — Loksy lockbox ordered, set up, and active at your address",
     title: "Go live",
-    body: "We mount the lockbox and set it up at your Chicago address.",
+    body: "We mount the lockbox and set it up at your address.",
   },
   {
     key: "keys",

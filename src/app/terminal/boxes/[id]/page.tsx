@@ -122,7 +122,7 @@ export default async function BoxDetailPage({
       <section className="mt-10 border-t border-steel/10 pt-8">
         <h2 className="text-xl font-semibold text-ink">Relocate</h2>
         <p className="mt-2 text-sm text-slate">
-          Move this lock to another Chicago address. Free with your Loksy
+          Move this lock to another address in our service area. Free with your Loksy
           membership — no new lockbox purchase or $40 install fee.
         </p>
         <RelocateLockboxForm box={box} />

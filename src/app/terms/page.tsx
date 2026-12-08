@@ -5,7 +5,7 @@ import { SITE_NAME } from "@/lib/site";
 export const metadata = {
   title: "Terms and Conditions",
   description:
-    "Terms and Conditions for Loksy virtual lock access, lockbox install, and owner membership in Chicago.",
+    "Terms and Conditions for Loksy virtual lock access, lockbox install, and owner membership across Chicagoland.",
   alternates: { canonical: "/terms" },
 };
 
@@ -59,16 +59,17 @@ export default function TermsPage() {
               2. The service
             </h2>
             <p className="mt-3">
-              {SITE_NAME} provides Chicago-area lockbox install and conversion,
-              and an owner terminal for virtual locks: live codes, virtual keys,
-              install photos, and related account tools. {SITE_NAME} is not a
-              real-estate marketplace, MLS lockbox network, or general property
-              management platform.
+              {SITE_NAME} provides Chicagoland lockbox install, relocation, and
+              conversion, and an owner terminal for virtual locks: live codes,
+              virtual keys, install photos, and related account tools.{" "}
+              {SITE_NAME} is not a real-estate marketplace, MLS lockbox network,
+              or general property management platform.
             </p>
             <p className="mt-3">
-              Service area is Chicago, Illinois and surrounding areas we
-              expressly accept. We may decline or cancel jobs outside our
-              coverage, or when site conditions are unsafe or incomplete.
+              Service area covers Chicago and surrounding suburbs in Cook,
+              DuPage, Lake, Will, and Kane Counties, Illinois. We may decline or
+              cancel jobs outside our coverage, or when site conditions are
+              unsafe or incomplete.
             </p>
           </section>
 

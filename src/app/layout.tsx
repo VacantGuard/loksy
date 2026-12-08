@@ -55,7 +55,7 @@ export const metadata: Metadata = {
         url: "/brand/loksy-logo.png",
         width: 1024,
         height: 1024,
-        alt: "Loksy — virtual locks for Chicago addresses",
+        alt: "Loksy — lockbox install, relocate, and management for Chicagoland",
       },
     ],
   },

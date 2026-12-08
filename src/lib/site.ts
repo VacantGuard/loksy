@@ -1,17 +1,32 @@
 export const SITE_NAME = "Loksy";
-export const SITE_TAGLINE = "Chicago's #1 lockbox management";
+export const SITE_TAGLINE = "Lockbox install, relocate & management";
 export const SITE_DESCRIPTION =
-  "Loksy is Chicago's #1 option for lockbox management. We install lockboxes so you don't have to — and manage them for you with live codes and virtual keys from one owner terminal.";
+  "Loksy installs, relocates, and manages lockboxes across Chicagoland — Cook, DuPage, Lake, Will, and Kane counties — so you don’t have to. Live codes and virtual keys live in one owner terminal.";
+
+/** Counties we serve (Chicagoland + suburbs). */
+export const SERVICE_COUNTIES = [
+  "Cook",
+  "DuPage",
+  "Lake",
+  "Will",
+  "Kane",
+] as const;
+
+export const SERVICE_AREA_SHORT = "Chicagoland";
+export const SERVICE_AREA_LABEL = `${SERVICE_AREA_SHORT} · ${SERVICE_COUNTIES.join(", ")} Counties`;
 
 export const SITE_KEYWORDS = [
-  "Chicago lockbox management",
-  "lockbox install Chicago",
-  "Chicago virtual lock",
-  "virtual lockbox Chicago",
-  "digital lock access Chicago",
+  "Chicagoland lockbox management",
+  "lockbox install Chicago suburbs",
+  "Cook County lockbox",
+  "DuPage County lockbox",
+  "Lake County IL lockbox",
+  "Will County lockbox",
+  "Kane County lockbox",
+  "virtual lockbox Chicagoland",
+  "digital lock access",
   "virtual key codes",
   "property virtual lock",
-  "landlord virtual lock Chicago",
   "Loksy",
 ];
 
@@ -41,7 +56,7 @@ export const BUSINESS = {
   name: SITE_NAME,
   legalName: "Loksy",
   description: SITE_DESCRIPTION,
-  areaServed: "Chicago, IL",
+  areaServed: SERVICE_AREA_LABEL,
   address: {
     addressLocality: "Chicago",
     addressRegion: "IL",
