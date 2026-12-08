@@ -102,14 +102,6 @@ export default async function SchedulePage() {
                         View lockbox
                       </Link>
                     ) : null}
-                    <form action={setInstallStatus.bind(null, job.id, "completed")}>
-                      <button
-                        type="submit"
-                        className="rounded-md border border-lake/30 bg-lake/10 px-3 py-2 text-sm text-lake-deep hover:bg-lake/15"
-                      >
-                        Mark completed
-                      </button>
-                    </form>
                     <form action={setInstallStatus.bind(null, job.id, "canceled")}>
                       <button
                         type="submit"
@@ -118,6 +110,9 @@ export default async function SchedulePage() {
                         Cancel
                       </button>
                     </form>
+                    <p className="w-full text-xs text-fog">
+                      Loksy ops marks installs completed after the visit.
+                    </p>
                   </div>
                 </li>
               );

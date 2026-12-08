@@ -1,5 +1,8 @@
 import "server-only";
 
+import { randomBytes } from "crypto";
+import { promises as fs } from "fs";
+import path from "path";
 import { cookies } from "next/headers";
 import { sealData, unsealData } from "iron-session";
 
@@ -8,14 +11,39 @@ export type SessionData = {
 };
 
 const COOKIE_NAME = "loksy_session";
+const LOCAL_SECRET_PATH = path.join(process.cwd(), ".data", "session-secret");
 
-function sessionPassword(): string {
-  const password = process.env.SESSION_PASSWORD;
-  if (password && password.length >= 32) {
-    return password;
+let cachedPassword: string | null = null;
+
+/**
+ * Prefer SESSION_PASSWORD (min 32 chars). If unset, use a random secret
+ * persisted under .data/ (gitignored) — never a shipped constant. Bind
+ * SESSION_PASSWORD in hosting so cookie sealing survives across deploys.
+ */
+async function sessionPassword(): Promise<string> {
+  if (cachedPassword) return cachedPassword;
+
+  const fromEnv = process.env.SESSION_PASSWORD?.trim() || "";
+  if (fromEnv.length >= 32) {
+    cachedPassword = fromEnv;
+    return cachedPassword;
   }
-  // Dev fallback so local `npm run dev` works without .env
-  return "loksy-dev-session-password-min-32-chars!!";
+
+  try {
+    const existing = (await fs.readFile(LOCAL_SECRET_PATH, "utf8")).trim();
+    if (existing.length >= 32) {
+      cachedPassword = existing;
+      return cachedPassword;
+    }
+  } catch {
+    // generate below
+  }
+
+  const generated = randomBytes(48).toString("base64url");
+  await fs.mkdir(path.dirname(LOCAL_SECRET_PATH), { recursive: true });
+  await fs.writeFile(LOCAL_SECRET_PATH, generated, { mode: 0o600 });
+  cachedPassword = generated;
+  return cachedPassword;
 }
 
 export async function getSession(): Promise<SessionData> {
@@ -25,7 +53,7 @@ export async function getSession(): Promise<SessionData> {
   }
   try {
     return await unsealData<SessionData>(cookie, {
-      password: sessionPassword(),
+      password: await sessionPassword(),
     });
   } catch {
     return {};
@@ -34,7 +62,7 @@ export async function getSession(): Promise<SessionData> {
 
 export async function setSession(data: SessionData): Promise<void> {
   const sealed = await sealData(data, {
-    password: sessionPassword(),
+    password: await sessionPassword(),
     ttl: 60 * 60 * 24 * 14,
   });
   (await cookies()).set(COOKIE_NAME, sealed, {
