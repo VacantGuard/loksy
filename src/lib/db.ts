@@ -390,8 +390,17 @@ async function ensureEnvBootstrapAdmin(store: StoreData): Promise<StoreData> {
   };
 }
 
+/** True for live production traffic — not preview, and not `next build` prerender. */
+function shouldRequireTurso(): boolean {
+  if (process.env.VERCEL_ENV !== "production") return false;
+  // Homepage pricing reads the store during prerender; don't fail the build
+  // when Turso env is still being wired up.
+  if (process.env.NEXT_PHASE === "phase-production-build") return false;
+  return true;
+}
+
 function assertProductionTurso(): void {
-  if (process.env.NODE_ENV !== "production") return;
+  if (!shouldRequireTurso()) return;
   const env = getTursoEnv();
   if (env.configured) return;
   throw new Error(
@@ -406,7 +415,7 @@ async function loadRawStore(): Promise<StoreData> {
     if (remote) return normalizeStore(remote);
     const seeded = await seedStore();
     const wrote = await writeStoreToTurso(seeded);
-    if (!wrote && process.env.NODE_ENV === "production") {
+    if (!wrote && shouldRequireTurso()) {
       throw new Error(
         "Could not initialize Turso store. Check TURSO_DATABASE_URL and TURSO_AUTH_TOKEN.",
       );
@@ -414,8 +423,7 @@ async function loadRawStore(): Promise<StoreData> {
     return seeded;
   }
 
-  assertProductionTurso();
-
+  // Reads may fall back to memory during build/preview. Writes still assert.
   if (globalThis.__loksyStore) {
     return globalThis.__loksyStore;
   }
@@ -432,7 +440,17 @@ async function getStore(): Promise<StoreData> {
   const raw = await loadRawStore();
   const withAdmin = await ensureEnvBootstrapAdmin(raw);
   if (withAdmin !== raw) {
-    await saveStore(withAdmin);
+    // Bootstrap may run while reading pricing on public pages. Persist when
+    // Turso is available; otherwise keep in-memory so marketing prerender /
+    // homepage still load while Turso env is being configured.
+    if (getTursoEnv().configured || !shouldRequireTurso()) {
+      await saveStore(withAdmin);
+    } else {
+      globalThis.__loksyStore = withAdmin;
+      console.error(
+        "[loksy:store] bootstrap admin in-memory only; set TURSO_DATABASE_URL",
+      );
+    }
     return withAdmin;
   }
   globalThis.__loksyStore = withAdmin;
@@ -443,7 +461,7 @@ async function saveStore(store: StoreData): Promise<void> {
   globalThis.__loksyStore = store;
   if (getTursoEnv().configured) {
     const wrote = await writeStoreToTurso(store);
-    if (!wrote && process.env.NODE_ENV === "production") {
+    if (!wrote && shouldRequireTurso()) {
       throw new Error(
         "Could not persist data to Turso. Check TURSO_DATABASE_URL and TURSO_AUTH_TOKEN.",
       );

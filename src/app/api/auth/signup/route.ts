@@ -47,7 +47,10 @@ export async function POST(request: Request) {
 
   // Without Turso on Vercel, createUser only lives in one serverless instance —
   // the next request can't find the owner and bounces to /login.
-  if (process.env.NODE_ENV === "production" && !getTursoEnv().configured) {
+  if (
+    process.env.VERCEL_ENV === "production" &&
+    !getTursoEnv().configured
+  ) {
     console.error(
       "[loksy:auth:signup] missing Turso env",
       getTursoEnv().missing,
