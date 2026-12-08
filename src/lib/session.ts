@@ -16,9 +16,8 @@ const LOCAL_SECRET_PATH = path.join(process.cwd(), ".data", "session-secret");
 let cachedPassword: string | null = null;
 
 /**
- * Prefer SESSION_PASSWORD (min 32 chars). If unset, use a random secret
- * persisted under .data/ (gitignored) — never a shipped constant. Bind
- * SESSION_PASSWORD in hosting so cookie sealing survives across deploys.
+ * Prefer SESSION_PASSWORD (min 32 chars). Production requires it.
+ * Locally, fall back to a random secret under .data/ (gitignored).
  */
 async function sessionPassword(): Promise<string> {
   if (cachedPassword) return cachedPassword;
@@ -27,6 +26,12 @@ async function sessionPassword(): Promise<string> {
   if (fromEnv.length >= 32) {
     cachedPassword = fromEnv;
     return cachedPassword;
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "SESSION_PASSWORD must be set to at least 32 characters in production",
+    );
   }
 
   try {
@@ -44,7 +49,7 @@ async function sessionPassword(): Promise<string> {
     await fs.mkdir(path.dirname(LOCAL_SECRET_PATH), { recursive: true });
     await fs.writeFile(LOCAL_SECRET_PATH, generated, { mode: 0o600 });
   } catch {
-    // Read-only / ephemeral FS (published hosts): keep in-memory only for this process.
+    // Read-only FS: keep in-memory only for this process.
   }
   cachedPassword = generated;
   return cachedPassword;

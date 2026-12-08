@@ -29,9 +29,14 @@ export function AccessManager({ boxes }: { boxes: BoxSummary[] }) {
 
   if (boxes.length === 0) {
     return (
-      <p className="text-slate">
-        Activate a virtual lock first, then you can mint keys here.
-      </p>
+      <div className="space-y-3 border border-steel/10 bg-loksy-white p-5">
+        <p className="text-slate">
+          You need a virtual lock before you can mint keys.
+        </p>
+        <a href="/terminal/install" className="btn-lake inline-flex">
+          Schedule a lockbox install
+        </a>
+      </div>
     );
   }
 

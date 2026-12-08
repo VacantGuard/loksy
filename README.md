@@ -20,9 +20,9 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Copy `.env.example` to `.env.local` and set secrets as needed. A session password fallback is used in local dev if unset. **Do not commit real keys.**
 
-### Demo logins
+### Demo logins (local / Cloud Desktop only)
 
-Bootstrapped locally and on the published app (unless `LOKSY_STRICT_PROD=1`):
+Not created in production — use **Sign up** on the published app.
 
 | Role | Email | Password | Lands on |
 | --- | --- | --- | --- |

@@ -129,11 +129,18 @@ export async function cancelMembershipSubscription(input: {
 }): Promise<MembershipCancelResult> {
   const config = getPaymentsConfig();
 
-  if (!config.configured || !input.subscriptionId?.startsWith("sub_")) {
+  if (!config.configured) {
     console.info("[loksy:membership:sample:cancel]", {
       subscriptionId: input.subscriptionId || "none",
     });
     return { ok: true, mode: "sample", cancelAtPeriodEnd: false };
+  }
+
+  if (!input.subscriptionId?.startsWith("sub_")) {
+    return {
+      ok: false,
+      error: "A live Stripe subscription id is required to cancel membership.",
+    };
   }
 
   try {
@@ -171,11 +178,18 @@ export async function resumeMembershipSubscription(input: {
 }): Promise<MembershipCancelResult> {
   const config = getPaymentsConfig();
 
-  if (!config.configured || !input.subscriptionId?.startsWith("sub_")) {
+  if (!config.configured) {
     console.info("[loksy:membership:sample:resume]", {
       subscriptionId: input.subscriptionId || "none",
     });
     return { ok: true, mode: "sample", cancelAtPeriodEnd: false };
+  }
+
+  if (!input.subscriptionId?.startsWith("sub_")) {
+    return {
+      ok: false,
+      error: "A live Stripe subscription id is required to resume membership.",
+    };
   }
 
   try {
