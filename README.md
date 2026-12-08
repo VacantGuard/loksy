@@ -22,6 +22,8 @@ Copy `.env.example` to `.env.local` and set secrets as needed. A session passwor
 
 ### Demo logins
 
+Bootstrapped locally and on the published app (unless `LOKSY_STRICT_PROD=1`):
+
 | Role | Email | Password | Lands on |
 | --- | --- | --- | --- |
 | Owner | `owner@loksy.demo` | `demo1234` | `/terminal` |
