@@ -27,7 +27,7 @@ export function HomeJsonLd() {
         legalName: BUSINESS.legalName,
         description: BUSINESS.description,
         url,
-        image: `${url}/brand/lockbox-hero.jpg`,
+        image: `${url}/brand/hero-skyline.jpg`,
         areaServed: counties,
         address: {
           "@type": "PostalAddress",
