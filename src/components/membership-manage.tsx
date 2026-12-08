@@ -24,6 +24,8 @@ export function MembershipManage({
   activeBoxCount,
   periodKey,
   paymentsConfigured,
+  /** During lockbox purchase, plan picks live in checkout — no Stripe subscribe redirect. */
+  purchaseMode = false,
 }: {
   active: boolean;
   cancelAtPeriodEnd: boolean;
@@ -35,6 +37,7 @@ export function MembershipManage({
   activeBoxCount: number;
   periodKey: string;
   paymentsConfigured: boolean;
+  purchaseMode?: boolean;
 }) {
   const [subState, subAction, subPending] = useActionState<
     BillingActionState,
@@ -54,6 +57,33 @@ export function MembershipManage({
       ? "Active · cancels at period end"
       : "Active · auto-renews monthly";
 
+  // Lockbox purchase already includes membership in Due now — avoid a second
+  // Subscribe CTA that opens a separate Stripe subscription checkout.
+  if (purchaseMode && !active) {
+    return (
+      <section className="mt-8 border border-steel/10 bg-loksy-white p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-fog">
+              Membership
+            </p>
+            <h2 className="mt-1 text-lg font-semibold text-ink">
+              Optional at checkout
+            </h2>
+            <p className="mt-2 text-sm text-slate">
+              Add Starter, Professional, or Business in Complete purchase below
+              — it increases Due now instead of opening a separate Stripe
+              subscription.
+            </p>
+          </div>
+          <span className="inline-flex rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide bg-mist text-steel">
+            Not subscribed
+          </span>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="mt-8 border border-steel/10 bg-loksy-white p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -62,8 +92,9 @@ export function MembershipManage({
             Membership
           </p>
           <h2 className="mt-1 text-lg font-semibold text-ink">
-            {active ? planName : selected.name} ·{" "}
-            {formatMoney(active ? amount : selected.amount)}/{period}
+            {active
+              ? `${planName} · ${formatMoney(amount)}/${period}`
+              : "Owner membership"}
           </h2>
           <p className="mt-2 text-sm text-slate">
             Per owner account. 1 complimentary relocation per active lockbox per

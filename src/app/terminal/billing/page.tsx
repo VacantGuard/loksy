@@ -164,7 +164,10 @@ export default async function BillingPage({
               </>
             )}
             <li>
-              Due now: <strong>{formatMoney(dueNow)}</strong>
+              Lockbox + install: <strong>{formatMoney(dueNow)}</strong>
+              {!hasMembership && !isConvert
+                ? " · membership optional below"
+                : ""}
               {payments.configured
                 ? ""
                 : " (sample checkout until Stripe is connected)"}
@@ -204,6 +207,23 @@ export default async function BillingPage({
         </p>
       ) : null}
 
+      {purchaseBox ? (
+        <BillingCheckout
+          paymentsConfigured={payments.configured}
+          checkoutKind={checkoutKind || "activation"}
+          lockboxId={purchaseBox.id}
+          hasMembership={hasMembership}
+          defaultPlanId={defaultPlanId}
+          pricing={{
+            lockboxAmount: pricing.lockboxAmount,
+            installFeeAmount: pricing.installFeeAmount,
+            conversionFeeAmount: pricing.conversionFeeAmount,
+            subscriptionPeriod: pricing.subscriptionPeriod,
+            subscriptionLabel: pricing.subscriptionLabel,
+          }}
+        />
+      ) : null}
+
       <MembershipManage
         active={membership.active}
         cancelAtPeriodEnd={membership.cancelAtPeriodEnd}
@@ -215,6 +235,7 @@ export default async function BillingPage({
         activeBoxCount={membership.activeBoxCount}
         periodKey={membership.periodKey}
         paymentsConfigured={payments.configured}
+        purchaseMode={Boolean(purchaseBox)}
       />
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -266,20 +287,22 @@ export default async function BillingPage({
         </div>
       </div>
 
-      <BillingCheckout
-        paymentsConfigured={payments.configured}
-        checkoutKind={checkoutKind || "activation"}
-        lockboxId={purchaseBox?.id}
-        hasMembership={hasMembership}
-        defaultPlanId={defaultPlanId}
-        pricing={{
-          lockboxAmount: pricing.lockboxAmount,
-          installFeeAmount: pricing.installFeeAmount,
-          conversionFeeAmount: pricing.conversionFeeAmount,
-          subscriptionPeriod: pricing.subscriptionPeriod,
-          subscriptionLabel: pricing.subscriptionLabel,
-        }}
-      />
+      {!purchaseBox ? (
+        <BillingCheckout
+          paymentsConfigured={payments.configured}
+          checkoutKind={checkoutKind || "activation"}
+          lockboxId={undefined}
+          hasMembership={hasMembership}
+          defaultPlanId={defaultPlanId}
+          pricing={{
+            lockboxAmount: pricing.lockboxAmount,
+            installFeeAmount: pricing.installFeeAmount,
+            conversionFeeAmount: pricing.conversionFeeAmount,
+            subscriptionPeriod: pricing.subscriptionPeriod,
+            subscriptionLabel: pricing.subscriptionLabel,
+          }}
+        />
+      ) : null}
 
       <p className="mt-4 text-sm text-fog">Signed in as {owner.email}</p>
     </div>
