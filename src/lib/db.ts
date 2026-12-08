@@ -43,15 +43,77 @@ function emptyStore(): StoreData {
   };
 }
 
-async function seedStore(): Promise<StoreData> {
-  // Never ship known demo passwords into production data.
-  if (process.env.NODE_ENV === "production") {
-    return emptyStore();
+const DEMO_PASSWORD = "demo1234";
+
+/** Opt out of demo bootstrap with LOKSY_STRICT_PROD=1. */
+function allowDemoBootstrap(): boolean {
+  return process.env.LOKSY_STRICT_PROD?.trim() !== "1";
+}
+
+async function demoUsers(now: string): Promise<{
+  owner: User;
+  admin: User;
+  ownerId: string;
+}> {
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const ownerId = randomUUID();
+  return {
+    ownerId,
+    owner: {
+      id: ownerId,
+      email: "owner@loksy.demo",
+      name: "Demo Owner",
+      passwordHash,
+      role: "owner",
+      membershipActive: true,
+      createdAt: now,
+    },
+    admin: {
+      id: randomUUID(),
+      email: "admin@loksy.demo",
+      name: "Loksy Admin",
+      passwordHash,
+      role: "admin",
+      createdAt: now,
+    },
+  };
+}
+
+/** Ensure demo owner/admin exist so published login works without signup. */
+async function ensureBootstrapUsers(store: StoreData): Promise<StoreData> {
+  if (!allowDemoBootstrap()) return store;
+
+  const now = new Date().toISOString();
+  let changed = false;
+  const users = [...store.users];
+
+  if (!users.some((u) => u.email.toLowerCase() === "admin@loksy.demo")) {
+    const { admin } = await demoUsers(now);
+    users.push(admin);
+    changed = true;
+  }
+  if (!users.some((u) => u.email.toLowerCase() === "owner@loksy.demo")) {
+    const { owner } = await demoUsers(now);
+    users.push(owner);
+    changed = true;
   }
 
-  const passwordHash = await bcrypt.hash("demo1234", 10);
-  const ownerId = randomUUID();
+  if (!changed) return store;
+  return { ...store, users };
+}
+
+async function seedStore(): Promise<StoreData> {
   const now = new Date().toISOString();
+  const { owner, admin, ownerId } = await demoUsers(now);
+
+  // Production: bootstrap demo logins only (no sample lockboxes), unless strict.
+  if (process.env.NODE_ENV === "production") {
+    if (!allowDemoBootstrap()) return emptyStore();
+    return {
+      ...emptyStore(),
+      users: [owner, admin],
+    };
+  }
 
   const lincolnId = randomUUID();
   const wickerId = randomUUID();
@@ -67,25 +129,7 @@ async function seedStore(): Promise<StoreData> {
   const subPaidAt = new Date("2026-12-01T12:00:00.000Z").toISOString();
 
   const store: StoreData = {
-    users: [
-      {
-        id: ownerId,
-        email: "owner@loksy.demo",
-        name: "Demo Owner",
-        passwordHash,
-        role: "owner",
-        membershipActive: true,
-        createdAt: now,
-      },
-      {
-        id: randomUUID(),
-        email: "admin@loksy.demo",
-        name: "Loksy Admin",
-        passwordHash,
-        role: "admin",
-        createdAt: now,
-      },
-    ],
+    users: [owner, admin],
     lockboxes: [
       {
         id: lincolnId,
@@ -343,8 +387,10 @@ async function getStore(): Promise<StoreData> {
 
   const fromDisk = await readFromDisk();
   if (fromDisk) {
-    globalThis.__loksyStore = fromDisk;
-    return fromDisk;
+    const ensured = await ensureBootstrapUsers(fromDisk);
+    globalThis.__loksyStore = ensured;
+    if (ensured !== fromDisk) await writeToDisk(ensured);
+    return ensured;
   }
 
   const seeded = await seedStore();
