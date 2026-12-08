@@ -46,8 +46,18 @@ export default async function LoginPage({
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-steel">
-                Password
+              <span className="mb-1.5 flex items-center justify-between gap-3 text-sm font-semibold text-steel">
+                <span>Password</span>
+                <Link
+                  href={
+                    email
+                      ? `/forgot-password?email=${encodeURIComponent(email)}`
+                      : "/forgot-password"
+                  }
+                  className="font-medium text-lake hover:text-lake-deep"
+                >
+                  Forgot password?
+                </Link>
               </span>
               <input
                 className="input-field"

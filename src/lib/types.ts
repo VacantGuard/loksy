@@ -126,6 +126,15 @@ export type PricingSettings = {
   conversionFeeAmount?: number;
 };
 
+/** One-time password reset token (store the hash, never the raw token). */
+export type PasswordResetToken = {
+  id: string;
+  userId: string;
+  tokenHash: string;
+  expiresAt: string;
+  createdAt: string;
+};
+
 export type StoreData = {
   users: User[];
   lockboxes: Lockbox[];
@@ -133,6 +142,7 @@ export type StoreData = {
   installRequests: InstallRequest[];
   orders: Order[];
   payments: Payment[];
+  passwordResetTokens?: PasswordResetToken[];
   settings?: {
     pricing?: PricingSettings;
   };
