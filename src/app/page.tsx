@@ -342,7 +342,6 @@ export default async function HomePage() {
             installFeeAmount={formatMoney(pricing.installFeeAmount)}
             convertWith={convertWith}
             convertWithout={convertWithout}
-            membershipFrom={membershipFrom}
             ctaHref="#schedule"
           />
         </div>

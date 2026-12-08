@@ -25,7 +25,6 @@ export function MembershipPricingCards({
   installFeeAmount,
   convertWith,
   convertWithout,
-  membershipFrom,
   ctaHref = "#schedule",
 }: {
   setupTotal: string;
@@ -33,7 +32,6 @@ export function MembershipPricingCards({
   installFeeAmount: string;
   convertWith: string;
   convertWithout: string;
-  membershipFrom: string;
   ctaHref?: string;
 }) {
   const [hovered, setHovered] = useState<HoverTarget>("setup");
@@ -46,88 +44,38 @@ export function MembershipPricingCards({
 
   return (
     <div className="mt-12 space-y-6">
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div
-          className={`rounded-2xl border px-6 py-8 transition sm:px-8 ${
-            hovered === "setup"
-              ? "border-brass/45 bg-loksy-white shadow-[0_8px_32px_rgba(20,35,61,0.08)]"
-              : "border-steel/10 bg-paper/80"
-          }`}
-          onMouseEnter={() => setHovered("setup")}
-          onFocusCapture={() => setHovered("setup")}
+      <div
+        className={`mx-auto max-w-xl rounded-2xl border px-6 py-8 transition sm:px-8 ${
+          hovered === "setup"
+            ? "border-brass/45 bg-loksy-white shadow-[0_8px_32px_rgba(20,35,61,0.08)]"
+            : "border-steel/10 bg-paper/80"
+        }`}
+        onMouseEnter={() => setHovered("setup")}
+        onFocusCapture={() => setHovered("setup")}
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass">
+          One-time setup
+        </p>
+        <p className="font-display mt-3 text-5xl font-bold text-ink">
+          {setupTotal}
+        </p>
+        <p className="mt-2 text-sm text-slate">
+          New lockbox: {lockboxAmount} hardware + {installFeeAmount}{" "}
+          installation. Paid per box — not included in membership.
+        </p>
+        <ul className="mt-6 space-y-2.5 text-sm text-steel">
+          <li>
+            Convert owned lockbox: {convertWith} with membership, or{" "}
+            {convertWithout} without
+          </li>
+          <li>Paid before the virtual lock appears in your terminal</li>
+        </ul>
+        <Link
+          href={ctaHref.startsWith("#") ? `/${ctaHref}` : ctaHref}
+          className={ctaClass(hovered === "setup")}
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass">
-            One-time setup
-          </p>
-          <p className="font-display mt-3 text-5xl font-bold text-ink">
-            {setupTotal}
-          </p>
-          <p className="mt-2 text-sm text-slate">
-            New lockbox: {lockboxAmount} hardware + {installFeeAmount}{" "}
-            installation. Paid per box — not included in membership.
-          </p>
-          <ul className="mt-6 space-y-2.5 text-sm text-steel">
-            <li>
-              Convert owned lockbox: {convertWith} with membership, or{" "}
-              {convertWithout} without
-            </li>
-            <li>Paid before the virtual lock appears in your terminal</li>
-          </ul>
-          <Link
-            href={ctaHref.startsWith("#") ? `/${ctaHref}` : ctaHref}
-            className={ctaClass(hovered === "setup")}
-          >
-            Get Started
-          </Link>
-        </div>
-
-        <div
-          className={`rounded-2xl border px-6 py-8 transition sm:px-8 ${
-            hovered !== "setup" && hovered !== null
-              ? "border-brass/45 bg-loksy-white shadow-[0_8px_32px_rgba(20,35,61,0.08)]"
-              : "border-steel/10 bg-paper/80"
-          }`}
-          onMouseEnter={() => {
-            if (hovered === "setup" || hovered === null) {
-              setHovered("professional");
-            }
-          }}
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass">
-            Owner membership
-          </p>
-          <p className="font-display mt-3 text-5xl font-bold text-ink">
-            {membershipFrom.replace(/\/.*/, "")}
-            <span className="text-lg font-semibold text-fog">/mo+</span>
-          </p>
-          <p className="mt-2 text-sm text-slate">
-            Memberships starting at {membershipFrom} per owner account. Hover a
-            plan below — Get Started follows what you&apos;re looking at.
-          </p>
-          <ul className="mt-6 space-y-2.5 text-sm text-steel">
-            <li>Starter, Professional, and Business tiers</li>
-            <li>1 complimentary relocation per active lockbox / month</li>
-            <li>Unlimited virtual keys · live codes · owner terminal</li>
-          </ul>
-          <Link
-            href={planHref(
-              hovered !== "setup" && hovered ? hovered : "professional",
-            )}
-            className={ctaClass(hovered !== "setup")}
-            onMouseEnter={() =>
-              setHovered(
-                hovered !== "setup" && hovered ? hovered : "professional",
-              )
-            }
-            onFocus={() =>
-              setHovered(
-                hovered !== "setup" && hovered ? hovered : "professional",
-              )
-            }
-          >
-            Get Started
-          </Link>
-        </div>
+          Get Started
+        </Link>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
