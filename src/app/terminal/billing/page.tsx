@@ -7,6 +7,7 @@ import {
   getOwnerMembership,
   isOwnerLockboxPaid,
   listLockboxes,
+  listOwnerPayments,
 } from "@/lib/db";
 import {
   DEFAULT_MEMBERSHIP_PLAN_ID,
@@ -19,6 +20,10 @@ import {
   type CheckoutKind,
 } from "@/lib/pricing";
 import { getPaymentsConfig } from "@/lib/integrations/config";
+import {
+  fulfillCheckoutSession,
+  retrieveCheckoutSession,
+} from "@/lib/integrations/stripe-fulfill";
 import { BillingCheckout } from "@/components/billing-checkout";
 import { MembershipManage } from "@/components/membership-manage";
 
@@ -28,6 +33,33 @@ export const metadata = {
 
 /** URL query drives purchase/checkout messaging — allow blocking navigations. */
 export const instant = false;
+
+/** Prefer session_id from Stripe success URL; else recover from a pending payment. */
+async function fulfillReturnedCheckout(input: {
+  ownerId: string;
+  sessionId?: string;
+  paidFlag?: string;
+  membershipFlag?: string;
+}) {
+  const wantsFulfill =
+    input.paidFlag === "1" ||
+    input.membershipFlag === "subscribed" ||
+    Boolean(input.sessionId?.startsWith("cs_"));
+  if (!wantsFulfill) return;
+
+  let sessionId = input.sessionId?.trim() || "";
+  if (!sessionId.startsWith("cs_")) {
+    const pending = (await listOwnerPayments(input.ownerId))
+      .filter((p) => p.status === "pending" && p.externalId?.startsWith("cs_"))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    sessionId = pending[0]?.externalId || "";
+  }
+  if (!sessionId.startsWith("cs_")) return;
+
+  const session = await retrieveCheckoutSession(sessionId);
+  if (!session) return;
+  await fulfillCheckoutSession({ session, ownerId: input.ownerId });
+}
 
 export default async function BillingPage({
   searchParams,
@@ -41,10 +73,20 @@ export default async function BillingPage({
     fee?: string;
     membership?: string;
     plan?: string;
+    session_id?: string;
   }>;
 }) {
   const owner = await requireOwner();
   const params = await searchParams;
+
+  // Stripe success return (and recovery when webhook secret is missing).
+  await fulfillReturnedCheckout({
+    ownerId: owner.id,
+    sessionId: params.session_id,
+    paidFlag: params.paid,
+    membershipFlag: params.membership,
+  });
+
   // Paid locks only — unpaid reservations stay off the owned count.
   const boxes = await listLockboxes(owner.id);
   const boxCount = boxes.length;

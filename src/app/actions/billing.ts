@@ -68,6 +68,8 @@ export async function startCheckout(
     successParams.set("fee", kind);
   }
   if (lockboxId) successParams.set("box", lockboxId);
+  // Stripe replaces this placeholder so we can fulfill without waiting on webhooks.
+  successParams.set("session_id", "{CHECKOUT_SESSION_ID}");
 
   const cancelParams = new URLSearchParams({ canceled: "1" });
   if (kind === "additional") cancelParams.set("purchase", "additional");
@@ -174,7 +176,7 @@ export async function startMembershipSubscribe(
     ownerEmail: owner.email,
     ownerId: owner.id,
     planId,
-    successUrl: `${origin}/terminal/billing?membership=subscribed`,
+    successUrl: `${origin}/terminal/billing?membership=subscribed&session_id={CHECKOUT_SESSION_ID}`,
     cancelUrl: `${origin}/terminal/billing?membership=canceled`,
   });
 
