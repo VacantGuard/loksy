@@ -83,9 +83,12 @@ export default async function AdminInstallsPage() {
                       <p className="mt-1 text-sm text-fog">
                         Owner:{" "}
                         {owner ? (
-                          <>
+                          <Link
+                            href={`/admin/customers/${owner.id}`}
+                            className="text-lake hover:underline"
+                          >
                             {owner.name} · {owner.email}
-                          </>
+                          </Link>
                         ) : (
                           job.ownerId
                         )}
@@ -99,6 +102,12 @@ export default async function AdminInstallsPage() {
                     </span>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
+                    <Link
+                      href={`/admin/customers/${job.ownerId}`}
+                      className="rounded-md border border-steel/15 px-3 py-2 text-sm text-steel hover:bg-white"
+                    >
+                      Customer
+                    </Link>
                     {job.lockboxId ? (
                       <Link
                         href={`/admin/lockboxes#${job.lockboxId}`}
@@ -159,7 +168,16 @@ export default async function AdminInstallsPage() {
                       {formatAdminDate(job.preferredDate)} · {job.city}, {job.state}
                     </p>
                     <p className="mt-1 text-sm text-fog">
-                      {owner ? `${owner.name} · ${owner.email}` : "Unknown owner"}
+                      {owner ? (
+                        <Link
+                          href={`/admin/customers/${owner.id}`}
+                          className="text-lake hover:underline"
+                        >
+                          {owner.name} · {owner.email}
+                        </Link>
+                      ) : (
+                        "Unknown owner"
+                      )}
                     </p>
                   </div>
                   <span

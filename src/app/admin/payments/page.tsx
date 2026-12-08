@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { listAllPayments, listAllUsers } from "@/lib/db";
 import { formatAdminDate } from "@/lib/admin-format";
@@ -60,7 +61,16 @@ export default async function AdminPaymentsPage() {
                     {payment.externalId ? ` · ${payment.externalId}` : ""}
                   </p>
                   <p className="mt-1 text-sm text-fog">
-                    {owner ? `${owner.name} · ${owner.email}` : payment.ownerId}
+                    {owner ? (
+                      <Link
+                        href={`/admin/customers/${owner.id}`}
+                        className="text-lake hover:underline"
+                      >
+                        {owner.name} · {owner.email}
+                      </Link>
+                    ) : (
+                      payment.ownerId
+                    )}
                   </p>
                 </div>
                 <div className="text-right">
