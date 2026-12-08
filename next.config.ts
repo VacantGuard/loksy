@@ -4,8 +4,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  serverActions: {
-    bodySizeLimit: "6mb",
+  // Next 16 keeps bodySizeLimit under experimental.serverActions.
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "6mb",
+    },
   },
   turbopack: {
     rules: {
