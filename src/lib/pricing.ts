@@ -22,13 +22,14 @@ export const PRICING = {
   conversionFeeNote:
     "$5 to bring a lockbox you already own onto Loksy as a virtual lock. With membership: $5 only. Without membership: $5 + $40 install.",
   subscriptionLabel: "Loksy owner membership",
-  subscriptionAmount: 7,
+  /** Starter tier — memberships start at this amount. */
+  subscriptionAmount: 10,
   subscriptionPeriod: "month" as const,
   subscriptionNote:
-    "Monthly membership for the owner terminal, live codes, virtual keys, free lock relocations, and $5 lockbox conversions.",
-  relocationBenefitLabel: "Free lock relocation",
+    "Memberships starting at $10/month per owner account. Every active lockbox includes one complimentary relocation per month. Hardware and install are separate.",
+  relocationBenefitLabel: "Complimentary relocation",
   relocationBenefitNote:
-    "Included with membership — move a Loksy lock you already own to a new address in our service area at no extra charge.",
+    "1 complimentary relocation per active lockbox per billing month with an active membership. Service-area restrictions apply.",
   currency: "USD",
 } as const;
 

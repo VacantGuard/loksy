@@ -9,6 +9,10 @@ import {
   listLockboxes,
 } from "@/lib/db";
 import {
+  DEFAULT_MEMBERSHIP_PLAN_ID,
+  parseMembershipPlanId,
+} from "@/lib/membership-plans";
+import {
   convertLockTotal,
   formatMoney,
   newLockTotal,
@@ -36,6 +40,7 @@ export default async function BillingPage({
     box?: string;
     fee?: string;
     membership?: string;
+    plan?: string;
   }>;
 }) {
   const owner = await requireOwner();
@@ -49,6 +54,10 @@ export default async function BillingPage({
     getLivePricing(),
   ]);
   const hasMembership = membership.active;
+  const defaultPlanId =
+    parseMembershipPlanId(params.plan) ||
+    membership.planId ||
+    DEFAULT_MEMBERSHIP_PLAN_ID;
 
   let checkoutKind: CheckoutKind | null =
     params.purchase === "additional"
@@ -198,8 +207,13 @@ export default async function BillingPage({
       <MembershipManage
         active={membership.active}
         cancelAtPeriodEnd={membership.cancelAtPeriodEnd}
-        amount={pricing.subscriptionAmount}
+        planId={membership.planId}
+        planName={membership.planName}
+        amount={membership.planAmount}
         period={pricing.subscriptionPeriod}
+        maxActiveBoxes={membership.maxActiveBoxes}
+        activeBoxCount={membership.activeBoxCount}
+        periodKey={membership.periodKey}
         paymentsConfigured={payments.configured}
       />
 
@@ -238,10 +252,13 @@ export default async function BillingPage({
           <p className="font-display mt-2 text-3xl font-bold text-ink">
             {formatMoney(pricing.subscriptionAmount)}
             <span className="text-base font-medium text-fog">
-              /{pricing.subscriptionPeriod}
+              /{pricing.subscriptionPeriod}+
             </span>
           </p>
           <p className="mt-2 text-sm text-slate">{pricing.subscriptionNote}</p>
+          <p className="mt-2 text-sm text-steel">
+            Tiers: Starter $10 · Professional $39 · Business $99
+          </p>
           <p className="mt-4 text-sm text-steel">
             Stripe:{" "}
             <strong>{payments.configured ? "Connected" : "Not connected"}</strong>
@@ -254,11 +271,11 @@ export default async function BillingPage({
         checkoutKind={checkoutKind || "activation"}
         lockboxId={purchaseBox?.id}
         hasMembership={hasMembership}
+        defaultPlanId={defaultPlanId}
         pricing={{
           lockboxAmount: pricing.lockboxAmount,
           installFeeAmount: pricing.installFeeAmount,
           conversionFeeAmount: pricing.conversionFeeAmount,
-          subscriptionAmount: pricing.subscriptionAmount,
           subscriptionPeriod: pricing.subscriptionPeriod,
           subscriptionLabel: pricing.subscriptionLabel,
         }}

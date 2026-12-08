@@ -196,7 +196,8 @@ export function InstallForm({
 
       {usingOwned ? (
         <div className="mt-4 border border-steel/10 bg-mist/30 px-4 py-3 text-sm text-steel">
-          Membership includes free relocation. Unlock codes clear until the
+          Membership includes 1 complimentary relocation per active lockbox per
+          billing month. Unlock codes clear until the
           lock is live at the new address.
         </div>
       ) : converting ? (

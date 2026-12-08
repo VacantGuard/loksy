@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import {
   getLockbox,
+  getLockboxRelocationStatus,
   getOpenInstallOrderForLockbox,
   isOwnerLockboxPaid,
 } from "@/lib/db";
@@ -49,6 +50,8 @@ export default async function BoxDetailPage({
       `/terminal/billing?purchase=${purchase}&box=${encodeURIComponent(id)}`,
     );
   }
+
+  const relocation = await getLockboxRelocationStatus(owner.id, id);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -122,9 +125,23 @@ export default async function BoxDetailPage({
       <section className="mt-10 border-t border-steel/10 pt-8">
         <h2 className="text-xl font-semibold text-ink">Relocate</h2>
         <p className="mt-2 text-sm text-slate">
-          Move this lock to another address in our service area. Free with your Loksy
-          membership — no new lockbox purchase or $40 install fee.
+          Move this lock to another address in our service area. Membership
+          includes 1 complimentary relocation per active lockbox per billing
+          month ({relocation.periodKey}) — no new lockbox purchase or $40
+          install fee.
         </p>
+        {relocation.complimentaryAvailable ? (
+          <p className="mt-2 text-sm text-ok">
+            Complimentary relocation available this period ({relocation.planName}
+            ).
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-danger">
+            This lockbox already used its complimentary relocation for{" "}
+            {relocation.periodKey}. Another box’s unused allowance cannot cover
+            it.
+          </p>
+        )}
         <RelocateLockboxForm box={box} />
       </section>
 

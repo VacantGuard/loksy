@@ -7,6 +7,17 @@ import { createHash, randomBytes, randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
 import { cacheTag } from "next/cache";
 import {
+  canAddOwnerBox,
+  complimentaryRelocationAvailable,
+  ownerPlan,
+  ownerPlanId,
+} from "./membership-entitlements";
+import {
+  currentBillingPeriodKey,
+  getMembershipPlan,
+  type MembershipPlanId,
+} from "./membership-plans";
+import {
   convertLockTotal,
   newLockTotal,
   PRICING,
@@ -20,6 +31,7 @@ import type {
   PasswordResetToken,
   Payment,
   PricingSettings,
+  RelocationRedemption,
   StoreData,
   SupportMessage,
   SupportRequest,
@@ -50,6 +62,7 @@ function emptyStore(): StoreData {
     orders: [],
     payments: [],
     passwordResetTokens: [],
+    relocationRedemptions: [],
   };
 }
 
@@ -85,6 +98,7 @@ async function seedStore(): Promise<StoreData> {
         passwordHash,
         role: "owner",
         membershipActive: true,
+        membershipPlanId: "starter",
         createdAt: now,
       },
       {
@@ -298,6 +312,7 @@ function normalizeStore(raw: StoreData): StoreData {
     orders: raw.orders ?? [],
     payments: raw.payments ?? [],
     passwordResetTokens: raw.passwordResetTokens ?? [],
+    relocationRedemptions: raw.relocationRedemptions ?? [],
     settings: raw.settings ?? {},
   };
 }
@@ -325,6 +340,8 @@ export async function getLivePricing(): Promise<LivePricing> {
     conversionFeeAmount: clampMoney(
       overrides.conversionFeeAmount ?? PRICING.conversionFeeAmount,
     ),
+    // Membership tier prices live in membership-plans.ts. Keep
+    // subscriptionAmount as the Starter / "starting at" amount for copy.
     subscriptionAmount: clampMoney(
       overrides.membershipAmount ?? PRICING.subscriptionAmount,
     ),
@@ -575,6 +592,12 @@ export async function ownerHasMembership(ownerId: string): Promise<boolean> {
 
 export type OwnerMembership = {
   active: boolean;
+  planId: MembershipPlanId;
+  planName: string;
+  planAmount: number;
+  maxActiveBoxes: number;
+  activeBoxCount: number;
+  periodKey: string;
   stripeCustomerId?: string;
   stripeSubscriptionId?: string;
   cancelAtPeriodEnd: boolean;
@@ -592,8 +615,18 @@ export async function getOwnerMembership(
 ): Promise<OwnerMembership> {
   const store = await getStore();
   const user = store.users.find((u) => u.id === ownerId);
+  const plan = ownerPlan(user);
+  const activeBoxCount = store.lockboxes.filter(
+    (b) => b.ownerId === ownerId && lockboxHasCompletedPayment(store, b.id),
+  ).length;
   return {
     active: membershipActiveForUser(user, store.orders),
+    planId: plan.id,
+    planName: plan.name,
+    planAmount: plan.amount,
+    maxActiveBoxes: plan.maxActiveBoxes,
+    activeBoxCount,
+    periodKey: currentBillingPeriodKey(),
     stripeCustomerId: user?.stripeCustomerId,
     stripeSubscriptionId: user?.stripeSubscriptionId,
     cancelAtPeriodEnd: Boolean(user?.membershipCancelAtPeriodEnd),
@@ -624,6 +657,7 @@ export async function setOwnerMembership(
   ownerId: string,
   active: boolean,
   extras?: {
+    planId?: MembershipPlanId | null;
     stripeCustomerId?: string | null;
     stripeSubscriptionId?: string | null;
     cancelAtPeriodEnd?: boolean;
@@ -633,6 +667,11 @@ export async function setOwnerMembership(
   const user = store.users.find((u) => u.id === ownerId);
   if (!user || user.role !== "owner") return;
   user.membershipActive = active;
+  if (extras?.planId) {
+    user.membershipPlanId = extras.planId;
+  } else if (active && !user.membershipPlanId) {
+    user.membershipPlanId = ownerPlanId(user);
+  }
   if (extras?.stripeCustomerId !== undefined) {
     user.stripeCustomerId = extras.stripeCustomerId || undefined;
   }
@@ -649,6 +688,29 @@ export async function setOwnerMembership(
     }
   }
   await saveStore(store);
+}
+
+export async function getLockboxRelocationStatus(
+  ownerId: string,
+  lockboxId: string,
+): Promise<{
+  complimentaryAvailable: boolean;
+  periodKey: string;
+  planName: string;
+}> {
+  const store = await getStore();
+  const user = store.users.find((u) => u.id === ownerId);
+  const periodKey = currentBillingPeriodKey();
+  return {
+    complimentaryAvailable: complimentaryRelocationAvailable({
+      redemptions: store.relocationRedemptions ?? [],
+      ownerId,
+      lockboxId,
+      periodKey,
+    }),
+    periodKey,
+    planName: ownerPlan(user).name,
+  };
 }
 
 export async function findOwnerByStripeCustomerId(
@@ -801,17 +863,23 @@ export async function createInstallRequest(input: {
 }): Promise<{ request: InstallRequest; lockbox: Lockbox }> {
   const store = await getStore();
   const now = new Date().toISOString();
+  const owner = store.users.find((u) => u.id === input.ownerId);
   const feeKind =
     input.feeKind ??
     (store.lockboxes.some((b) => b.ownerId === input.ownerId)
       ? "additional"
       : "activation");
   const hasMembership =
-    input.hasMembership ??
-    membershipActiveForUser(
-      store.users.find((u) => u.id === input.ownerId),
-      store.orders,
-    );
+    input.hasMembership ?? membershipActiveForUser(owner, store.orders);
+  const slot = canAddOwnerBox({
+    user: owner,
+    membershipActive: hasMembership,
+    boxes: store.lockboxes,
+    ownerId: input.ownerId,
+  });
+  if (!slot.ok) {
+    throw new Error(slot.error);
+  }
   const pricing = await getLivePricing();
   const orderAmount =
     feeKind === "convert"
@@ -993,13 +1061,30 @@ export async function relocateLockbox(input: {
   const store = await getStore();
   const owner = store.users.find((u) => u.id === input.ownerId);
   if (!membershipActiveForUser(owner, store.orders)) {
-    return null;
+    throw new Error(
+      "Active membership is required for complimentary relocation. Subscribe under Billing first.",
+    );
   }
 
   const box = store.lockboxes.find(
     (b) => b.id === input.lockboxId && b.ownerId === input.ownerId,
   );
   if (!box) return null;
+
+  const periodKey = currentBillingPeriodKey();
+  const redemptions = store.relocationRedemptions ?? [];
+  if (
+    !complimentaryRelocationAvailable({
+      redemptions,
+      ownerId: input.ownerId,
+      lockboxId: box.id,
+      periodKey,
+    })
+  ) {
+    throw new Error(
+      "This lockbox already used its complimentary relocation for this billing month. Another box’s unused allowance cannot cover it.",
+    );
+  }
 
   const now = new Date().toISOString();
 
@@ -1040,7 +1125,17 @@ export async function relocateLockbox(input: {
     createdAt: now,
   };
 
+  const redemption: RelocationRedemption = {
+    id: randomUUID(),
+    ownerId: input.ownerId,
+    lockboxId: box.id,
+    periodKey,
+    createdAt: now,
+    status: "claimed",
+  };
+
   store.installRequests.push(request);
+  store.relocationRedemptions = [...redemptions, redemption];
   await saveStore(store);
   return { request, lockbox: box };
 }

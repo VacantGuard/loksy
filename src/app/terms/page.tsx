@@ -115,9 +115,10 @@ export default function TermsPage() {
             <p className="mt-3">
               Prices for lockboxes, install fees, conversions, membership, and
               other charges are shown in the product UI and may be updated by{" "}
-              {SITE_NAME}. Membership benefits (such as free relocation or
-              discounted conversion) apply only while membership is active under
-              the terms shown at checkout.
+              {SITE_NAME}. Membership benefits (such as one complimentary
+              relocation per active lockbox per billing month, or discounted
+              conversion) apply only while membership is active under the terms
+              shown at checkout.
             </p>
             <p className="mt-3">
               Payments are processed by Stripe or, when Stripe is not connected,

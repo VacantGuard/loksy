@@ -1,6 +1,10 @@
 import "server-only";
 
 import { getLivePricing } from "@/lib/db";
+import {
+  getMembershipPlan,
+  type MembershipPlanId,
+} from "@/lib/membership-plans";
 import { getPaymentsConfig } from "./config";
 import { resolveStripePriceId } from "./stripe-price";
 
@@ -41,15 +45,26 @@ async function stripeForm(
   return { res, data };
 }
 
+function stripePriceIdForPlan(
+  config: ReturnType<typeof getPaymentsConfig>,
+  planId: MembershipPlanId,
+): string {
+  if (planId === "professional") return config.professionalPriceId;
+  if (planId === "business") return config.businessPriceId;
+  return config.starterPriceId;
+}
+
 /** Stripe Checkout in subscription mode — auto-charges monthly. */
 export async function createMembershipCheckoutSession(input: {
   ownerEmail: string;
   ownerId: string;
   successUrl: string;
   cancelUrl: string;
+  planId: MembershipPlanId;
 }): Promise<MembershipCheckoutResult> {
   const config = getPaymentsConfig();
   const pricing = await getLivePricing();
+  const plan = getMembershipPlan(input.planId);
 
   if (!config.configured) {
     if (process.env.NODE_ENV === "production") {
@@ -63,13 +78,14 @@ export async function createMembershipCheckoutSession(input: {
       id,
       ownerId: input.ownerId,
       email: input.ownerEmail,
-      amount: pricing.subscriptionAmount,
+      planId: plan.id,
+      amount: plan.amount,
     });
     return {
       ok: true,
       mode: "sample",
       id,
-      url: `${input.successUrl}${input.successUrl.includes("?") ? "&" : "?"}membership=subscribed&checkout=sample`,
+      url: `${input.successUrl}${input.successUrl.includes("?") ? "&" : "?"}membership=subscribed&checkout=sample&plan=${plan.id}`,
     };
   }
 
@@ -83,14 +99,17 @@ export async function createMembershipCheckoutSession(input: {
     params.set("metadata[ownerId]", input.ownerId);
     params.set("metadata[source]", "loksy-owner-membership");
     params.set("metadata[checkoutKind]", "membership");
+    params.set("metadata[membershipPlanId]", plan.id);
     params.set("subscription_data[metadata][ownerId]", input.ownerId);
     params.set("subscription_data[metadata][source]", "loksy-owner-membership");
+    params.set("subscription_data[metadata][membershipPlanId]", plan.id);
     params.set("line_items[0][quantity]", "1");
 
-    if (config.subscriptionPriceId) {
+    const configuredPriceId = stripePriceIdForPlan(config, plan.id);
+    if (configuredPriceId) {
       const resolved = await resolveStripePriceId(
         config.secretKey,
-        config.subscriptionPriceId,
+        configuredPriceId,
       );
       if (!resolved.ok) {
         return { ok: false, error: resolved.error };
@@ -100,11 +119,11 @@ export async function createMembershipCheckoutSession(input: {
       params.set("line_items[0][price_data][currency]", "usd");
       params.set(
         "line_items[0][price_data][product_data][name]",
-        pricing.subscriptionLabel,
+        `${pricing.subscriptionLabel} · ${plan.name}`,
       );
       params.set(
         "line_items[0][price_data][unit_amount]",
-        String(pricing.subscriptionAmount * 100),
+        String(plan.amountCents),
       );
       params.set("line_items[0][price_data][recurring][interval]", "month");
     }

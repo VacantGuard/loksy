@@ -1,7 +1,7 @@
 export const SITE_NAME = "Loksy";
 export const SITE_TAGLINE = "Install. Manage. Share.";
 export const SITE_DESCRIPTION =
-  "Loksy is property access management for Chicagoland — we install and relocate lockboxes, then you share access and manage virtual keys from one owner dashboard across Cook, DuPage, Lake, Will, and Kane counties.";
+  "Loksy is property access management for Chicagoland — memberships starting at $10/month, lockbox install and relocate, and virtual keys from one owner dashboard across Cook, DuPage, Lake, Will, and Kane counties.";
 
 /** Counties we serve (Chicagoland + suburbs). */
 export const SERVICE_COUNTIES = [

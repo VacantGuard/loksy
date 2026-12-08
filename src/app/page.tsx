@@ -7,6 +7,7 @@ import { HowSteps } from "@/components/how-steps";
 import { AccessDemo } from "@/components/access-demo";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { BrandLogo } from "@/components/brand-logo";
+import { MembershipPricingCards } from "@/components/membership-pricing-cards";
 import { getLivePricing } from "@/lib/db";
 import {
   convertLockTotal,
@@ -60,7 +61,7 @@ const FEATURES = [
   },
   {
     title: "Install & relocate",
-    body: "We install and relocate lockboxes for you. Membership includes relocation under current terms.",
+    body: "We install and relocate lockboxes for you. Every active lockbox includes one complimentary relocation per month.",
     icon: "truck",
   },
   {
@@ -132,7 +133,7 @@ function FeatureIcon({ name }: { name: string }) {
 
 export default async function HomePage() {
   const pricing = await getLivePricing();
-  const membership = `${formatMoney(pricing.subscriptionAmount)}/${pricing.subscriptionPeriod}`;
+  const membershipFrom = `${formatMoney(pricing.subscriptionAmount)}/${pricing.subscriptionPeriod}`;
   const newTotal = formatMoney(newLockTotal(pricing));
   const convertWith = formatMoney(convertLockTotal(true, pricing));
   const convertWithout = formatMoney(convertLockTotal(false, pricing));
@@ -144,7 +145,7 @@ export default async function HomePage() {
     },
     {
       q: "What does membership include?",
-      a: `Membership is ${membership} per owner account (not per lockbox). It covers the owner terminal, virtual keys, code management, and relocation under current membership terms.`,
+      a: `Memberships start at ${membershipFrom} per owner account (not per lockbox), with Starter, Professional, and Business tiers. Every plan includes the owner terminal, unlimited virtual keys, live code management, and 1 complimentary relocation per active lockbox per billing month. New lockbox hardware + install (${newTotal}) is separate.`,
     },
     {
       q: "I already own a lockbox — can I convert it?",
@@ -152,7 +153,7 @@ export default async function HomePage() {
     },
     {
       q: "Does membership include lockbox relocation?",
-      a: "Yes under current membership terms. Limits or tier changes are not advertised here until confirmed by Loksy.",
+      a: "Yes — 1 complimentary relocation per active lockbox per billing month. One box cannot use another box’s unused allowance. Additional paid relocation fees are not offered yet.",
     },
     {
       q: "What happens when I revoke a virtual key?",
@@ -216,9 +217,9 @@ export default async function HomePage() {
             <ul className="animate-rise-delay-2 relative mt-6 space-y-1.5 text-sm font-medium text-slate">
               <li>Professional lockbox installation across Chicagoland</li>
               <li>
-                Membership from {membership} · owner account (not per lock)
+                Memberships starting at {membershipFrom} · owner account
               </li>
-              <li>Relocation included under current membership terms</li>
+              <li>1 complimentary relocation per active lockbox / month</li>
             </ul>
           </div>
         </div>
@@ -323,61 +324,25 @@ export default async function HomePage() {
               Pricing
             </p>
             <h2 className="font-display mt-3 text-3xl font-bold text-ink md:text-4xl">
-              Setup once. Membership monthly.
+              Property access. Simplified.
             </h2>
             <p className="mt-3 text-base text-slate md:text-lg">
-              One-time lockbox setup is separate from the recurring owner
-              membership. Amounts below match live billing configuration.
+              Choose the membership that fits your portfolio. Every active
+              lockbox includes one complimentary relocation per month. New
+              lockbox setup is {newTotal} (hardware + install) — not included in
+              membership.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-steel/10 bg-paper/80 px-6 py-8 sm:px-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass">
-                One-time setup
-              </p>
-              <p className="font-display mt-3 text-5xl font-bold text-ink">
-                {newTotal}
-              </p>
-              <p className="mt-2 text-sm text-slate">
-                New lockbox: {formatMoney(pricing.lockboxAmount)} hardware +{" "}
-                {formatMoney(pricing.installFeeAmount)} installation.
-              </p>
-              <ul className="mt-6 space-y-2.5 text-sm text-steel">
-                <li>
-                  Convert owned lockbox: {convertWith} with membership, or{" "}
-                  {convertWithout} without
-                </li>
-                <li>Paid before the virtual lock appears in your terminal</li>
-              </ul>
-            </div>
-
-            <div className="rounded-2xl border border-steel/10 bg-loksy-white px-6 py-8 shadow-[0_8px_32px_rgba(20,35,61,0.06)] sm:px-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass">
-                Owner membership
-              </p>
-              <p className="font-display mt-3 text-5xl font-bold text-ink">
-                {formatMoney(pricing.subscriptionAmount)}
-                <span className="text-lg font-semibold text-fog">
-                  /{pricing.subscriptionPeriod}
-                </span>
-              </p>
-              <p className="mt-2 text-sm text-slate">
-                Per owner account — dashboard, virtual keys, code management, and
-                relocation under current terms.
-              </p>
-              <ul className="mt-6 space-y-2.5 text-sm text-steel">
-                <li>Optional at new-lock checkout — add or remove before paying</li>
-                <li>Recurring amount shown again before Stripe checkout</li>
-              </ul>
-              <a
-                href="#schedule"
-                className="btn-primary mt-8 inline-flex w-full justify-center"
-              >
-                Get Started
-              </a>
-            </div>
-          </div>
+          <MembershipPricingCards
+            setupTotal={newTotal}
+            lockboxAmount={formatMoney(pricing.lockboxAmount)}
+            installFeeAmount={formatMoney(pricing.installFeeAmount)}
+            convertWith={convertWith}
+            convertWithout={convertWithout}
+            membershipFrom={membershipFrom}
+            ctaHref="#schedule"
+          />
         </div>
       </section>
 

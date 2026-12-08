@@ -18,6 +18,11 @@ import {
 } from "@/lib/integrations/membership";
 import { createOwnerCheckoutSession } from "@/lib/integrations/payments";
 import {
+  DEFAULT_MEMBERSHIP_PLAN_ID,
+  getMembershipPlan,
+  parseMembershipPlanId,
+} from "@/lib/membership-plans";
+import {
   convertLockTotal,
   newLockTotal,
   type CheckoutKind,
@@ -49,6 +54,10 @@ export async function startCheckout(
   const lockboxId = String(formData.get("lockboxId") || "").trim() || undefined;
   const hasMembership = await ownerHasMembership(owner.id);
   const pricing = await getLivePricing();
+  const membershipPlanId =
+    parseMembershipPlanId(String(formData.get("membershipPlanId") || "")) ||
+    DEFAULT_MEMBERSHIP_PLAN_ID;
+  const plan = getMembershipPlan(membershipPlanId);
   const includeMembership =
     kind === "activation" &&
     !hasMembership &&
@@ -75,6 +84,7 @@ export async function startCheckout(
     lockboxId,
     hasMembership,
     includeMembership,
+    membershipPlanId,
   });
 
   if (!result.ok) {
@@ -87,7 +97,7 @@ export async function startCheckout(
       ? convertLockTotal(hasMembership, pricing)
       : kind === "additional"
         ? lockTotal
-        : lockTotal + (includeMembership ? pricing.subscriptionAmount : 0);
+        : lockTotal + (includeMembership ? plan.amount : 0);
   const description =
     kind === "convert"
       ? hasMembership
@@ -96,7 +106,7 @@ export async function startCheckout(
       : kind === "additional"
         ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`
         : includeMembership
-          ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + first month`
+          ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + ${plan.name} first month`
           : `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`;
 
   await recordCheckoutPayment({
@@ -111,6 +121,7 @@ export async function startCheckout(
 
   if (includeMembership && result.mode === "sample") {
     await setOwnerMembership(owner.id, true, {
+      planId: membershipPlanId,
       stripeSubscriptionId: `sample-sub-${owner.id}`,
       cancelAtPeriodEnd: false,
     });
@@ -128,10 +139,16 @@ function requestOrigin(headerList: Headers): string {
 /** Start (or resume) monthly membership — Stripe Subscription Checkout. */
 export async function startMembershipSubscribe(
   _prev: BillingActionState,
-  _formData: FormData,
+  formData: FormData,
 ): Promise<BillingActionState> {
   const owner = await requireOwnerForAction();
   const membership = await getOwnerMembership(owner.id);
+  const planId =
+    parseMembershipPlanId(String(formData.get("membershipPlanId") || "")) ||
+    membership.planId ||
+    DEFAULT_MEMBERSHIP_PLAN_ID;
+  const plan = getMembershipPlan(planId);
+
   if (membership.active && !membership.cancelAtPeriodEnd) {
     return { error: "Membership is already active." };
   }
@@ -144,6 +161,7 @@ export async function startMembershipSubscribe(
       return { error: resumed.error };
     }
     await setOwnerMembership(owner.id, true, {
+      planId,
       stripeSubscriptionId: membership.stripeSubscriptionId ?? null,
       cancelAtPeriodEnd: false,
     });
@@ -155,6 +173,7 @@ export async function startMembershipSubscribe(
   const result = await createMembershipCheckoutSession({
     ownerEmail: owner.email,
     ownerId: owner.id,
+    planId,
     successUrl: `${origin}/terminal/billing?membership=subscribed`,
     cancelUrl: `${origin}/terminal/billing?membership=canceled`,
   });
@@ -165,13 +184,14 @@ export async function startMembershipSubscribe(
 
   if (result.mode === "sample") {
     await setOwnerMembership(owner.id, true, {
+      planId,
       stripeSubscriptionId: result.id,
       cancelAtPeriodEnd: false,
     });
     await recordMembershipCycle({
       ownerId: owner.id,
-      amount: pricing.subscriptionAmount,
-      description: `${pricing.subscriptionLabel} · sample subscribe`,
+      amount: plan.amount,
+      description: `${pricing.subscriptionLabel} · ${plan.name} · sample subscribe`,
       method: "sample",
       externalId: result.id,
       status: "succeeded",

@@ -8,6 +8,10 @@ import {
   setOwnerMembership,
 } from "@/lib/db";
 import { getPaymentsConfig } from "@/lib/integrations/config";
+import {
+  getMembershipPlan,
+  parseMembershipPlanId,
+} from "@/lib/membership-plans";
 import { verifyStripeWebhookSignature } from "@/lib/stripe-webhook";
 
 type StripeObject = {
@@ -126,17 +130,20 @@ export async function POST(request: Request) {
       if (ownerId && activatesMembership) {
         const subId = subscriptionId(obj.subscription);
         const custId = customerId(obj.customer);
+        const planId = parseMembershipPlanId(obj.metadata?.membershipPlanId);
         await setOwnerMembership(ownerId, true, {
+          planId: planId ?? undefined,
           stripeCustomerId: custId ?? null,
           stripeSubscriptionId: subId ?? null,
           cancelAtPeriodEnd: false,
         });
         if (isMembershipOnly) {
           const pricing = await getLivePricing();
+          const plan = getMembershipPlan(planId);
           await recordMembershipCycle({
             ownerId,
-            amount: pricing.subscriptionAmount,
-            description: `${pricing.subscriptionLabel} · subscribe`,
+            amount: plan.amount,
+            description: `${pricing.subscriptionLabel} · ${plan.name} · subscribe`,
             method: "stripe",
             externalId: obj.id,
             status: "succeeded",
