@@ -1,0 +1,81 @@
+import { NextResponse } from "next/server";
+import {
+  createInstallRequest,
+  createUser,
+} from "@/lib/db";
+import { notifyInstallScheduled } from "@/lib/integrations/notify";
+import { setSession } from "@/lib/session";
+
+function signupErrorRedirect(
+  request: Request,
+  code: "invalid" | "exists" | "server",
+  intent: URLSearchParams,
+) {
+  const url = new URL("/signup", request.url);
+  url.searchParams.set("error", code);
+  for (const [key, value] of intent.entries()) {
+    if (value) url.searchParams.set(key, value);
+  }
+  return NextResponse.redirect(url, 303);
+}
+
+export async function POST(request: Request) {
+  const form = await request.formData();
+  const name = String(form.get("name") || "").trim();
+  const email = String(form.get("email") || "").trim();
+  const password = String(form.get("password") || "");
+
+  const intentDate = String(form.get("intentDate") || "").trim();
+  const intentWindow = String(form.get("intentWindow") || "").trim();
+  const intentAddress = String(form.get("intentAddress") || "").trim();
+  const intentCity = String(form.get("intentCity") || "").trim();
+  const intentZip = String(form.get("intentZip") || "").trim();
+  const intentState = String(form.get("intentState") || "IL").trim();
+
+  const intentParams = new URLSearchParams();
+  if (intentDate) intentParams.set("preferredDate", intentDate);
+  if (intentWindow) intentParams.set("preferredWindow", intentWindow);
+  if (intentAddress) intentParams.set("addressLine1", intentAddress);
+  if (intentCity) intentParams.set("city", intentCity);
+  if (intentZip) intentParams.set("zip", intentZip);
+  if (intentState) intentParams.set("state", intentState);
+
+  if (!name || !email || password.length < 8) {
+    return signupErrorRedirect(request, "invalid", intentParams);
+  }
+
+  try {
+    const user = await createUser({ name, email, password });
+    await setSession({ userId: user.id });
+
+    let dest = "/terminal";
+    if (intentDate && intentWindow && intentAddress && intentCity && intentZip) {
+      const { lockbox } = await createInstallRequest({
+        ownerId: user.id,
+        addressLine1: intentAddress,
+        city: intentCity,
+        state: intentState || "IL",
+        zip: intentZip,
+        preferredDate: intentDate,
+        preferredWindow: intentWindow,
+      });
+      await notifyInstallScheduled({
+        ownerEmail: user.email,
+        ownerName: user.name,
+        address: `${intentAddress}, ${intentCity}, ${intentState || "IL"} ${intentZip}`,
+        preferredDate: intentDate,
+        preferredWindow: intentWindow,
+      });
+      dest = `/terminal/billing?purchase=1&box=${encodeURIComponent(lockbox.id)}`;
+    }
+
+    return NextResponse.redirect(new URL(dest, request.url), 303);
+  } catch (err) {
+    console.error("[loksy:auth:signup]", err);
+    const message = err instanceof Error ? err.message : "";
+    if (message.toLowerCase().includes("already exists")) {
+      return signupErrorRedirect(request, "exists", intentParams);
+    }
+    return signupErrorRedirect(request, "server", intentParams);
+  }
+}
