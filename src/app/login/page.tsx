@@ -9,9 +9,10 @@ export const instant = false;
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; email?: string }>;
 }) {
   const params = await searchParams;
+  const email = (params.email || "").trim();
   // No client LoginForm / server-action imports — keeps GET /login free of db/Turso.
   return (
     <main className="flex flex-1 items-center justify-center bg-paper px-4 py-10 sm:px-5 sm:py-16">
@@ -24,7 +25,12 @@ export default async function LoginPage({
           Owner terminal for customers. Admin terminal for Loksy ops.
         </p>
         <div className="mt-8 rounded-xl border border-steel/10 bg-loksy-white p-4 shadow-[0_20px_50px_-35px_rgba(16,20,26,0.5)] sm:p-6">
-          <form action="/api/auth/login" method="post" className="space-y-4">
+          <form
+            action="/api/auth/login"
+            method="post"
+            className="space-y-4"
+            autoComplete="on"
+          >
             <label className="block">
               <span className="mb-1.5 block text-sm font-semibold text-steel">
                 Email
@@ -34,7 +40,9 @@ export default async function LoginPage({
                 type="email"
                 name="email"
                 required
-                autoComplete="email"
+                autoComplete="username"
+                defaultValue={email}
+                key={email || "login-email"}
               />
             </label>
             <label className="block">
