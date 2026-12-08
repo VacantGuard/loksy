@@ -67,10 +67,18 @@ export async function POST(request: Request) {
   const config = getPaymentsConfig();
   const payload = await request.text();
 
+  // Stripe live key without webhook secret must not silently accept events.
+  if (config.configured && !config.webhookSecret) {
+    return NextResponse.json(
+      { error: "STRIPE_WEBHOOK_SECRET is required when Stripe is connected" },
+      { status: 503 },
+    );
+  }
+
   if (!config.webhookSecret) {
     console.info("[loksy:stripe:webhook:sample]", {
       bytes: payload.length,
-      note: "STRIPE_WEBHOOK_SECRET not set — acknowledging only",
+      note: "Stripe not connected — acknowledging only",
     });
     return NextResponse.json({ received: true, mode: "sample" });
   }

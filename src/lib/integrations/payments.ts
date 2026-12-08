@@ -44,6 +44,13 @@ export async function createOwnerCheckoutSession(input: {
         : `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + first month`;
 
   if (!config.configured) {
+    // Never fulfill unpaid checkout in production — require Stripe.
+    if (process.env.NODE_ENV === "production") {
+      return {
+        ok: false,
+        error: "Payments are not configured. Connect Stripe to checkout.",
+      };
+    }
     const id = `sample-checkout-${Date.now()}`;
     console.info("[loksy:payments:sample]", {
       id,

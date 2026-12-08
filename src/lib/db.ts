@@ -662,26 +662,6 @@ export async function createInstallRequest(input: {
   return { request, lockbox };
 }
 
-export async function updateLockboxStatus(
-  ownerId: string,
-  id: string,
-  status: Lockbox["status"],
-): Promise<Lockbox | null> {
-  const store = await getStore();
-  const box = store.lockboxes.find((b) => b.id === id && b.ownerId === ownerId);
-  if (!box) return null;
-  box.status = status;
-  box.updatedAt = new Date().toISOString();
-  if (status === "installed" || status === "active") {
-    box.installDate = box.installDate ?? new Date().toISOString().slice(0, 10);
-  }
-  if (status === "active" && !box.masterCode) {
-    box.masterCode = String(Math.floor(1000 + Math.random() * 9000));
-  }
-  await saveStore(store);
-  return box;
-}
-
 export async function getLockboxById(id: string): Promise<Lockbox | null> {
   const store = await getStore();
   return store.lockboxes.find((b) => b.id === id) ?? null;
@@ -793,6 +773,11 @@ export async function relocateLockbox(input: {
   label?: string;
 }): Promise<{ request: InstallRequest; lockbox: Lockbox } | null> {
   const store = await getStore();
+  const owner = store.users.find((u) => u.id === input.ownerId);
+  if (!membershipActiveForUser(owner, store.orders)) {
+    return null;
+  }
+
   const box = store.lockboxes.find(
     (b) => b.id === input.lockboxId && b.ownerId === input.ownerId,
   );
@@ -945,9 +930,13 @@ export async function updateInstallRequestStatus(
     const box = store.lockboxes.find(
       (b) => b.id === request.lockboxId && b.ownerId === ownerId,
     );
-    if (box && box.status === "ordered") {
-      box.status = "installed";
+    if (box) {
+      // Admin/ops fulfillment only — never owner self-activate.
+      box.status = "active";
       box.installDate = box.installDate ?? request.preferredDate;
+      if (!box.masterCode) {
+        box.masterCode = String(Math.floor(1000 + Math.random() * 9000));
+      }
       box.updatedAt = new Date().toISOString();
     }
     for (const order of store.orders) {

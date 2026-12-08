@@ -14,7 +14,6 @@ import {
   removeKeyHolder,
   removeLockbox,
   updateInstallRequestStatus,
-  updateLockboxStatus,
 } from "@/lib/db";
 import {
   notifyInstallScheduled,
@@ -171,6 +170,13 @@ export async function relocateOwnedLockbox(
     return { error: "Address, city, ZIP, date, and time window are required." };
   }
 
+  if (!(await ownerHasMembership(owner.id))) {
+    return {
+      error:
+        "Active membership is required for free relocation. Subscribe under Billing first.",
+    };
+  }
+
   const result = await relocateLockbox({
     ownerId: owner.id,
     lockboxId,
@@ -239,17 +245,6 @@ export async function schedulePublicInstall(
   });
 
   redirect(`/signup?${params.toString()}`);
-}
-
-export async function setBoxStatus(
-  lockboxId: string,
-  status: "ordered" | "installed" | "active",
-): Promise<void> {
-  const owner = await requireOwnerForAction();
-  await updateLockboxStatus(owner.id, lockboxId, status);
-  revalidatePath("/terminal");
-  revalidatePath("/terminal/schedule");
-  revalidatePath(`/terminal/boxes/${lockboxId}`);
 }
 
 export type PhotoActionState = {

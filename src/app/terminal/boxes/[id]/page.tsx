@@ -8,7 +8,6 @@ import { RelocateLockboxForm } from "@/components/relocate-lockbox-form";
 import {
   deleteLockboxInstallPhoto,
   removeOwnedLockbox,
-  setBoxStatus,
   uploadLockboxInstallPhoto,
 } from "@/app/actions/terminal";
 import { LockboxPhotos } from "@/components/lockbox-photos";
@@ -101,26 +100,6 @@ export default async function BoxDetailPage({
           <dd className="mt-1 text-ink">{(box.photos ?? []).length}</dd>
         </div>
       </dl>
-
-      <div className="mt-8">
-        <p className="text-sm font-semibold text-steel">Update status (demo controls)</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {(["ordered", "installed", "active"] as const).map((status) => (
-            <form key={status} action={setBoxStatus.bind(null, box.id, status)}>
-              <button
-                type="submit"
-                className={`rounded-md border px-3 py-2 text-sm capitalize ${
-                  box.status === status
-                    ? "border-lake bg-lake/10 text-lake-deep"
-                    : "border-steel/15 text-steel hover:bg-white"
-                }`}
-              >
-                Mark {status}
-              </button>
-            </form>
-          ))}
-        </div>
-      </div>
 
       <section className="mt-10 border-t border-steel/10 pt-8">
         <h2 className="text-xl font-semibold text-ink">Relocate</h2>

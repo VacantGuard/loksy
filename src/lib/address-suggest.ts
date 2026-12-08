@@ -7,117 +7,55 @@ export type AddressSuggestion = {
   zip: string;
 };
 
-type NominatimResult = {
-  place_id?: number | string;
-  display_name?: string;
-  address?: {
-    house_number?: string;
-    road?: string;
-    pedestrian?: string;
-    city?: string;
-    town?: string;
-    village?: string;
-    municipality?: string;
-    suburb?: string;
-    county?: string;
-    state?: string;
-    postcode?: string;
-    country_code?: string;
-  };
-};
+/** Local Chicago catalog — no third-party geocoder; queries stay on-server. */
+const CHICAGO_ADDRESSES: Omit<AddressSuggestion, "id" | "label">[] = [
+  { addressLine1: "2048 N Halsted St", city: "Chicago", state: "IL", zip: "60614" },
+  { addressLine1: "1438 W Division St", city: "Chicago", state: "IL", zip: "60642" },
+  { addressLine1: "233 S Wacker Dr", city: "Chicago", state: "IL", zip: "60606" },
+  { addressLine1: "875 N Michigan Ave", city: "Chicago", state: "IL", zip: "60611" },
+  { addressLine1: "600 E Grand Ave", city: "Chicago", state: "IL", zip: "60611" },
+  { addressLine1: "121 N LaSalle St", city: "Chicago", state: "IL", zip: "60602" },
+  { addressLine1: "201 E Randolph St", city: "Chicago", state: "IL", zip: "60602" },
+  { addressLine1: "1600 W Fullerton Ave", city: "Chicago", state: "IL", zip: "60614" },
+  { addressLine1: "3200 N Broadway", city: "Chicago", state: "IL", zip: "60657" },
+  { addressLine1: "1000 W North Ave", city: "Chicago", state: "IL", zip: "60642" },
+  { addressLine1: "2200 N Lincoln Ave", city: "Chicago", state: "IL", zip: "60614" },
+  { addressLine1: "1500 N Milwaukee Ave", city: "Chicago", state: "IL", zip: "60622" },
+  { addressLine1: "3100 N Clark St", city: "Chicago", state: "IL", zip: "60657" },
+  { addressLine1: "400 S State St", city: "Chicago", state: "IL", zip: "60605" },
+  { addressLine1: "900 W Randolph St", city: "Chicago", state: "IL", zip: "60607" },
+  { addressLine1: "1800 S Michigan Ave", city: "Chicago", state: "IL", zip: "60616" },
+  { addressLine1: "2400 W Madison St", city: "Chicago", state: "IL", zip: "60612" },
+  { addressLine1: "5000 S Lake Park Ave", city: "Chicago", state: "IL", zip: "60615" },
+  { addressLine1: "7000 N Western Ave", city: "Chicago", state: "IL", zip: "60645" },
+  { addressLine1: "3500 W Belmont Ave", city: "Chicago", state: "IL", zip: "60618" },
+];
 
-const STATE_ABBR: Record<string, string> = {
-  illinois: "IL",
-  il: "IL",
-};
-
-const CHICAGO_ZIP = /^606\d{2}$/;
-
-function normalizeState(raw?: string): string {
-  if (!raw) return "IL";
-  const key = raw.trim().toLowerCase();
-  return STATE_ABBR[key] || (raw.length === 2 ? raw.toUpperCase() : "IL");
+function normalize(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-function normalizeCity(address: NonNullable<NominatimResult["address"]>): string {
-  const zip = (address.postcode || "").split(";")[0]?.trim() || "";
-  if (CHICAGO_ZIP.test(zip)) return "Chicago";
+/** Match local Chicago addresses only — never forwards queries off-box. */
+export function suggestChicagoAddresses(raw: string): AddressSuggestion[] {
+  const q = normalize(raw);
+  if (q.length < 2) return [];
 
-  const candidates = [
-    address.city,
-    address.town,
-    address.village,
-    address.suburb,
-    address.municipality,
-  ]
-    .map((v) => (v || "").trim())
-    .filter(Boolean);
-
-  for (const value of candidates) {
-    if (/chicago/i.test(value) && !/township/i.test(value)) {
-      return "Chicago";
-    }
-  }
-
-  const first = candidates.find((v) => !/township/i.test(v));
-  return first || "Chicago";
-}
-
-function streetLine(address: NonNullable<NominatimResult["address"]>): string | null {
-  const number = (address.house_number || "").trim();
-  const road = (address.road || address.pedestrian || "").trim();
-  if (number && road) return `${number} ${road}`;
-  if (road) return road;
-  return null;
-}
-
-export function mapNominatimResults(
-  results: NominatimResult[],
-): AddressSuggestion[] {
-  const seen = new Set<string>();
+  const tokens = q.split(" ").filter(Boolean);
   const out: AddressSuggestion[] = [];
 
-  for (const result of results) {
-    const address = result.address;
-    if (!address) continue;
-    if (
-      address.country_code &&
-      address.country_code.toLowerCase() !== "us"
-    ) {
-      continue;
-    }
-
-    const addressLine1 = streetLine(address);
-    const zip = (address.postcode || "").split(";")[0]?.trim() || "";
-    if (!addressLine1 || !zip) continue;
-
-    // Prefer Illinois / Chicago metro for Loksy's service area.
-    const state = normalizeState(address.state);
-    if (state !== "IL") continue;
-
-    const city = normalizeCity(address);
-    const id = String(result.place_id || `${addressLine1}-${zip}`);
-    const key = `${addressLine1}|${zip}`.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
+  for (const row of CHICAGO_ADDRESSES) {
+    const hay = normalize(
+      `${row.addressLine1} ${row.city} ${row.state} ${row.zip}`,
+    );
+    if (!tokens.every((token) => hay.includes(token))) continue;
 
     out.push({
-      id,
-      label: `${addressLine1}, ${city}, ${state} ${zip}`,
-      addressLine1,
-      city,
-      state,
-      zip,
+      id: `${row.addressLine1}-${row.zip}`,
+      label: `${row.addressLine1}, ${row.city}, ${row.state} ${row.zip}`,
+      ...row,
     });
+    if (out.length >= 6) break;
   }
 
   return out;
-}
-
-/** Bias free-text queries toward Chicago without duplicating the city. */
-export function chicagoBiasedQuery(raw: string): string {
-  const q = raw.trim();
-  if (!q) return "";
-  if (/chicago/i.test(q) || /,\s*il\b/i.test(q)) return q;
-  return `${q}, Chicago, IL`;
 }
