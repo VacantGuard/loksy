@@ -1,10 +1,69 @@
 import { NextResponse } from "next/server";
+import {
+  findOwnerByStripeCustomerId,
+  findOwnerByStripeSubscriptionId,
+  getLivePricing,
+  recordMembershipCycle,
+  setOwnerMembership,
+} from "@/lib/db";
 import { getPaymentsConfig } from "@/lib/integrations/config";
 
+type StripeObject = {
+  id?: string;
+  object?: string;
+  customer?: string | { id?: string };
+  subscription?: string | { id?: string };
+  client_reference_id?: string;
+  metadata?: Record<string, string>;
+  mode?: string;
+  cancel_at_period_end?: boolean;
+  status?: string;
+  amount_paid?: number;
+  billing_reason?: string;
+};
+
+type StripeEvent = {
+  id?: string;
+  type?: string;
+  data?: { object?: StripeObject };
+};
+
+function customerId(value: StripeObject["customer"]): string | undefined {
+  if (!value) return undefined;
+  return typeof value === "string" ? value : value.id;
+}
+
+function subscriptionId(
+  value: StripeObject["subscription"],
+): string | undefined {
+  if (!value) return undefined;
+  return typeof value === "string" ? value : value.id;
+}
+
+async function resolveOwnerId(obj: StripeObject): Promise<string | null> {
+  const fromMeta = obj.metadata?.ownerId || obj.client_reference_id;
+  if (fromMeta) return fromMeta;
+
+  const subId = obj.id?.startsWith("sub_")
+    ? obj.id
+    : subscriptionId(obj.subscription);
+  if (subId) {
+    const bySub = await findOwnerByStripeSubscriptionId(subId);
+    if (bySub) return bySub.id;
+  }
+
+  const cust = customerId(obj.customer);
+  if (cust) {
+    const byCustomer = await findOwnerByStripeCustomerId(cust);
+    if (byCustomer) return byCustomer.id;
+  }
+
+  return null;
+}
+
 /**
- * Stripe webhook endpoint.
- * Full signature verification needs STRIPE_WEBHOOK_SECRET + raw body handling.
- * Until connected, acknowledges and logs for local plumbing checks.
+ * Stripe webhook — keeps membershipActive in sync for monthly subscriptions.
+ * Full signature verification can be added with the Stripe SDK + STRIPE_WEBHOOK_SECRET.
  */
 export async function POST(request: Request) {
   const config = getPaymentsConfig();
@@ -18,17 +77,107 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true, mode: "sample" });
   }
 
-  // Live verification can be added with stripe.webhooks.constructEvent once
-  // the stripe SDK is introduced. For now accept and log event type if JSON.
+  let event: StripeEvent;
   try {
-    const event = JSON.parse(payload) as { type?: string; id?: string };
-    console.info("[loksy:stripe:webhook]", {
-      id: event.id,
-      type: event.type,
-    });
+    event = JSON.parse(payload) as StripeEvent;
   } catch {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
 
-  return NextResponse.json({ received: true, mode: "live-unverified" });
+  console.info("[loksy:stripe:webhook]", {
+    id: event.id,
+    type: event.type,
+  });
+
+  const obj = event.data?.object;
+  if (!obj) {
+    return NextResponse.json({ received: true, mode: "live" });
+  }
+
+  try {
+    if (
+      event.type === "checkout.session.completed" &&
+      (obj.metadata?.checkoutKind === "membership" || obj.mode === "subscription")
+    ) {
+      const ownerId = await resolveOwnerId(obj);
+      const subId = subscriptionId(obj.subscription);
+      const custId = customerId(obj.customer);
+      if (ownerId) {
+        await setOwnerMembership(ownerId, true, {
+          stripeCustomerId: custId ?? null,
+          stripeSubscriptionId: subId ?? null,
+          cancelAtPeriodEnd: false,
+        });
+        if (obj.metadata?.checkoutKind === "membership") {
+          const pricing = await getLivePricing();
+          await recordMembershipCycle({
+            ownerId,
+            amount: pricing.subscriptionAmount,
+            description: `${pricing.subscriptionLabel} · subscribe`,
+            method: "stripe",
+            externalId: obj.id,
+            status: "succeeded",
+          });
+        }
+      }
+    }
+
+    if (event.type === "customer.subscription.updated") {
+      const ownerId = await resolveOwnerId(obj);
+      if (ownerId && obj.id) {
+        const active =
+          obj.status === "active" ||
+          obj.status === "trialing" ||
+          obj.status === "past_due";
+        await setOwnerMembership(ownerId, active, {
+          stripeSubscriptionId: obj.id,
+          cancelAtPeriodEnd: Boolean(obj.cancel_at_period_end),
+          stripeCustomerId: customerId(obj.customer) ?? null,
+        });
+      }
+    }
+
+    if (event.type === "customer.subscription.deleted") {
+      const ownerId = await resolveOwnerId(obj);
+      if (ownerId) {
+        await setOwnerMembership(ownerId, false, {
+          stripeSubscriptionId: null,
+          cancelAtPeriodEnd: false,
+        });
+      }
+    }
+
+    if (
+      event.type === "invoice.paid" &&
+      (obj.billing_reason === "subscription_cycle" ||
+        obj.billing_reason === "subscription_create")
+    ) {
+      const ownerId = await resolveOwnerId(obj);
+      if (ownerId) {
+        const pricing = await getLivePricing();
+        const cents = typeof obj.amount_paid === "number" ? obj.amount_paid : null;
+        await recordMembershipCycle({
+          ownerId,
+          amount:
+            cents !== null
+              ? Math.round(cents) / 100
+              : pricing.subscriptionAmount,
+          description: `${pricing.subscriptionLabel} · ${obj.billing_reason}`,
+          method: "stripe",
+          externalId: obj.id,
+          status: "succeeded",
+        });
+        await setOwnerMembership(ownerId, true, {
+          stripeSubscriptionId: subscriptionId(obj.subscription) ?? undefined,
+          stripeCustomerId: customerId(obj.customer) ?? undefined,
+          cancelAtPeriodEnd: false,
+        });
+      }
+    }
+  } catch (err) {
+    console.error("[loksy:stripe:webhook:handler]", err);
+    return NextResponse.json({ error: "Handler failed" }, { status: 500 });
+  }
+
+  return NextResponse.json({ received: true, mode: "live" });
 }

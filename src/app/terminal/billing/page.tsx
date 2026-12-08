@@ -3,8 +3,8 @@ import { requireOwner } from "@/lib/auth";
 import {
   getLivePricing,
   getLockbox,
+  getOwnerMembership,
   listLockboxes,
-  ownerHasMembership,
 } from "@/lib/db";
 import {
   convertLockTotal,
@@ -14,6 +14,7 @@ import {
 } from "@/lib/pricing";
 import { getPaymentsConfig } from "@/lib/integrations/config";
 import { BillingCheckout } from "@/components/billing-checkout";
+import { MembershipManage } from "@/components/membership-manage";
 
 export const metadata = {
   title: "Billing",
@@ -32,6 +33,7 @@ export default async function BillingPage({
     purchase?: string;
     box?: string;
     fee?: string;
+    membership?: string;
   }>;
 }) {
   const owner = await requireOwner();
@@ -39,10 +41,11 @@ export default async function BillingPage({
   const boxes = await listLockboxes(owner.id);
   const boxCount = boxes.length;
   const payments = getPaymentsConfig();
-  const [hasMembership, pricing] = await Promise.all([
-    ownerHasMembership(owner.id),
+  const [membership, pricing] = await Promise.all([
+    getOwnerMembership(owner.id),
     getLivePricing(),
   ]);
+  const hasMembership = membership.active;
 
   const checkoutKind: CheckoutKind | null =
     params.purchase === "additional"
@@ -85,9 +88,13 @@ export default async function BillingPage({
       <p className="mt-4 text-sm text-steel">
         You currently own{" "}
         <strong className="font-display text-lg text-ink">{boxCount}</strong>{" "}
-        virtual lock{boxCount === 1 ? "" : "s"}. Membership:{" "}
+        virtual lock{boxCount === 1 ? "" : "s"}.         Membership:{" "}
         <strong className="text-ink">
-          {hasMembership ? "active" : "not active"}
+          {membership.active
+            ? membership.cancelAtPeriodEnd
+              ? "active (cancels at period end)"
+              : "active · auto-renews"
+            : "not subscribed"}
         </strong>
         .
       </p>
@@ -158,6 +165,25 @@ export default async function BillingPage({
           Checkout canceled — your lock stays on the account; you can pay anytime.
         </p>
       ) : null}
+      {params.membership === "subscribed" ? (
+        <p className="mt-4 rounded-md border border-ok/20 bg-ok/10 px-3 py-2 text-sm text-ok">
+          Membership subscribed — Stripe will auto-charge monthly
+          {params.checkout === "sample" ? " (sample mode, no live charge)" : ""}.
+        </p>
+      ) : null}
+      {params.membership === "canceled" ? (
+        <p className="mt-4 rounded-md border border-steel/15 bg-mist/40 px-3 py-2 text-sm text-steel">
+          Membership checkout canceled — you can subscribe anytime.
+        </p>
+      ) : null}
+
+      <MembershipManage
+        active={membership.active}
+        cancelAtPeriodEnd={membership.cancelAtPeriodEnd}
+        amount={pricing.subscriptionAmount}
+        period={pricing.subscriptionPeriod}
+        paymentsConfigured={payments.configured}
+      />
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <div className="border border-steel/10 bg-loksy-white p-5">

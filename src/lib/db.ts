@@ -385,15 +385,117 @@ export async function ownerHasMembership(ownerId: string): Promise<boolean> {
   );
 }
 
+export type OwnerMembership = {
+  active: boolean;
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+  cancelAtPeriodEnd: boolean;
+};
+
+export async function getOwnerMembership(
+  ownerId: string,
+): Promise<OwnerMembership> {
+  const store = await getStore();
+  const user = store.users.find((u) => u.id === ownerId);
+  const active = user?.membershipActive
+    ? true
+    : store.orders.some(
+        (o) =>
+          o.ownerId === ownerId &&
+          o.kind === "subscription" &&
+          o.status === "fulfilled",
+      );
+  return {
+    active: Boolean(active),
+    stripeCustomerId: user?.stripeCustomerId,
+    stripeSubscriptionId: user?.stripeSubscriptionId,
+    cancelAtPeriodEnd: Boolean(user?.membershipCancelAtPeriodEnd),
+  };
+}
+
 export async function setOwnerMembership(
   ownerId: string,
   active: boolean,
+  extras?: {
+    stripeCustomerId?: string | null;
+    stripeSubscriptionId?: string | null;
+    cancelAtPeriodEnd?: boolean;
+  },
 ): Promise<void> {
   const store = await getStore();
   const user = store.users.find((u) => u.id === ownerId);
   if (!user || user.role !== "owner") return;
   user.membershipActive = active;
+  if (extras?.stripeCustomerId !== undefined) {
+    user.stripeCustomerId = extras.stripeCustomerId || undefined;
+  }
+  if (extras?.stripeSubscriptionId !== undefined) {
+    user.stripeSubscriptionId = extras.stripeSubscriptionId || undefined;
+  }
+  if (extras?.cancelAtPeriodEnd !== undefined) {
+    user.membershipCancelAtPeriodEnd = extras.cancelAtPeriodEnd;
+  }
+  if (!active) {
+    user.membershipCancelAtPeriodEnd = false;
+    if (extras?.stripeSubscriptionId === undefined) {
+      user.stripeSubscriptionId = undefined;
+    }
+  }
   await saveStore(store);
+}
+
+export async function findOwnerByStripeCustomerId(
+  customerId: string,
+): Promise<User | null> {
+  const store = await getStore();
+  return store.users.find((u) => u.stripeCustomerId === customerId) ?? null;
+}
+
+export async function findOwnerByStripeSubscriptionId(
+  subscriptionId: string,
+): Promise<User | null> {
+  const store = await getStore();
+  return (
+    store.users.find((u) => u.stripeSubscriptionId === subscriptionId) ?? null
+  );
+}
+
+export async function recordMembershipCycle(input: {
+  ownerId: string;
+  amount: number;
+  description: string;
+  method: Payment["method"];
+  externalId?: string;
+  status?: Payment["status"];
+}): Promise<{ order: Order; payment: Payment }> {
+  const store = await getStore();
+  const now = new Date().toISOString();
+  const order: Order = {
+    id: randomUUID(),
+    ownerId: input.ownerId,
+    kind: "subscription",
+    description: input.description,
+    amount: input.amount,
+    currency: PRICING.currency,
+    status: input.status === "succeeded" || !input.status ? "fulfilled" : "open",
+    createdAt: now,
+  };
+  const payment: Payment = {
+    id: randomUUID(),
+    ownerId: input.ownerId,
+    orderId: order.id,
+    amount: input.amount,
+    currency: PRICING.currency,
+    status: input.status ?? "succeeded",
+    method: input.method,
+    externalId: input.externalId,
+    description: input.description,
+    createdAt: now,
+  };
+  store.orders.push(order);
+  store.payments.push(payment);
+  await saveStore(store);
+  return { order, payment };
 }
 
 export async function listLockboxes(ownerId: string): Promise<Lockbox[]> {

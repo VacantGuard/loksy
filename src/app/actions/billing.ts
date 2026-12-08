@@ -5,10 +5,17 @@ import { redirect } from "next/navigation";
 import { requireOwnerForAction } from "@/lib/auth";
 import {
   getLivePricing,
+  getOwnerMembership,
   ownerHasMembership,
   recordCheckoutPayment,
+  recordMembershipCycle,
   setOwnerMembership,
 } from "@/lib/db";
+import {
+  cancelMembershipSubscription,
+  createMembershipCheckoutSession,
+  resumeMembershipSubscription,
+} from "@/lib/integrations/membership";
 import { createOwnerCheckoutSession } from "@/lib/integrations/payments";
 import {
   convertLockTotal,
@@ -19,6 +26,7 @@ import {
 export type BillingActionState = {
   error?: string;
   sample?: boolean;
+  ok?: string;
 };
 
 function parseCheckoutKind(raw: string): CheckoutKind {
@@ -94,8 +102,109 @@ export async function startCheckout(
   });
 
   if (kind === "activation" && result.mode === "sample") {
-    await setOwnerMembership(owner.id, true);
+    await setOwnerMembership(owner.id, true, {
+      stripeSubscriptionId: `sample-sub-${owner.id}`,
+      cancelAtPeriodEnd: false,
+    });
   }
 
   redirect(result.url);
+}
+
+function requestOrigin(headerList: Headers): string {
+  const host = headerList.get("x-forwarded-host") || headerList.get("host");
+  const proto = headerList.get("x-forwarded-proto") || "http";
+  return host ? `${proto}://${host}` : "http://localhost:3000";
+}
+
+/** Start (or resume) monthly membership — Stripe Subscription Checkout. */
+export async function startMembershipSubscribe(
+  _prev: BillingActionState,
+  _formData: FormData,
+): Promise<BillingActionState> {
+  const owner = await requireOwnerForAction();
+  const membership = await getOwnerMembership(owner.id);
+  if (membership.active && !membership.cancelAtPeriodEnd) {
+    return { error: "Membership is already active." };
+  }
+
+  if (membership.active && membership.cancelAtPeriodEnd) {
+    const resumed = await resumeMembershipSubscription({
+      subscriptionId: membership.stripeSubscriptionId,
+    });
+    if (!resumed.ok) {
+      return { error: resumed.error };
+    }
+    await setOwnerMembership(owner.id, true, {
+      stripeSubscriptionId: membership.stripeSubscriptionId ?? null,
+      cancelAtPeriodEnd: false,
+    });
+    return { ok: "Membership auto-renew is back on." };
+  }
+
+  const origin = requestOrigin(await headers());
+  const pricing = await getLivePricing();
+  const result = await createMembershipCheckoutSession({
+    ownerEmail: owner.email,
+    ownerId: owner.id,
+    successUrl: `${origin}/terminal/billing?membership=subscribed`,
+    cancelUrl: `${origin}/terminal/billing?membership=canceled`,
+  });
+
+  if (!result.ok) {
+    return { error: result.error };
+  }
+
+  if (result.mode === "sample") {
+    await setOwnerMembership(owner.id, true, {
+      stripeSubscriptionId: result.id,
+      cancelAtPeriodEnd: false,
+    });
+    await recordMembershipCycle({
+      ownerId: owner.id,
+      amount: pricing.subscriptionAmount,
+      description: `${pricing.subscriptionLabel} · sample subscribe`,
+      method: "sample",
+      externalId: result.id,
+      status: "succeeded",
+    });
+  }
+
+  redirect(result.url);
+}
+
+/** Cancel monthly membership (Stripe cancel-at-period-end, or immediate in sample). */
+export async function cancelMembership(
+  _prev: BillingActionState,
+  _formData: FormData,
+): Promise<BillingActionState> {
+  const owner = await requireOwnerForAction();
+  const membership = await getOwnerMembership(owner.id);
+  if (!membership.active) {
+    return { error: "No active membership to cancel." };
+  }
+
+  const result = await cancelMembershipSubscription({
+    subscriptionId: membership.stripeSubscriptionId,
+  });
+
+  if (!result.ok) {
+    return { error: result.error };
+  }
+
+  if (result.cancelAtPeriodEnd) {
+    await setOwnerMembership(owner.id, true, {
+      stripeSubscriptionId: membership.stripeSubscriptionId ?? null,
+      cancelAtPeriodEnd: true,
+    });
+    return {
+      ok: "Membership will end after the current billing period. You keep benefits until then.",
+    };
+  }
+
+  await setOwnerMembership(owner.id, false, {
+    stripeSubscriptionId: null,
+    cancelAtPeriodEnd: false,
+  });
+  return { ok: "Membership canceled. Monthly charges have stopped." };
 }
