@@ -21,44 +21,38 @@ const SIZES = {
   hero: { box: "h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32", px: 128 },
 } as const;
 
-function WordmarkMark({ onDark = false }: { onDark?: boolean }) {
+function WordmarkMark({
+  onDark = false,
+  priority = false,
+}: {
+  onDark?: boolean;
+  priority?: boolean;
+}) {
   const ink = onDark ? "#ffffff" : "#0a1128";
   const accent = "#ff6b00";
+  const src = onDark ? "/brand/loksy-logo-light.png" : "/brand/loksy-logo.png";
+
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <svg
-        viewBox="0 0 36 44"
-        className="h-8 w-7 sm:h-9 sm:w-8"
-        aria-hidden
-      >
-        <path
-          d="M10 18.5V13a8 8 0 0 1 16 0v5.5"
-          fill="none"
-          stroke={ink}
-          strokeWidth="3.2"
-          strokeLinecap="round"
+    <span className="inline-flex items-center gap-2.5 overflow-visible">
+      <span className="relative h-11 w-11 shrink-0 sm:h-12 sm:w-12">
+        <Image
+          src={src}
+          alt=""
+          width={48}
+          height={48}
+          className="h-full w-full object-contain"
+          priority={priority}
         />
-        <rect
-          x="5"
-          y="18"
-          width="26"
-          height="22"
-          rx="5"
-          fill="none"
-          stroke={ink}
-          strokeWidth="3.2"
-        />
-        <circle cx="18" cy="29" r="2.6" fill={accent} />
-      </svg>
+      </span>
       <span
-        className="text-[1.35rem] font-extrabold tracking-tight sm:text-[1.5rem]"
+        className="text-[1.35rem] font-extrabold leading-none tracking-tight sm:text-[1.5rem]"
         style={{ color: ink }}
       >
         L
-        <span className="relative inline-block">
+        <span className="relative inline-block px-[0.02em]">
           o
           <span
-            className="absolute left-1/2 top-[42%] h-[0.28em] w-[0.28em] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            className="absolute left-1/2 top-1/2 h-[0.32em] w-[0.32em] -translate-x-1/2 -translate-y-1/2 rounded-full"
             style={{ background: accent }}
             aria-hidden
           />
@@ -80,12 +74,12 @@ export function BrandLogo({
   const dims = SIZES[size];
   const src = onDark ? "/brand/loksy-logo-light.png" : "/brand/loksy-logo.png";
   const mark = wordmark ? (
-    <span className={className}>
-      <WordmarkMark onDark={onDark} />
+    <span className={`overflow-visible ${className}`}>
+      <WordmarkMark onDark={onDark} priority={priority} />
     </span>
   ) : (
     <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${dims.box} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center ${dims.box} ${className}`}
     >
       <Image
         src={src}
@@ -103,7 +97,7 @@ export function BrandLogo({
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-2"
+      className="inline-flex items-center gap-2 overflow-visible"
       aria-label="Loksy home"
     >
       {mark}
