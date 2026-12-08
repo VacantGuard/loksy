@@ -2,7 +2,7 @@ import "server-only";
 
 import { promises as fs } from "fs";
 import path from "path";
-import { randomUUID } from "crypto";
+import { createHash, randomBytes, randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
 import { cacheTag } from "next/cache";
 import {
@@ -16,6 +16,7 @@ import type {
   Lockbox,
   LockboxPhoto,
   Order,
+  PasswordResetToken,
   Payment,
   PricingSettings,
   StoreData,
@@ -41,6 +42,7 @@ function emptyStore(): StoreData {
     installRequests: [],
     orders: [],
     payments: [],
+    passwordResetTokens: [],
   };
 }
 
@@ -254,6 +256,7 @@ function normalizeStore(raw: StoreData): StoreData {
     supportRequests: raw.supportRequests ?? [],
     orders: raw.orders ?? [],
     payments: raw.payments ?? [],
+    passwordResetTokens: raw.passwordResetTokens ?? [],
     settings: raw.settings ?? {},
   };
 }
@@ -1068,6 +1071,65 @@ export async function verifyPassword(
   password: string,
 ): Promise<boolean> {
   return bcrypt.compare(password, user.passwordHash);
+}
+
+function hashResetToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+/**
+ * Create a one-time reset token for an existing account.
+ * Returns null when the email is unknown (caller should still show a generic success).
+ */
+export async function createPasswordResetToken(
+  email: string,
+): Promise<{ user: User; token: string } | null> {
+  const store = await getStore();
+  const user =
+    store.users.find((u) => u.email.toLowerCase() === email.toLowerCase()) ??
+    null;
+  if (!user) return null;
+
+  const now = Date.now();
+  const tokens = (store.passwordResetTokens ?? []).filter(
+    (t) => t.userId !== user.id && new Date(t.expiresAt).getTime() > now,
+  );
+  const token = randomBytes(32).toString("hex");
+  const row: PasswordResetToken = {
+    id: randomUUID(),
+    userId: user.id,
+    tokenHash: hashResetToken(token),
+    expiresAt: new Date(now + 60 * 60 * 1000).toISOString(),
+    createdAt: new Date(now).toISOString(),
+  };
+  store.passwordResetTokens = [...tokens, row];
+  await saveStore(store);
+  return { user, token };
+}
+
+export async function resetPasswordWithToken(
+  token: string,
+  password: string,
+): Promise<{ ok: true } | { ok: false; reason: "invalid" | "weak" }> {
+  if (password.length < 8) return { ok: false, reason: "weak" };
+
+  const store = await getStore();
+  const now = Date.now();
+  const tokenHash = hashResetToken(token);
+  const tokens = store.passwordResetTokens ?? [];
+  const match = tokens.find(
+    (t) =>
+      t.tokenHash === tokenHash && new Date(t.expiresAt).getTime() > now,
+  );
+  if (!match) return { ok: false, reason: "invalid" };
+
+  const user = store.users.find((u) => u.id === match.userId);
+  if (!user) return { ok: false, reason: "invalid" };
+
+  user.passwordHash = await bcrypt.hash(password, 10);
+  store.passwordResetTokens = tokens.filter((t) => t.userId !== user.id);
+  await saveStore(store);
+  return { ok: true };
 }
 
 export async function listAllLockboxes(): Promise<Lockbox[]> {

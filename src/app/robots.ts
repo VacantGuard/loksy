@@ -8,7 +8,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/login", "/signup", "/llms.txt", "/how/"],
+        allow: [
+          "/",
+          "/login",
+          "/signup",
+          "/forgot-password",
+          "/reset-password",
+          "/llms.txt",
+          "/how/",
+        ],
         disallow: ["/terminal", "/admin", "/api/", "/.data"],
       },
       // Explicitly welcome common AI / research crawlers to public pages
