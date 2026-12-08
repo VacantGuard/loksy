@@ -31,7 +31,23 @@ declare global {
   var __loksyStore: StoreData | undefined;
 }
 
+function emptyStore(): StoreData {
+  return {
+    users: [],
+    lockboxes: [],
+    supportRequests: [],
+    installRequests: [],
+    orders: [],
+    payments: [],
+  };
+}
+
 async function seedStore(): Promise<StoreData> {
+  // Never ship known demo passwords into production data.
+  if (process.env.NODE_ENV === "production") {
+    return emptyStore();
+  }
+
   const passwordHash = await bcrypt.hash("demo1234", 10);
   const ownerId = randomUUID();
   const now = new Date().toISOString();

@@ -302,9 +302,11 @@ export async function deleteLockboxInstallPhoto(
 
 export async function setInstallStatus(
   requestId: string,
-  status: "scheduled" | "completed" | "canceled",
+  status: "scheduled" | "canceled",
 ): Promise<void> {
   const owner = await requireOwnerForAction();
+  // Owners may cancel (or keep scheduled). Completing installs / fulfilling
+  // orders is admin-only so unpaid fees cannot be bypassed.
   await updateInstallRequestStatus(owner.id, requestId, status);
   revalidateOwnerAdminSurfaces();
 }

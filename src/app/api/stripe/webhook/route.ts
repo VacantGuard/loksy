@@ -7,6 +7,7 @@ import {
   setOwnerMembership,
 } from "@/lib/db";
 import { getPaymentsConfig } from "@/lib/integrations/config";
+import { verifyStripeWebhookSignature } from "@/lib/stripe-webhook";
 
 type StripeObject = {
   id?: string;
@@ -61,10 +62,7 @@ async function resolveOwnerId(obj: StripeObject): Promise<string | null> {
   return null;
 }
 
-/**
- * Stripe webhook — keeps membershipActive in sync for monthly subscriptions.
- * Full signature verification can be added with the Stripe SDK + STRIPE_WEBHOOK_SECRET.
- */
+/** Stripe webhook — membership sync. Live mode requires a valid Stripe-Signature. */
 export async function POST(request: Request) {
   const config = getPaymentsConfig();
   const payload = await request.text();
@@ -75,6 +73,17 @@ export async function POST(request: Request) {
       note: "STRIPE_WEBHOOK_SECRET not set — acknowledging only",
     });
     return NextResponse.json({ received: true, mode: "sample" });
+  }
+
+  const signatureHeader = request.headers.get("stripe-signature");
+  if (
+    !verifyStripeWebhookSignature({
+      payload,
+      signatureHeader,
+      secret: config.webhookSecret,
+    })
+  ) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
   let event: StripeEvent;

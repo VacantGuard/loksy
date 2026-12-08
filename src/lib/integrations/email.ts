@@ -16,11 +16,12 @@ export async function sendEmail(input: {
   const config = getEmailConfig();
   if (!config.configured) {
     const id = `sample-email-${Date.now()}`;
+    // Do not log body — may include access codes.
     console.info("[loksy:email:sample]", {
       id,
       to: input.to,
       subject: input.subject,
-      text: input.text,
+      bytes: input.text.length,
     });
     return { ok: true, mode: "sample", id };
   }

@@ -32,14 +32,6 @@ export function LoginForm() {
         {pending ? "Signing in…" : "Sign in"}
       </button>
       <p className="text-sm text-fog">
-        Owner demo: <code className="text-steel">owner@loksy.demo</code> /{" "}
-        <code className="text-steel">demo1234</code>
-      </p>
-      <p className="text-sm text-fog">
-        Admin demo: <code className="text-steel">admin@loksy.demo</code> /{" "}
-        <code className="text-steel">demo1234</code>
-      </p>
-      <p className="text-sm text-fog">
         New here?{" "}
         <Link href="/signup" className="font-semibold text-lake hover:text-lake-deep">
           Create owner account
