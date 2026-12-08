@@ -25,6 +25,7 @@ export async function POST(request: Request) {
   const name = String(form.get("name") || "").trim();
   const email = String(form.get("email") || "").trim();
   const password = String(form.get("password") || "");
+  const acceptTerms = String(form.get("acceptTerms") || "") === "1";
 
   const intentDate = String(form.get("intentDate") || "").trim();
   const intentWindow = String(form.get("intentWindow") || "").trim();
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
   if (intentZip) intentParams.set("zip", intentZip);
   if (intentState) intentParams.set("state", intentState);
 
-  if (!name || !email || password.length < 8) {
+  if (!name || !email || password.length < 8 || !acceptTerms) {
     return signupErrorRedirect(request, "invalid", intentParams);
   }
 

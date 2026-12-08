@@ -276,6 +276,9 @@ export default async function HomePage() {
             <a href="/#faq" className="hover:text-brass-soft">
               FAQ
             </a>
+            <Link href="/terms" className="hover:text-brass-soft">
+              Terms
+            </Link>
             <Link href="/llms.txt" className="hover:text-brass-soft">
               llms.txt
             </Link>

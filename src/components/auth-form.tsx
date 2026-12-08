@@ -91,6 +91,27 @@ export function SignupForm({
           autoComplete="new-password"
         />
       </label>
+      <label className="flex items-start gap-2.5 text-sm text-steel">
+        <input
+          type="checkbox"
+          name="acceptTerms"
+          value="1"
+          required
+          className="mt-1 h-4 w-4 shrink-0 rounded border-steel/30 text-lake focus:ring-lake"
+        />
+        <span>
+          I agree to the{" "}
+          <Link
+            href="/terms"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-lake hover:text-lake-deep"
+          >
+            Terms and Conditions
+          </Link>
+          .
+        </span>
+      </label>
       {state.error ? (
         <p className="text-sm text-danger" role="alert">
           {state.error}
