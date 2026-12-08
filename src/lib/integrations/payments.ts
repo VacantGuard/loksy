@@ -22,19 +22,23 @@ export async function createOwnerCheckoutSession(input: {
   kind?: CheckoutKind;
   lockboxId?: string;
   hasMembership?: boolean;
+  /** Activation only: include first-month membership in this checkout. */
+  includeMembership?: boolean;
 }): Promise<CheckoutResult> {
   const kind = input.kind || "activation";
   const config = getPaymentsConfig();
   const pricing = await getLivePricing();
   const lockTotal = newLockTotal(pricing);
   const hasMembership = Boolean(input.hasMembership);
+  const includeMembership =
+    kind === "activation" && !hasMembership && Boolean(input.includeMembership);
   const convertTotal = convertLockTotal(hasMembership, pricing);
   const amount =
     kind === "convert"
       ? convertTotal
       : kind === "additional"
         ? lockTotal
-        : lockTotal + pricing.subscriptionAmount;
+        : lockTotal + (includeMembership ? pricing.subscriptionAmount : 0);
   const productName =
     kind === "convert"
       ? hasMembership
@@ -42,7 +46,9 @@ export async function createOwnerCheckoutSession(input: {
         : `${pricing.conversionFeeLabel} + ${pricing.installFeeLabel}`
       : kind === "additional"
         ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`
-        : `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + first month`;
+        : includeMembership
+          ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + first month`
+          : `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`;
 
   if (!config.configured) {
     // Never fulfill unpaid checkout in production — require Stripe.
@@ -60,6 +66,7 @@ export async function createOwnerCheckoutSession(input: {
       kind,
       amount,
       hasMembership,
+      includeMembership,
       lockboxId: input.lockboxId,
     });
     return {
@@ -79,6 +86,10 @@ export async function createOwnerCheckoutSession(input: {
     params.set("metadata[ownerId]", input.ownerId);
     params.set("metadata[source]", "loksy-owner-billing");
     params.set("metadata[checkoutKind]", kind);
+    params.set(
+      "metadata[includeMembership]",
+      includeMembership ? "1" : "0",
+    );
     if (input.lockboxId) {
       params.set("metadata[lockboxId]", input.lockboxId);
     }
@@ -129,7 +140,11 @@ export async function createOwnerCheckoutSession(input: {
         "line_items[1][price_data][unit_amount]",
         String(pricing.installFeeAmount * 100),
       );
-    } else if (config.flatFeePriceId && config.subscriptionPriceId) {
+    } else if (
+      includeMembership &&
+      config.flatFeePriceId &&
+      config.subscriptionPriceId
+    ) {
       const flat = await resolveStripePriceId(
         config.secretKey,
         config.flatFeePriceId,
@@ -154,6 +169,29 @@ export async function createOwnerCheckoutSession(input: {
       params.set("mode", "payment");
       params.set("line_items[0][price]", flat.priceId);
       params.set("line_items[0][quantity]", "1");
+    } else if (includeMembership) {
+      params.set("mode", "subscription");
+      params.set("line_items[0][quantity]", "1");
+      params.set("line_items[0][price_data][currency]", "usd");
+      params.set(
+        "line_items[0][price_data][product_data][name]",
+        `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`,
+      );
+      params.set(
+        "line_items[0][price_data][unit_amount]",
+        String(lockTotal * 100),
+      );
+      params.set("line_items[1][quantity]", "1");
+      params.set("line_items[1][price_data][currency]", "usd");
+      params.set(
+        "line_items[1][price_data][product_data][name]",
+        pricing.subscriptionLabel,
+      );
+      params.set(
+        "line_items[1][price_data][unit_amount]",
+        String(pricing.subscriptionAmount * 100),
+      );
+      params.set("line_items[1][price_data][recurring][interval]", "month");
     } else {
       params.set("mode", "payment");
       params.set("line_items[0][quantity]", "1");

@@ -98,7 +98,7 @@ export default async function BillingPage({
             ? hasMembership
               ? `Pay ${formatMoney(pricing.conversionFeeAmount)} to convert your lockbox — membership covers install.`
               : `Pay ${formatMoney(pricing.conversionFeeAmount)} conversion + ${formatMoney(pricing.installFeeAmount)} install (${formatMoney(dueNow)}). Membership would drop this to ${formatMoney(pricing.conversionFeeAmount)}.`
-            : `Your lock is reserved — pay ${formatMoney(pricing.lockboxAmount)} for the lockbox (market value) plus ${formatMoney(pricing.installFeeAmount)} install (${formatMoney(dueNow)} total).`
+            : `Your lock is reserved — pay ${formatMoney(pricing.lockboxAmount)} for the lockbox (market value) plus ${formatMoney(pricing.installFeeAmount)} install (${formatMoney(dueNow)}). Membership is optional at checkout.`
           : `New locks: ${formatMoney(newLockTotal(pricing))}. Convert your own lockbox: ${formatMoney(pricing.conversionFeeAmount)} with membership, or ${formatMoney(convertLockTotal(false, pricing))} without.`}
       </p>
 
@@ -259,6 +259,8 @@ export default async function BillingPage({
           installFeeAmount: pricing.installFeeAmount,
           conversionFeeAmount: pricing.conversionFeeAmount,
           subscriptionAmount: pricing.subscriptionAmount,
+          subscriptionPeriod: pricing.subscriptionPeriod,
+          subscriptionLabel: pricing.subscriptionLabel,
         }}
       />
 
