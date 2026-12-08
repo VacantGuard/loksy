@@ -173,3 +173,32 @@ export async function notifyOwnerSupportStatus(input: {
     ].join("\n"),
   });
 }
+
+export async function notifyVirtualKeyIssued(input: {
+  recipientEmail: string;
+  recipientName: string;
+  lockLabel: string;
+  address: string;
+  code: string;
+  ownerName: string;
+  notes?: string;
+}) {
+  return sendEmail({
+    to: input.recipientEmail,
+    subject: `Loksy access code · ${input.lockLabel}`,
+    text: [
+      `Hi ${input.recipientName},`,
+      "",
+      `${input.ownerName} issued you a Loksy virtual key.`,
+      `Lock: ${input.lockLabel}`,
+      `Address: ${input.address}`,
+      `Access code: ${input.code}`,
+      input.notes ? `Notes: ${input.notes}` : null,
+      "",
+      "This code is for entry only — you do not get a Loksy login.",
+      "— Loksy",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  });
+}

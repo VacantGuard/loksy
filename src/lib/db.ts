@@ -85,7 +85,7 @@ async function seedStore(): Promise<StoreData> {
           {
             id: randomUUID(),
             name: "Jordan Rivera",
-            phone: "(312) 555-0142",
+            email: "jordan.rivera@example.com",
             code: "7731",
             notes: "Property manager",
             createdAt: now,
@@ -831,8 +831,7 @@ export async function addKeyHolder(
   lockboxId: string,
   input: {
     name: string;
-    phone?: string;
-    email?: string;
+    email: string;
     code: string;
     notes?: string;
   },
@@ -846,8 +845,7 @@ export async function addKeyHolder(
   box.keyHolders.push({
     id: randomUUID(),
     name: input.name.trim(),
-    phone: input.phone?.trim() || undefined,
-    email: input.email?.trim() || undefined,
+    email: input.email.trim().toLowerCase(),
     code: input.code.trim(),
     notes: input.notes?.trim() || undefined,
     createdAt: new Date().toISOString(),
