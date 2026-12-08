@@ -21,45 +21,45 @@ function signupErrorRedirect(
 }
 
 export async function POST(request: Request) {
-  const form = await request.formData();
-  const name = String(form.get("name") || "").trim();
-  const email = String(form.get("email") || "").trim();
-  const password = String(form.get("password") || "");
-  const acceptTerms = String(form.get("acceptTerms") || "") === "1";
-
-  const intentDate = String(form.get("intentDate") || "").trim();
-  const intentWindow = String(form.get("intentWindow") || "").trim();
-  const intentAddress = String(form.get("intentAddress") || "").trim();
-  const intentCity = String(form.get("intentCity") || "").trim();
-  const intentZip = String(form.get("intentZip") || "").trim();
-  const intentState = String(form.get("intentState") || "IL").trim();
-
   const intentParams = new URLSearchParams();
-  if (intentDate) intentParams.set("preferredDate", intentDate);
-  if (intentWindow) intentParams.set("preferredWindow", intentWindow);
-  if (intentAddress) intentParams.set("addressLine1", intentAddress);
-  if (intentCity) intentParams.set("city", intentCity);
-  if (intentZip) intentParams.set("zip", intentZip);
-  if (intentState) intentParams.set("state", intentState);
-
-  if (!name || !email || password.length < 8 || !acceptTerms) {
-    return signupErrorRedirect(request, "invalid", intentParams);
-  }
-
-  // Without Turso on Vercel, createUser only lives in one serverless instance —
-  // the next request can't find the owner and bounces to /login.
-  if (
-    process.env.VERCEL_ENV === "production" &&
-    !getTursoEnv().configured
-  ) {
-    console.error(
-      "[loksy:auth:signup] missing Turso env",
-      getTursoEnv().missing,
-    );
-    return signupErrorRedirect(request, "server", intentParams);
-  }
-
   try {
+    const form = await request.formData();
+    const name = String(form.get("name") || "").trim();
+    const email = String(form.get("email") || "").trim();
+    const password = String(form.get("password") || "");
+    const acceptTerms = String(form.get("acceptTerms") || "") === "1";
+
+    const intentDate = String(form.get("intentDate") || "").trim();
+    const intentWindow = String(form.get("intentWindow") || "").trim();
+    const intentAddress = String(form.get("intentAddress") || "").trim();
+    const intentCity = String(form.get("intentCity") || "").trim();
+    const intentZip = String(form.get("intentZip") || "").trim();
+    const intentState = String(form.get("intentState") || "IL").trim();
+
+    if (intentDate) intentParams.set("preferredDate", intentDate);
+    if (intentWindow) intentParams.set("preferredWindow", intentWindow);
+    if (intentAddress) intentParams.set("addressLine1", intentAddress);
+    if (intentCity) intentParams.set("city", intentCity);
+    if (intentZip) intentParams.set("zip", intentZip);
+    if (intentState) intentParams.set("state", intentState);
+
+    if (!name || !email || password.length < 8 || !acceptTerms) {
+      return signupErrorRedirect(request, "invalid", intentParams);
+    }
+
+    // Without Turso on Vercel, createUser only lives in one serverless instance —
+    // the next request can't find the owner and bounces to /login.
+    if (
+      process.env.VERCEL_ENV === "production" &&
+      !getTursoEnv().configured
+    ) {
+      console.error(
+        "[loksy:auth:signup] missing Turso env",
+        getTursoEnv().missing,
+      );
+      return signupErrorRedirect(request, "server", intentParams);
+    }
+
     const user = await createUser({ name, email, password });
 
     let dest = "/terminal";

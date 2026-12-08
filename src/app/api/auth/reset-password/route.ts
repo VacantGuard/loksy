@@ -13,22 +13,23 @@ function redirectWith(
 }
 
 export async function POST(request: Request) {
-  const form = await request.formData();
-  const token = String(form.get("token") || "").trim();
-  const password = String(form.get("password") || "");
-  const confirm = String(form.get("confirm") || "");
-
-  if (!token) {
-    return redirectWith(request, { error: "invalid" });
-  }
-  if (password.length < 8) {
-    return redirectWith(request, { error: "weak", token });
-  }
-  if (password !== confirm) {
-    return redirectWith(request, { error: "mismatch", token });
-  }
-
+  let token = "";
   try {
+    const form = await request.formData();
+    token = String(form.get("token") || "").trim();
+    const password = String(form.get("password") || "");
+    const confirm = String(form.get("confirm") || "");
+
+    if (!token) {
+      return redirectWith(request, { error: "invalid" });
+    }
+    if (password.length < 8) {
+      return redirectWith(request, { error: "weak", token });
+    }
+    if (password !== confirm) {
+      return redirectWith(request, { error: "mismatch", token });
+    }
+
     const result = await resetPasswordWithToken(token, password);
     if (!result.ok) {
       return redirectWith(request, {
