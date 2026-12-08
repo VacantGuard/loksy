@@ -44,14 +44,6 @@ export async function POST(request: Request) {
         text,
       });
 
-      if (result.ok && result.mode === "sample") {
-        // Local / sample mode: link is not delivered — log for operators.
-        console.info("[loksy:auth:reset-link:sample]", {
-          to: created.user.email,
-          resetUrl: resetUrl.toString(),
-        });
-      }
-
       if (!result.ok) {
         console.error("[loksy:auth:forgot-password:email]", result.error);
         return redirectWith(request, { error: "server", email });
