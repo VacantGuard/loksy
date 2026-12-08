@@ -116,10 +116,14 @@ export async function POST(request: Request) {
     if (event.type === "checkout.session.completed") {
       const ownerId = await resolveOwnerId(obj);
       const kind = obj.metadata?.checkoutKind;
-      const isMembership =
-        kind === "membership" || obj.mode === "subscription";
+      const includeMembership = obj.metadata?.includeMembership === "1";
+      const isMembershipOnly = kind === "membership";
+      const activatesMembership =
+        isMembershipOnly ||
+        includeMembership ||
+        (obj.mode === "subscription" && kind === "activation");
 
-      if (ownerId && isMembership) {
+      if (ownerId && activatesMembership) {
         const subId = subscriptionId(obj.subscription);
         const custId = customerId(obj.customer);
         await setOwnerMembership(ownerId, true, {
@@ -127,7 +131,7 @@ export async function POST(request: Request) {
           stripeSubscriptionId: subId ?? null,
           cancelAtPeriodEnd: false,
         });
-        if (kind === "membership") {
+        if (isMembershipOnly) {
           const pricing = await getLivePricing();
           await recordMembershipCycle({
             ownerId,
@@ -138,10 +142,17 @@ export async function POST(request: Request) {
             status: "succeeded",
           });
         }
-      } else if (
+      }
+
+      // Record lock/install (or convert) payment even when membership was
+      // bundled in the same Stripe subscription-mode session.
+      if (
         ownerId &&
+        !isMembershipOnly &&
         (obj.mode === "payment" ||
+          obj.mode === "subscription" ||
           kind === "install" ||
+          kind === "activation" ||
           kind === "convert" ||
           kind === "additional")
       ) {
@@ -155,13 +166,17 @@ export async function POST(request: Request) {
             ? pricing.conversionFeeLabel
             : kind === "additional"
               ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`
-              : pricing.flatFeeLabel;
+              : includeMembership || obj.mode === "subscription"
+                ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + first month`
+                : pricing.flatFeeLabel;
         await recordCheckoutPayment({
           ownerId,
           amount:
             amountCents !== null
               ? Math.round(amountCents) / 100
-              : pricing.flatFeeAmount,
+              : includeMembership
+                ? pricing.flatFeeAmount + pricing.subscriptionAmount
+                : pricing.flatFeeAmount,
           description,
           method: "stripe",
           externalId: obj.id,

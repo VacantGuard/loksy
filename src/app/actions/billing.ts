@@ -49,6 +49,10 @@ export async function startCheckout(
   const lockboxId = String(formData.get("lockboxId") || "").trim() || undefined;
   const hasMembership = await ownerHasMembership(owner.id);
   const pricing = await getLivePricing();
+  const includeMembership =
+    kind === "activation" &&
+    !hasMembership &&
+    String(formData.get("includeMembership") || "") === "1";
 
   const successParams = new URLSearchParams({ paid: "1" });
   if (kind === "additional" || kind === "convert") {
@@ -70,6 +74,7 @@ export async function startCheckout(
     kind,
     lockboxId,
     hasMembership,
+    includeMembership,
   });
 
   if (!result.ok) {
@@ -82,7 +87,7 @@ export async function startCheckout(
       ? convertLockTotal(hasMembership, pricing)
       : kind === "additional"
         ? lockTotal
-        : lockTotal + pricing.subscriptionAmount;
+        : lockTotal + (includeMembership ? pricing.subscriptionAmount : 0);
   const description =
     kind === "convert"
       ? hasMembership
@@ -90,7 +95,9 @@ export async function startCheckout(
         : `${pricing.conversionFeeLabel} + ${pricing.installFeeLabel}`
       : kind === "additional"
         ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`
-        : `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + first month`;
+        : includeMembership
+          ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + first month`
+          : `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`;
 
   await recordCheckoutPayment({
     ownerId: owner.id,
@@ -102,7 +109,7 @@ export async function startCheckout(
     lockboxId,
   });
 
-  if (kind === "activation" && result.mode === "sample") {
+  if (includeMembership && result.mode === "sample") {
     await setOwnerMembership(owner.id, true, {
       stripeSubscriptionId: `sample-sub-${owner.id}`,
       cancelAtPeriodEnd: false,
