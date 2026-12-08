@@ -22,7 +22,6 @@ export type User = {
 export type KeyHolder = {
   id: string;
   name: string;
-  phone?: string;
   email?: string;
   code: string;
   notes?: string;

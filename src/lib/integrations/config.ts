@@ -1,6 +1,6 @@
 import "server-only";
 
-export type IntegrationId = "email" | "sms" | "payments";
+export type IntegrationId = "email" | "payments";
 
 export type IntegrationStatus = {
   id: IntegrationId;
@@ -28,23 +28,6 @@ export function getEmailConfig() {
   };
 }
 
-export function getSmsConfig() {
-  const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim() || "";
-  const authToken = process.env.TWILIO_AUTH_TOKEN?.trim() || "";
-  const from = process.env.TWILIO_FROM_NUMBER?.trim() || "";
-  const missing: string[] = [];
-  if (!present(accountSid)) missing.push("TWILIO_ACCOUNT_SID");
-  if (!present(authToken)) missing.push("TWILIO_AUTH_TOKEN");
-  if (!present(from)) missing.push("TWILIO_FROM_NUMBER");
-  return {
-    accountSid,
-    authToken,
-    from,
-    configured: missing.length === 0,
-    missing,
-  };
-}
-
 export function getPaymentsConfig() {
   const secretKey = process.env.STRIPE_SECRET_KEY?.trim() || "";
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() || "";
@@ -65,7 +48,6 @@ export function getPaymentsConfig() {
 
 export function listIntegrationStatuses(): IntegrationStatus[] {
   const email = getEmailConfig();
-  const sms = getSmsConfig();
   const payments = getPaymentsConfig();
 
   return [
@@ -78,16 +60,6 @@ export function listIntegrationStatuses(): IntegrationStatus[] {
       note: email.configured
         ? `Sending as ${email.from}`
         : "Transactional email (owner + admin: installs, support).",
-    },
-    {
-      id: "sms",
-      label: "Texting (SMS)",
-      provider: "Twilio",
-      configured: sms.configured,
-      missing: sms.missing,
-      note: sms.configured
-        ? `From ${sms.from}`
-        : "SMS alerts for install windows and service updates.",
     },
     {
       id: "payments",

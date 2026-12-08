@@ -7,7 +7,7 @@ Chicago lockbox supply + install, with an owner-only terminal and an admin ops t
 - Next.js (App Router) + TypeScript + Tailwind
 - Email/password sessions via encrypted cookies (`iron-session`)
 - Local JSON / in-memory data store for v1 demo data
-- Optional integrations: Resend (email), Twilio (SMS), Stripe (payments)
+- Optional integrations: Resend (email), Stripe (payments)
 
 ## Run locally
 
@@ -34,8 +34,9 @@ Configure via env vars (see `.env.example`). Admin → **Integrations** shows Co
 | Channel | Provider | Required env |
 | --- | --- | --- |
 | Email | Resend | `RESEND_API_KEY` (+ optional `EMAIL_FROM`) |
-| SMS | Twilio | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` |
 | Payments | Stripe | `STRIPE_SECRET_KEY` (+ optional price IDs / webhook secret) |
+
+Owner and ops notifications are email-only.
 
 When keys are missing, Loksy uses **sample mode** (logs only — no real sends or charges).
 
@@ -44,7 +45,7 @@ When keys are missing, Loksy uses **sample mode** (logs only — no real sends o
 | Area | Status |
 | --- | --- |
 | Marketing + owner/admin terminals | Real UI |
-| Email / SMS / Stripe wiring | Real when keys set; sample mode otherwise |
+| Email / Stripe wiring | Real when keys set; sample mode otherwise |
 | Owner membership subscribe/unsubscribe | Stripe Subscription Checkout + webhook sync; sample toggle without keys |
 | Lockbox install photos | Stored under `.data/lockbox-photos/` (same local store pattern as JSON data) |
 | Billing dollar amounts | Live in code (`$50` lockbox + `$40` install, `$7/mo` membership) |

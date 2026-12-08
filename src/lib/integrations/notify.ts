@@ -2,7 +2,6 @@ import "server-only";
 
 import { listAdminEmails } from "@/lib/db";
 import { sendEmail } from "./email";
-import { sendSms } from "./sms";
 
 async function opsEmails(): Promise<string[]> {
   const fromEnv = (process.env.LOKSY_OPS_EMAIL || "")
@@ -36,7 +35,6 @@ async function notifyOps(input: {
 export async function notifyInstallScheduled(input: {
   ownerEmail: string;
   ownerName: string;
-  ownerPhone?: string;
   address: string;
   preferredDate: string;
   preferredWindow: string;
@@ -75,15 +73,7 @@ export async function notifyInstallScheduled(input: {
     ].join("\n"),
   });
 
-  let sms = null;
-  if (input.ownerPhone) {
-    sms = await sendSms({
-      to: input.ownerPhone,
-      body: `Loksy: install scheduled for ${input.preferredDate} (${input.preferredWindow}) at ${input.address}.`,
-    });
-  }
-
-  return { email, ops, sms };
+  return { email, ops };
 }
 
 export async function notifySupportReceived(input: {

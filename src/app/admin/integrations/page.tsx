@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/auth";
 import { listIntegrationStatuses } from "@/lib/integrations/config";
-import { sendTestEmail, sendTestSms } from "@/app/actions/integrations";
+import { sendTestEmail } from "@/app/actions/integrations";
 
 export const metadata = {
   title: "Admin · Integrations",
@@ -12,7 +12,7 @@ export const instant = false;
 export default async function AdminIntegrationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string; sms?: string }>;
+  searchParams: Promise<{ email?: string }>;
 }) {
   const admin = await requireAdmin();
   const params = await searchParams
@@ -23,7 +23,8 @@ export default async function AdminIntegrationsPage({
       <h1 className="font-display text-3xl font-bold text-ink">Integrations</h1>
       <p className="mt-2 text-sm text-slate">
         Connect API keys via environment secrets. Values never appear here —
-        only whether each provider is configured.
+        only whether each provider is configured. Loksy communicates with
+        owners by email only.
       </p>
 
       {params.email === "sent" || params.email === "sample" ? (
@@ -35,16 +36,6 @@ export default async function AdminIntegrationsPage({
       ) : null}
       {params.email === "error" ? (
         <p className="mt-4 text-sm text-danger">Test email failed — check Resend key/logs.</p>
-      ) : null}
-      {params.sms === "sent" || params.sms === "sample" ? (
-        <p className="mt-4 rounded-md border border-ok/20 bg-ok/10 px-3 py-2 text-sm text-ok">
-          {params.sms === "sample"
-            ? "Sample SMS logged (Twilio not connected)."
-            : "Test SMS sent."}
-        </p>
-      ) : null}
-      {params.sms === "error" ? (
-        <p className="mt-4 text-sm text-danger">Test SMS failed — check Twilio keys/logs.</p>
       ) : null}
 
       <ul className="mt-8 divide-y divide-steel/10 border-y border-steel/10">
@@ -80,28 +71,6 @@ export default async function AdminIntegrationsPage({
                   className="rounded-md border border-steel/15 px-3 py-2 text-sm text-steel hover:bg-white"
                 >
                   Send test email to {admin.email}
-                </button>
-              </form>
-            ) : null}
-
-            {item.id === "sms" ? (
-              <form action={sendTestSms} className="mt-4 flex flex-wrap items-end gap-2">
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-fog">
-                    Test phone (E.164)
-                  </span>
-                  <input
-                    className="input-field"
-                    name="to"
-                    placeholder="+13125550100"
-                    required
-                  />
-                </label>
-                <button
-                  type="submit"
-                  className="rounded-md border border-steel/15 px-3 py-2 text-sm text-steel hover:bg-white"
-                >
-                  Send test SMS
                 </button>
               </form>
             ) : null}
