@@ -45,6 +45,7 @@ When keys are missing, Loksy uses **sample mode** (logs only — no real sends o
 | --- | --- |
 | Marketing + owner/admin terminals | Real UI |
 | Email / SMS / Stripe wiring | Real when keys set; sample mode otherwise |
+| Owner membership subscribe/unsubscribe | Stripe Subscription Checkout + webhook sync; sample toggle without keys |
 | Billing dollar amounts | Live in code (`$50` lockbox + `$40` install, `$7/mo` membership) |
 | Production database | Placeholder (`.data/loksy.json` or in-memory) |
 

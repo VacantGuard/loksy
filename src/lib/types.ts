@@ -10,6 +10,12 @@ export type User = {
   role: UserRole;
   /** Active Loksy membership (owner plan). */
   membershipActive?: boolean;
+  /** Stripe customer id for recurring membership charges. */
+  stripeCustomerId?: string;
+  /** Stripe subscription id for the owner membership. */
+  stripeSubscriptionId?: string;
+  /** When true, membership stays active until the current Stripe period ends. */
+  membershipCancelAtPeriodEnd?: boolean;
   createdAt: string;
 };
 
