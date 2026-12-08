@@ -9,6 +9,7 @@ import {
 } from "@/lib/db";
 import { StatusBadge } from "@/components/status-badge";
 import { VirtualLock } from "@/components/virtual-lock";
+import { MasterCodeForm } from "@/components/master-code-form";
 import { RelocateLockboxForm } from "@/components/relocate-lockbox-form";
 import {
   deleteLockboxInstallPhoto,
@@ -87,6 +88,8 @@ export default async function BoxDetailPage({
           status={box.status}
         />
       </div>
+
+      <MasterCodeForm lockboxId={box.id} currentCode={box.masterCode} />
 
       <LockboxPhotos
         lockboxId={box.id}

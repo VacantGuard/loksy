@@ -78,9 +78,11 @@ export function VirtualLock({
               ? unlocked
                 ? "Master code revealed — tap the lock to hide."
                 : "Tap the lock to unlock and reveal the master code."
-              : status === "ordered"
-                ? "Ordered — your virtual lock activates after setup."
-                : "Almost live — finish activation to mint the master code."}
+              : code
+                ? "Code is set — activate the lock after install to reveal it here."
+                : status === "ordered"
+                  ? "Ordered — mint a 4-digit unlock code below anytime after payment."
+                  : "Mint or set a 4-digit unlock code below."}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
