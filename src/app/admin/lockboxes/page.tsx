@@ -61,6 +61,29 @@ export default async function AdminLockboxesPage() {
                         Install date: {box.installDate}
                       </p>
                     ) : null}
+                    <p className="mt-2 text-sm text-steel">
+                      Unlock code:{" "}
+                      {box.masterCode ? (
+                        <span className="font-mono font-semibold text-ink">
+                          {box.masterCode}
+                        </span>
+                      ) : (
+                        <span className="text-fog">Not minted yet</span>
+                      )}
+                    </p>
+                    {box.keyHolders.length > 0 ? (
+                      <ul className="mt-2 space-y-1 text-sm text-steel">
+                        {box.keyHolders.map((holder) => (
+                          <li key={holder.id}>
+                            Virtual key · {holder.name}
+                            {holder.email ? ` · ${holder.email}` : ""}:{" "}
+                            <span className="font-mono font-semibold text-ink">
+                              {holder.code}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                     <p className="mt-1 text-sm text-steel">
                       {photoCount} install photo{photoCount === 1 ? "" : "s"}
                     </p>
