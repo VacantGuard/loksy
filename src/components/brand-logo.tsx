@@ -48,23 +48,22 @@ function WordmarkMark({ onDark = false }: { onDark?: boolean }) {
           stroke={ink}
           strokeWidth="3.2"
         />
-        <rect x="15.5" y="25" width="5" height="9" rx="2.5" fill={accent} />
+        <circle cx="18" cy="29" r="2.6" fill={accent} />
       </svg>
-      <span className="relative pb-1">
-        <span
-          className="text-[1.35rem] font-extrabold tracking-tight sm:text-[1.5rem]"
-          style={{ color: ink }}
-        >
-          Loksy
+      <span
+        className="text-[1.35rem] font-extrabold tracking-tight sm:text-[1.5rem]"
+        style={{ color: ink }}
+      >
+        L
+        <span className="relative inline-block">
+          o
+          <span
+            className="absolute left-1/2 top-[42%] h-[0.28em] w-[0.28em] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{ background: accent }}
+            aria-hidden
+          />
         </span>
-        <span
-          className="absolute inset-x-0 bottom-0 h-[3px] rounded-full"
-          style={{
-            background: accent,
-            clipPath: "ellipse(52% 100% at 50% 0%)",
-          }}
-          aria-hidden
-        />
+        ksy
       </span>
     </span>
   );

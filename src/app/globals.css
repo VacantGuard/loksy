@@ -69,15 +69,9 @@ body {
 
 .hero-atmosphere {
   background:
-    linear-gradient(
-      105deg,
-      rgba(255, 255, 255, 0.88) 0%,
-      rgba(255, 255, 255, 0.72) 38%,
-      rgba(255, 255, 255, 0.18) 58%,
-      transparent 72%
-    ),
-    url("/brand/hero-skyline.jpg") left center / cover no-repeat,
-    linear-gradient(180deg, #eef6fd 0%, #ffffff 100%);
+    radial-gradient(90% 70% at 12% 28%, rgba(238, 246, 253, 0.9), transparent 62%),
+    radial-gradient(70% 55% at 88% 18%, rgba(255, 107, 0, 0.05), transparent 55%),
+    linear-gradient(180deg, #ffffff 0%, #f7f9fb 55%, #ffffff 100%);
 }
 
 .hero-glass {

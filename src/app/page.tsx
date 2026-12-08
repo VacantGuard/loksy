@@ -68,32 +68,41 @@ export default async function HomePage() {
       <section className="relative min-h-[100svh] overflow-hidden hero-atmosphere text-ink">
         <SiteHeader tone="light" />
 
-        <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-6xl items-center gap-8 px-4 pb-14 pt-[5.5rem] sm:px-5 md:grid-cols-[1.05fr_0.95fr] md:gap-8 md:px-8 md:pb-12 md:pt-28 lg:gap-10">
-          <div className="max-w-xl">
-            <div className="animate-rise">
+        <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-6xl items-center gap-8 px-4 pb-14 pt-[5.5rem] sm:px-5 md:grid-cols-[1.08fr_0.92fr] md:gap-6 md:px-8 md:pb-12 md:pt-28 lg:gap-8">
+          <div className="relative max-w-xl">
+            <p
+              className="pointer-events-none absolute -left-2 top-10 select-none text-[clamp(2.8rem,7vw,5.5rem)] font-black uppercase leading-none tracking-tight text-ink/[0.045] sm:top-6 md:-left-4"
+              aria-hidden
+            >
+              Chicago
+              <br />
+              lock access
+            </p>
+
+            <div className="animate-rise relative">
               <span
                 className="mb-3 block h-1 w-10 rounded-full bg-brass"
                 aria-hidden
               />
-              <p className="text-[0.8rem] font-bold uppercase tracking-[0.18em] text-ink">
+              <p className="text-[0.8rem] font-bold uppercase tracking-[0.18em] text-slate">
                 Chicago lock access
               </p>
             </div>
-            <h1 className="animate-rise-delay mt-4 text-[2.6rem] font-black leading-[1.05] tracking-tight text-ink sm:text-5xl md:text-[3.55rem]">
-              <span className="block">Lockbox management,</span>
-              <span className="relative mt-1 inline-block text-brass">
+            <h1 className="animate-rise-delay relative mt-4 text-[2.55rem] font-black leading-[1.08] tracking-tight text-ink sm:text-5xl md:text-[3.4rem]">
+              Lockbox management,{" "}
+              <span className="relative inline-block text-brass">
                 perfected.
                 <span
-                  className="perfected-underline absolute inset-x-[-2%] bottom-0"
+                  className="perfected-underline absolute inset-x-[-4%] bottom-0"
                   aria-hidden
                 />
               </span>
             </h1>
-            <p className="animate-rise-delay-2 mt-5 max-w-md text-base font-medium leading-relaxed text-ink/75 sm:text-lg">
+            <p className="animate-rise-delay-2 relative mt-5 max-w-md text-base font-medium leading-relaxed text-slate sm:text-lg">
               Install lockboxes without the hassle — then run live codes and
               virtual keys from one owner terminal.
             </p>
-            <div className="animate-rise-delay-2 btn-row-mobile mt-8 flex flex-wrap gap-3">
+            <div className="animate-rise-delay-2 btn-row-mobile relative mt-8 flex flex-wrap gap-3">
               <a href="#schedule" className="btn-primary cta-pulse">
                 Activate a Virtual Lock
                 <span aria-hidden>→</span>
@@ -102,7 +111,7 @@ export default async function HomePage() {
                 Owner Sign In
               </Link>
             </div>
-            <p className="animate-rise-delay-2 mt-5 flex items-center gap-2 text-sm font-medium text-ink/80">
+            <p className="animate-rise-delay-2 relative mt-5 flex items-center gap-2 text-sm font-medium text-slate">
               <svg
                 viewBox="0 0 24 24"
                 className="h-4 w-4 shrink-0 text-lake"
