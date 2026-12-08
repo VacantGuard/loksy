@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import {
+  getOwnerMembership,
   listAllLockboxes,
   listAllOrders,
   listAllPayments,
   listAllUsers,
   listInstallRequests,
   listSupportRequests,
+  tallyMemberships,
 } from "@/lib/db";
 import { formatAdminDate } from "@/lib/admin-format";
 import { formatMoney } from "@/lib/pricing";
@@ -17,11 +19,12 @@ export const metadata = {
 
 export default async function AdminCustomersPage() {
   await requireAdmin();
-  const [users, boxes, orders, payments] = await Promise.all([
+  const [users, boxes, orders, payments, memberships] = await Promise.all([
     listAllUsers(),
     listAllLockboxes(),
     listAllOrders(),
     listAllPayments(),
+    tallyMemberships(),
   ]);
 
   const owners = users
@@ -33,9 +36,10 @@ export default async function AdminCustomersPage() {
       const ownerBoxes = boxes.filter((b) => b.ownerId === owner.id);
       const ownerOrders = orders.filter((o) => o.ownerId === owner.id);
       const ownerPayments = payments.filter((p) => p.ownerId === owner.id);
-      const [installs, support] = await Promise.all([
+      const [installs, support, membership] = await Promise.all([
         listInstallRequests(owner.id),
         listSupportRequests(owner.id),
+        getOwnerMembership(owner.id),
       ]);
       const collected = ownerPayments
         .filter((p) => p.status === "succeeded")
@@ -43,6 +47,7 @@ export default async function AdminCustomersPage() {
 
       return {
         owner,
+        membership,
         boxCount: ownerBoxes.length,
         openOrders: ownerOrders.filter((o) => o.status === "open").length,
         queuedInstalls: installs.filter((i) => i.status === "scheduled").length,
@@ -59,16 +64,46 @@ export default async function AdminCustomersPage() {
         Owner accounts and their activity across the Loksy business.
       </p>
 
-      <p className="mt-6 text-sm text-steel">
-        <span className="font-semibold text-ink">{owners.length}</span> owners
-      </p>
+      <div className="mt-6 flex flex-wrap gap-4 text-sm text-steel">
+        <p>
+          <span className="font-semibold text-ink">{memberships.active}</span>{" "}
+          active membership
+          {memberships.active === 1 ? "" : "s"}
+          {memberships.cancelAtPeriodEnd > 0
+            ? ` (${memberships.cancelAtPeriodEnd} ending)`
+            : ""}
+        </p>
+        <p>
+          <span className="font-semibold text-ink">{memberships.inactive}</span>{" "}
+          inactive
+        </p>
+        <p>
+          <span className="font-semibold text-ink">{memberships.totalOwners}</span>{" "}
+          owners total
+        </p>
+      </div>
 
       <ul className="mt-8 divide-y divide-steel/10 border-y border-steel/10">
         {rows.map((row) => (
           <li key={row.owner.id} className="py-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="font-semibold text-ink">{row.owner.name}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-semibold text-ink">{row.owner.name}</p>
+                  <span
+                    className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${
+                      row.membership.active
+                        ? "status-active"
+                        : "bg-mist text-steel"
+                    }`}
+                  >
+                    {row.membership.active
+                      ? row.membership.cancelAtPeriodEnd
+                        ? "Membership ending"
+                        : "Membership active"
+                      : "No membership"}
+                  </span>
+                </div>
                 <p className="mt-1 text-sm text-slate">{row.owner.email}</p>
                 <p className="mt-1 text-sm text-fog">
                   Joined {formatAdminDate(row.owner.createdAt)}
