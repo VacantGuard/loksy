@@ -2,19 +2,29 @@ import Image from "next/image";
 
 export function HeroLockPreview() {
   return (
-    <div className="relative mx-auto h-full min-h-[22rem] w-full max-w-xl md:max-w-none md:min-h-[32rem]">
-      <div className="absolute inset-0 overflow-hidden rounded-[1.5rem] md:rounded-[2rem]">
+    <div className="relative mx-auto h-full min-h-[24rem] w-full max-w-md md:max-w-none md:min-h-[34rem]">
+      {/* Stacked card peek behind the main lockbox */}
+      <div
+        className="absolute right-0 top-8 bottom-8 w-[42%] translate-x-4 rounded-[1.5rem] bg-mist/60 blur-[1px] md:top-10 md:bottom-10 md:translate-x-6 md:rounded-[2rem]"
+        aria-hidden
+      />
+      <div
+        className="absolute right-2 top-4 bottom-4 w-[48%] translate-x-2 rounded-[1.5rem] bg-gradient-to-br from-paper to-mist/80 shadow-[0_16px_40px_rgba(10,17,40,0.08)] md:top-6 md:bottom-6 md:rounded-[2rem]"
+        aria-hidden
+      />
+
+      <div className="absolute inset-y-0 left-0 right-[12%] overflow-hidden rounded-[1.5rem] shadow-[0_24px_60px_rgba(10,17,40,0.16)] md:rounded-[2rem]">
         <Image
           src="/brand/lockbox-hero.jpg"
           alt="Loksy lockbox mounted and ready"
           fill
           priority
-          className="object-cover object-[center_30%]"
-          sizes="(max-width: 768px) 100vw, 48vw"
+          className="object-cover object-[center_28%]"
+          sizes="(max-width: 768px) 100vw, 42vw"
         />
       </div>
 
-      <div className="hero-glass absolute left-3 top-[22%] z-10 w-[min(100%,17rem)] rounded-2xl p-3.5 sm:left-0 sm:w-[17.5rem] sm:p-4 md:-left-10 lg:-left-14">
+      <div className="hero-glass absolute left-2 top-[20%] z-10 w-[min(100%,16.5rem)] rounded-2xl p-3.5 sm:left-0 sm:w-[17rem] sm:p-4 md:-left-8 lg:-left-12">
         <div className="flex items-start gap-3">
           <span
             className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink text-brass"
