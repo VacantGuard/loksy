@@ -1,13 +1,23 @@
 import "server-only";
 
-import { createClient, type Client } from "@libsql/client";
 import type { StoreData } from "./types";
 
 const STORE_ROW_ID = "main";
 
+type TursoClient = {
+  execute: (
+    stmt:
+      | string
+      | {
+          sql: string;
+          args?: Array<string | number | null>;
+        },
+  ) => Promise<{ rows: Array<Record<string, unknown>> }>;
+};
+
 declare global {
   // eslint-disable-next-line no-var
-  var __loksyTurso: Client | undefined;
+  var __loksyTurso: TursoClient | undefined;
   // eslint-disable-next-line no-var
   var __loksyTursoReady: Promise<void> | undefined;
 }
@@ -26,19 +36,27 @@ export function getTursoEnv() {
   };
 }
 
-function client(): Client | null {
+async function client(): Promise<TursoClient | null> {
   const env = getTursoEnv();
   if (!env.configured) return null;
-  if (!globalThis.__loksyTurso) {
+  if (globalThis.__loksyTurso) return globalThis.__loksyTurso;
+
+  try {
+    // Lazy load so pages that only import getTursoEnv / db types don't pull
+    // @libsql/client into the module graph at evaluate time.
+    const { createClient } = await import("@libsql/client");
     globalThis.__loksyTurso = createClient({
       url: env.url,
       authToken: env.authToken,
-    });
+    }) as unknown as TursoClient;
+    return globalThis.__loksyTurso;
+  } catch (err) {
+    console.error("[loksy:turso:client]", err);
+    return null;
   }
-  return globalThis.__loksyTurso;
 }
 
-async function ensureSchema(db: Client): Promise<void> {
+async function ensureSchema(db: TursoClient): Promise<void> {
   if (!globalThis.__loksyTursoReady) {
     globalThis.__loksyTursoReady = db
       .execute(
@@ -58,7 +76,7 @@ async function ensureSchema(db: Client): Promise<void> {
 }
 
 export async function readStoreFromTurso(): Promise<StoreData | null> {
-  const db = client();
+  const db = await client();
   if (!db) return null;
   try {
     await ensureSchema(db);
@@ -76,7 +94,7 @@ export async function readStoreFromTurso(): Promise<StoreData | null> {
 }
 
 export async function writeStoreToTurso(store: StoreData): Promise<boolean> {
-  const db = client();
+  const db = await client();
   if (!db) return false;
   try {
     await ensureSchema(db);
