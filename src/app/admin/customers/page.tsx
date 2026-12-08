@@ -17,6 +17,8 @@ export const metadata = {
   title: "Admin · Customers",
 };
 
+export const instant = false;
+
 type Filter = "all" | "active" | "inactive";
 
 function parseFilter(raw: string | undefined): Filter {
