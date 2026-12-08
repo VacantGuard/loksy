@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { ScheduleCalendar } from "@/components/schedule-calendar";
 import { HomeJsonLd } from "@/components/json-ld";
-import { VirtualLock } from "@/components/virtual-lock";
 import { HowSteps } from "@/components/how-steps";
+import { HeroLockPreview } from "@/components/hero-lock-preview";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { BrandLogo } from "@/components/brand-logo";
 import { getLivePricing } from "@/lib/db";
@@ -65,53 +65,53 @@ export default async function HomePage() {
     <div className="flex flex-1 flex-col bg-loksy-white">
       <HomeJsonLd />
 
-      {/* Hero — MealPrepAI-style: brand, one headline, one line, CTAs, dominant product */}
       <section className="relative min-h-[100svh] overflow-hidden hero-atmosphere text-ink">
         <div className="pointer-events-none absolute inset-0 city-grain" aria-hidden />
-        <div
-          className="pointer-events-none absolute -right-16 top-24 h-[70%] w-[55%] rounded-[2rem] bg-gradient-to-br from-lake/10 via-brass/5 to-transparent blur-2xl md:right-0"
-          aria-hidden
-        />
         <SiteHeader tone="light" />
 
-        <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-6xl items-center gap-10 px-4 pb-16 pt-28 sm:px-5 md:grid-cols-[1.05fr_0.95fr] md:gap-12 md:px-8 md:pb-20 md:pt-24">
+        <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-6xl items-center gap-10 px-4 pb-16 pt-28 sm:px-5 md:grid-cols-[1.05fr_0.95fr] md:gap-10 md:px-8 md:pb-14 md:pt-24 lg:gap-14">
           <div>
-            <div className="animate-rise">
-              <BrandLogo href={false} size="hero" priority />
-            </div>
-            <p className="animate-rise-delay mt-6 text-sm font-semibold uppercase tracking-[0.16em] text-lake">
+            <p className="animate-rise text-sm font-semibold uppercase tracking-[0.16em] text-ink">
               Chicago lock access
             </p>
-            <h1 className="font-display animate-rise-delay mt-3 max-w-xl text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl md:text-[3.25rem]">
-              Lockbox management, perfected.
+            <h1 className="font-display animate-rise-delay mt-4 max-w-xl text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl md:text-[3.4rem]">
+              Lockbox management,{" "}
+              <span className="font-script text-brass relative inline-block text-[1.15em] leading-none">
+                perfected.
+                <span
+                  className="absolute -bottom-1 left-0 right-0 h-[3px] rounded-full bg-brass/80"
+                  aria-hidden
+                />
+              </span>
             </h1>
             <p className="animate-rise-delay-2 mt-5 max-w-md text-base leading-relaxed text-slate sm:text-lg">
-              We install lockboxes so you don&apos;t have to — then run live codes
-              and virtual keys from one owner terminal.
+              Install lockboxes without the hassle — then run live codes and
+              virtual keys from one owner terminal.
             </p>
             <div className="animate-rise-delay-2 btn-row-mobile mt-8 flex flex-wrap gap-3">
               <a href="#schedule" className="btn-primary cta-pulse">
-                Activate a virtual lock
+                Activate a Virtual Lock
+                <span aria-hidden>→</span>
               </a>
               <Link href="/login" className="btn-secondary-light">
-                Owner sign in
+                Owner Sign In
               </Link>
             </div>
-            <p className="animate-rise-delay-2 mt-4 text-sm text-fog">
-              Membership {membership} · free relocation included
+            <p className="animate-rise-delay-2 mt-5 flex items-center gap-2 text-sm text-ink">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4 shrink-0 text-lake"
+                fill="currentColor"
+                aria-hidden
+              >
+                <path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" />
+              </svg>
+              Chicago · {membership} · Free relocation included
             </p>
           </div>
 
-          <div className="animate-fade relative mx-auto w-full max-w-md md:mx-0 md:justify-self-end">
-            <div
-              className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-lake/15 via-transparent to-brass/10 blur-xl"
-              aria-hidden
-            />
-            <VirtualLock
-              label="Demo · Wicker Park storefront"
-              code="4829"
-              status="active"
-            />
+          <div className="animate-fade relative w-full md:justify-self-end">
+            <HeroLockPreview />
           </div>
         </div>
       </section>
@@ -143,21 +143,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="how" className="section-band px-4 py-20 sm:px-5 md:px-8 md:py-24">
+      <section id="how" className="border-t border-steel/10 bg-loksy-white px-4 py-16 sm:px-5 md:px-8 md:py-20">
         <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lake">
-            How it works
-          </p>
-          <h2 className="font-display mt-3 max-w-2xl text-3xl font-bold text-ink md:text-4xl">
-            Activate, go live, share access.
-          </h2>
-          <p className="mt-3 max-w-xl text-base text-slate md:text-lg">
-            Schedule setup for your address, flip the virtual lock live, then run
-            codes from one Loksy owner account.
-          </p>
-          <div className="mt-12">
-            <HowSteps />
-          </div>
+          <h2 className="sr-only">How it works</h2>
+          <HowSteps />
         </div>
       </section>
 

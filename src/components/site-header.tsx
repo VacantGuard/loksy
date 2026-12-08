@@ -33,17 +33,32 @@ export function SiteHeader({ tone = "light" }: { tone?: "dark" | "light" }) {
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-5 sm:py-4 md:px-8">
         <BrandLogo size="nav" onDark={!light} priority />
-        <nav className="flex min-w-0 items-center gap-2 text-sm font-medium sm:gap-3 md:gap-6">
-          <a href="/#features" className={`hidden md:inline ${linkClass}`}>
+        <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
+          <a href="/#features" className={linkClass}>
             Features
           </a>
-          <a href="/#pricing" className={`hidden md:inline ${linkClass}`}>
+          <a href="/#pricing" className={linkClass}>
             Pricing
           </a>
-          <a href="/#how" className={`hidden sm:inline ${linkClass}`}>
+          <a href="/#how" className={linkClass}>
             How it works
           </a>
-          <Link href="/login" className={`shrink-0 ${linkClass}`}>
+        </nav>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <a
+            href="/#how"
+            className={`hidden text-sm font-medium sm:inline md:hidden ${linkClass}`}
+          >
+            How it works
+          </a>
+          <Link
+            href="/login"
+            className={`shrink-0 rounded-xl border px-3 py-2 text-sm font-semibold transition sm:px-4 ${
+              light
+                ? "border-steel/25 bg-loksy-white/80 text-ink hover:bg-loksy-white"
+                : "border-white/30 text-white hover:bg-white/10"
+            }`}
+          >
             <span className="sm:hidden">Sign in</span>
             <span className="hidden sm:inline">Log in</span>
           </Link>
@@ -52,9 +67,9 @@ export function SiteHeader({ tone = "light" }: { tone?: "dark" | "light" }) {
             className="btn-primary !min-h-0 shrink-0 !px-3 !py-2 text-sm cta-pulse md:!px-4 md:!py-2.5"
           >
             <span className="sm:hidden">Activate</span>
-            <span className="hidden sm:inline">Activate lock</span>
+            <span className="hidden sm:inline">Activate Lock</span>
           </a>
-        </nav>
+        </div>
       </div>
     </header>
   );
