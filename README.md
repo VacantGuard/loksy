@@ -51,7 +51,7 @@ When keys are missing, Loksy uses **sample mode** (logs only — no real sends o
 | Marketing + owner/admin terminals | Real UI |
 | Email / SMS / Stripe wiring | Real when keys set; sample mode otherwise |
 | Owner membership subscribe/unsubscribe | Stripe Subscription Checkout + webhook sync; sample toggle without keys |
-| Lockbox install photos | Stored under `.data/lockbox-photos/` (same local store pattern as JSON data) |
+| Lockbox install photos | Private Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set; local `.data/lockbox-photos/` fallback |
 | Billing dollar amounts | Live in code (`$50` lockbox + `$40` install; memberships from $10/mo) |
 | Production database | Placeholder (`.data/loksy.json` or in-memory) |
 

@@ -46,10 +46,11 @@ export async function uploadLockboxPhoto(input: {
 
   const photoId = randomUUID();
   const bytes = Buffer.from(await input.file.arrayBuffer());
-  await writeLockboxPhotoFile({
+  const stored = await writeLockboxPhotoFile({
     lockboxId: input.lockboxId,
     photoId,
     ext,
+    contentType: input.file.type,
     bytes,
   });
 
@@ -57,6 +58,7 @@ export async function uploadLockboxPhoto(input: {
     id: photoId,
     ext,
     contentType: input.file.type,
+    blobPathname: stored.blobPathname,
     caption: input.caption?.trim() || undefined,
     uploadedById: input.uploadedById,
     uploadedByRole: input.uploadedByRole,

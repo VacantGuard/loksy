@@ -995,6 +995,7 @@ export async function removeLockboxPhoto(input: {
     lockboxId: input.lockboxId,
     photoId: photo.id,
     ext: photo.ext,
+    blobPathname: photo.blobPathname,
   });
   return photo;
 }
@@ -1012,6 +1013,7 @@ export async function removeLockbox(
       lockboxId: id,
       photoId: photo.id,
       ext: photo.ext,
+      blobPathname: photo.blobPathname,
     });
   }
 
