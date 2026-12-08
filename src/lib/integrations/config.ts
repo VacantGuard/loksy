@@ -1,8 +1,15 @@
 import "server-only";
 
-import { getTursoEnv } from "@/lib/turso";
-
 export type IntegrationId = "email" | "sms" | "payments" | "database";
+
+function getTursoStatus() {
+  const url = process.env.TURSO_DATABASE_URL?.trim() || "";
+  const authToken = process.env.TURSO_AUTH_TOKEN?.trim() || "";
+  const missing: string[] = [];
+  if (!url) missing.push("TURSO_DATABASE_URL");
+  if (!authToken) missing.push("TURSO_AUTH_TOKEN");
+  return { configured: missing.length === 0, missing };
+}
 
 export type IntegrationStatus = {
   id: IntegrationId;
@@ -69,7 +76,7 @@ export function listIntegrationStatuses(): IntegrationStatus[] {
   const email = getEmailConfig();
   const sms = getSmsConfig();
   const payments = getPaymentsConfig();
-  const database = getTursoEnv();
+  const database = getTursoStatus();
 
   return [
     {
