@@ -340,11 +340,9 @@ export async function getLivePricing(): Promise<LivePricing> {
     conversionFeeAmount: clampMoney(
       overrides.conversionFeeAmount ?? PRICING.conversionFeeAmount,
     ),
-    // Membership tier prices live in membership-plans.ts. Keep
-    // subscriptionAmount as the Starter / "starting at" amount for copy.
-    subscriptionAmount: clampMoney(
-      overrides.membershipAmount ?? PRICING.subscriptionAmount,
-    ),
+    // Membership tier prices live in membership-plans.ts — never take the
+    // legacy admin membershipAmount override (old $7) for public copy.
+    subscriptionAmount: PRICING.subscriptionAmount,
     flatFeeAmount: clampMoney(
       (overrides.lockboxAmount ?? PRICING.lockboxAmount) +
         (overrides.installFeeAmount ?? PRICING.installFeeAmount),

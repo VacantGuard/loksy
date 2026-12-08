@@ -9,6 +9,7 @@ import { FaqAccordion } from "@/components/faq-accordion";
 import { BrandLogo } from "@/components/brand-logo";
 import { MembershipPricingCards } from "@/components/membership-pricing-cards";
 import { getLivePricing } from "@/lib/db";
+import { getMembershipPlan } from "@/lib/membership-plans";
 import {
   convertLockTotal,
   formatMoney,
@@ -133,7 +134,8 @@ function FeatureIcon({ name }: { name: string }) {
 
 export default async function HomePage() {
   const pricing = await getLivePricing();
-  const membershipFrom = `${formatMoney(pricing.subscriptionAmount)}/${pricing.subscriptionPeriod}`;
+  const starter = getMembershipPlan("starter");
+  const membershipFrom = `${formatMoney(starter.amount)}/${pricing.subscriptionPeriod}`;
   const newTotal = formatMoney(newLockTotal(pricing));
   const convertWith = formatMoney(convertLockTotal(true, pricing));
   const convertWithout = formatMoney(convertLockTotal(false, pricing));
