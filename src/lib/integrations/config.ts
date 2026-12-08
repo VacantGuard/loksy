@@ -59,6 +59,11 @@ export function getPaymentsConfig() {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() || "";
   const flatFeePriceId = process.env.STRIPE_PRICE_FLAT_FEE?.trim() || "";
   const subscriptionPriceId = process.env.STRIPE_PRICE_SUBSCRIPTION?.trim() || "";
+  const starterPriceId =
+    process.env.STRIPE_PRICE_STARTER?.trim() || subscriptionPriceId;
+  const professionalPriceId =
+    process.env.STRIPE_PRICE_PROFESSIONAL?.trim() || "";
+  const businessPriceId = process.env.STRIPE_PRICE_BUSINESS?.trim() || "";
   const missing: string[] = [];
   if (!present(secretKey)) missing.push("STRIPE_SECRET_KEY");
   return {
@@ -66,6 +71,9 @@ export function getPaymentsConfig() {
     webhookSecret,
     flatFeePriceId,
     subscriptionPriceId,
+    starterPriceId,
+    professionalPriceId,
+    businessPriceId,
     configured: missing.length === 0,
     missing,
     pricesConfigured: present(flatFeePriceId) && present(subscriptionPriceId),

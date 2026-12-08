@@ -1,24 +1,39 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   cancelMembership,
   startMembershipSubscribe,
   type BillingActionState,
 } from "@/app/actions/billing";
+import {
+  MEMBERSHIP_PLAN_LIST,
+  getMembershipPlan,
+  type MembershipPlanId,
+} from "@/lib/membership-plans";
 import { formatMoney } from "@/lib/pricing";
 
 export function MembershipManage({
   active,
   cancelAtPeriodEnd,
+  planId,
+  planName,
   amount,
   period,
+  maxActiveBoxes,
+  activeBoxCount,
+  periodKey,
   paymentsConfigured,
 }: {
   active: boolean;
   cancelAtPeriodEnd: boolean;
+  planId: MembershipPlanId;
+  planName: string;
   amount: number;
   period: string;
+  maxActiveBoxes: number;
+  activeBoxCount: number;
+  periodKey: string;
   paymentsConfigured: boolean;
 }) {
   const [subState, subAction, subPending] = useActionState<
@@ -29,6 +44,9 @@ export function MembershipManage({
     BillingActionState,
     FormData
   >(cancelMembership, {});
+  const [selectedPlanId, setSelectedPlanId] =
+    useState<MembershipPlanId>(planId);
+  const selected = getMembershipPlan(selectedPlanId);
 
   const statusLabel = !active
     ? "Not subscribed"
@@ -44,15 +62,22 @@ export function MembershipManage({
             Membership
           </p>
           <h2 className="mt-1 text-lg font-semibold text-ink">
-            {formatMoney(amount)}/{period}
+            {active ? planName : selected.name} ·{" "}
+            {formatMoney(active ? amount : selected.amount)}/{period}
           </h2>
           <p className="mt-2 text-sm text-slate">
-            Auto-charged every month for free relocations, $5 conversions, and
-            owner terminal access.{" "}
+            Per owner account. 1 complimentary relocation per active lockbox per
+            billing month. New lockbox setup is separate.{" "}
             {paymentsConfigured
               ? "Stripe handles the recurring charge."
               : "Sample mode until Stripe is connected — subscribe toggles membership locally."}
           </p>
+          {active ? (
+            <p className="mt-2 text-sm text-steel">
+              {activeBoxCount} of {maxActiveBoxes} active lockboxes · period{" "}
+              {periodKey}
+            </p>
+          ) : null}
         </div>
         <span
           className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${
@@ -74,9 +99,49 @@ export function MembershipManage({
         </p>
       ) : null}
 
+      {!active || cancelAtPeriodEnd ? (
+        <fieldset className="mt-4 space-y-2">
+          <legend className="text-xs font-semibold uppercase tracking-wide text-fog">
+            {cancelAtPeriodEnd ? "Keep plan" : "Choose a plan"}
+          </legend>
+          {MEMBERSHIP_PLAN_LIST.map((item) => (
+            <label
+              key={item.id}
+              className={`flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5 ${
+                selectedPlanId === item.id
+                  ? "border-lake/40 bg-lake/5"
+                  : "border-steel/10"
+              }`}
+            >
+              <input
+                type="radio"
+                className="mt-1"
+                name="membershipPlanPicker"
+                checked={selectedPlanId === item.id}
+                onChange={() => setSelectedPlanId(item.id)}
+                disabled={Boolean(active && cancelAtPeriodEnd)}
+              />
+              <span className="text-sm text-steel">
+                <span className="font-semibold text-ink">
+                  {item.name} · {formatMoney(item.amount)}/{period}
+                </span>
+                <span className="mt-0.5 block text-fog">
+                  Up to {item.maxActiveBoxes} boxes · {item.audience}
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+
       <div className="mt-4 flex flex-wrap gap-3">
         {!active || cancelAtPeriodEnd ? (
           <form action={subAction}>
+            <input
+              type="hidden"
+              name="membershipPlanId"
+              value={selectedPlanId}
+            />
             <button
               type="submit"
               className="btn-primary"
@@ -89,8 +154,8 @@ export function MembershipManage({
                 : cancelAtPeriodEnd
                   ? "Keep membership · resume auto-renew"
                   : paymentsConfigured
-                    ? `Subscribe · ${formatMoney(amount)}/${period}`
-                    : `Sample subscribe · ${formatMoney(amount)}/${period}`}
+                    ? `Subscribe · ${formatMoney(selected.amount)}/${period}`
+                    : `Sample subscribe · ${formatMoney(selected.amount)}/${period}`}
             </button>
           </form>
         ) : null}

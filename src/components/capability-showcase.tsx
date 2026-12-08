@@ -43,7 +43,7 @@ const CAPABILITIES = [
     id: "relocate",
     chip: "Relocate",
     title: "Relocate with membership",
-    body: "Move a Loksy lock you already own to a new address — free when membership is active.",
+    body: "Move a Loksy lock you already own — 1 complimentary relocation per active lockbox each billing month.",
     points: [
       "Book a preferred install date",
       "Codes clear until the lock is live again",

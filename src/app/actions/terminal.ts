@@ -184,48 +184,50 @@ export async function relocateOwnedLockbox(
     return { error: "Address, city, ZIP, and preferred date are required." };
   }
 
-  if (!(await ownerHasMembership(owner.id))) {
-    return {
-      error:
-        "Active membership is required for free relocation. Subscribe under Billing first.",
-    };
-  }
-
   if (!(await isOwnerLockboxPaid(owner.id, lockboxId))) {
     return {
       error: "Complete payment before relocating this virtual lock.",
     };
   }
 
-  const result = await relocateLockbox({
-    ownerId: owner.id,
-    lockboxId,
-    addressLine1,
-    addressLine2: addressLine2 || undefined,
-    city,
-    state,
-    zip,
-    preferredDate,
-    preferredWindow,
-    notes: notes || undefined,
-    label: label || undefined,
-  });
+  try {
+    const result = await relocateLockbox({
+      ownerId: owner.id,
+      lockboxId,
+      addressLine1,
+      addressLine2: addressLine2 || undefined,
+      city,
+      state,
+      zip,
+      preferredDate,
+      preferredWindow,
+      notes: notes || undefined,
+      label: label || undefined,
+    });
 
-  if (!result) {
-    return { error: "Lockbox not found." };
+    if (!result) {
+      return { error: "Lockbox not found." };
+    }
+
+    await notifyInstallScheduled({
+      ownerEmail: owner.email,
+      ownerName: owner.name,
+      address: `${addressLine1}, ${city}, ${state} ${zip}`,
+      preferredDate,
+      preferredWindow,
+    });
+
+    revalidateOwnerAdminSurfaces();
+    revalidatePath(`/terminal/boxes/${lockboxId}`);
+    redirect(`/terminal/boxes/${lockboxId}?relocated=1`);
+  } catch (err) {
+    return {
+      error:
+        err instanceof Error
+          ? err.message
+          : "Could not schedule this relocation — try again.",
+    };
   }
-
-  await notifyInstallScheduled({
-    ownerEmail: owner.email,
-    ownerName: owner.name,
-    address: `${addressLine1}, ${city}, ${state} ${zip}`,
-    preferredDate,
-    preferredWindow,
-  });
-
-  revalidateOwnerAdminSurfaces();
-  revalidatePath(`/terminal/boxes/${lockboxId}`);
-  redirect(`/terminal/boxes/${lockboxId}?relocated=1`);
 }
 
 export async function removeOwnedLockbox(formData: FormData): Promise<void> {

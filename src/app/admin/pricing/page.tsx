@@ -15,14 +15,15 @@ export default async function AdminPricingPage() {
     <div className="mx-auto max-w-3xl">
       <h1 className="font-display text-3xl font-bold text-ink">Pricing</h1>
       <p className="mt-2 text-sm text-slate">
-        Change membership and fee amounts shown on the marketing site, owner
-        terminal, and checkout. Values persist in the Loksy data store.
+        Tier membership prices (Starter $10 / Professional $39 / Business $99)
+        are fixed in code. Edit one-time fees below. The membership field is the
+        Starter / “starting at” display amount only.
       </p>
 
       <dl className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="border border-steel/10 bg-loksy-white px-4 py-3">
           <dt className="text-xs font-semibold uppercase tracking-wide text-fog">
-            Membership
+            Memberships starting at
           </dt>
           <dd className="font-display mt-1 text-2xl font-bold text-ink">
             {formatMoney(pricing.subscriptionAmount)}

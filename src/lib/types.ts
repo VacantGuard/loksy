@@ -2,6 +2,8 @@ export type LockboxStatus = "ordered" | "installed" | "active";
 
 export type UserRole = "owner" | "admin";
 
+export type MembershipPlanId = "starter" | "professional" | "business";
+
 export type User = {
   id: string;
   email: string;
@@ -10,6 +12,8 @@ export type User = {
   role: UserRole;
   /** Active Loksy membership (owner plan). */
   membershipActive?: boolean;
+  /** Selected membership tier (starter / professional / business). */
+  membershipPlanId?: MembershipPlanId;
   /** Stripe customer id for recurring membership charges. */
   stripeCustomerId?: string;
   /** Stripe subscription id for the owner membership. */
@@ -17,6 +21,18 @@ export type User = {
   /** When true, membership stays active until the current Stripe period ends. */
   membershipCancelAtPeriodEnd?: boolean;
   createdAt: string;
+};
+
+/** Complimentary relocation redeemed against one lockbox in a billing period. */
+export type RelocationRedemption = {
+  id: string;
+  ownerId: string;
+  lockboxId: string;
+  /** Billing period key, e.g. 2026-12 (calendar month until Stripe periods land). */
+  periodKey: string;
+  createdAt: string;
+  /** Reserved for failed/canceled appointments — only "claimed" counts today. */
+  status: "claimed" | "released";
 };
 
 export type KeyHolder = {
@@ -163,6 +179,7 @@ export type StoreData = {
   orders: Order[];
   payments: Payment[];
   passwordResetTokens?: PasswordResetToken[];
+  relocationRedemptions?: RelocationRedemption[];
   settings?: {
     pricing?: PricingSettings;
   };

@@ -2,6 +2,10 @@ import "server-only";
 
 import { getLivePricing } from "@/lib/db";
 import {
+  getMembershipPlan,
+  type MembershipPlanId,
+} from "@/lib/membership-plans";
+import {
   convertLockTotal,
   newLockTotal,
   type CheckoutKind,
@@ -24,6 +28,8 @@ export async function createOwnerCheckoutSession(input: {
   hasMembership?: boolean;
   /** Activation only: include first-month membership in this checkout. */
   includeMembership?: boolean;
+  /** Plan for first-month membership when includeMembership is true. */
+  membershipPlanId?: MembershipPlanId;
 }): Promise<CheckoutResult> {
   const kind = input.kind || "activation";
   const config = getPaymentsConfig();
@@ -32,13 +38,14 @@ export async function createOwnerCheckoutSession(input: {
   const hasMembership = Boolean(input.hasMembership);
   const includeMembership =
     kind === "activation" && !hasMembership && Boolean(input.includeMembership);
+  const plan = getMembershipPlan(input.membershipPlanId);
   const convertTotal = convertLockTotal(hasMembership, pricing);
   const amount =
     kind === "convert"
       ? convertTotal
       : kind === "additional"
         ? lockTotal
-        : lockTotal + (includeMembership ? pricing.subscriptionAmount : 0);
+        : lockTotal + (includeMembership ? plan.amount : 0);
   const productName =
     kind === "convert"
       ? hasMembership
@@ -47,7 +54,7 @@ export async function createOwnerCheckoutSession(input: {
       : kind === "additional"
         ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`
         : includeMembership
-          ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + first month`
+          ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel} + ${plan.name} first month`
           : `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`;
 
   if (!config.configured) {
@@ -67,6 +74,7 @@ export async function createOwnerCheckoutSession(input: {
       amount,
       hasMembership,
       includeMembership,
+      membershipPlanId: plan.id,
       lockboxId: input.lockboxId,
     });
     return {
@@ -90,6 +98,11 @@ export async function createOwnerCheckoutSession(input: {
       "metadata[includeMembership]",
       includeMembership ? "1" : "0",
     );
+    if (includeMembership) {
+      params.set("metadata[membershipPlanId]", plan.id);
+      params.set("subscription_data[metadata][membershipPlanId]", plan.id);
+      params.set("subscription_data[metadata][ownerId]", input.ownerId);
+    }
     if (input.lockboxId) {
       params.set("metadata[lockboxId]", input.lockboxId);
     }
@@ -140,26 +153,39 @@ export async function createOwnerCheckoutSession(input: {
         "line_items[1][price_data][unit_amount]",
         String(pricing.installFeeAmount * 100),
       );
-    } else if (
-      includeMembership &&
-      config.flatFeePriceId &&
-      config.subscriptionPriceId
-    ) {
+    } else if (includeMembership && config.flatFeePriceId) {
       const flat = await resolveStripePriceId(
         config.secretKey,
         config.flatFeePriceId,
       );
-      const sub = await resolveStripePriceId(
-        config.secretKey,
-        config.subscriptionPriceId,
-      );
       if (!flat.ok) return { ok: false, error: flat.error };
-      if (!sub.ok) return { ok: false, error: sub.error };
+      const planPriceId =
+        plan.id === "professional"
+          ? config.professionalPriceId
+          : plan.id === "business"
+            ? config.businessPriceId
+            : config.starterPriceId;
       params.set("mode", "subscription");
       params.set("line_items[0][price]", flat.priceId);
       params.set("line_items[0][quantity]", "1");
-      params.set("line_items[1][price]", sub.priceId);
-      params.set("line_items[1][quantity]", "1");
+      if (planPriceId) {
+        const sub = await resolveStripePriceId(config.secretKey, planPriceId);
+        if (!sub.ok) return { ok: false, error: sub.error };
+        params.set("line_items[1][price]", sub.priceId);
+        params.set("line_items[1][quantity]", "1");
+      } else {
+        params.set("line_items[1][quantity]", "1");
+        params.set("line_items[1][price_data][currency]", "usd");
+        params.set(
+          "line_items[1][price_data][product_data][name]",
+          `${pricing.subscriptionLabel} · ${plan.name}`,
+        );
+        params.set(
+          "line_items[1][price_data][unit_amount]",
+          String(plan.amountCents),
+        );
+        params.set("line_items[1][price_data][recurring][interval]", "month");
+      }
     } else if (config.flatFeePriceId) {
       const flat = await resolveStripePriceId(
         config.secretKey,
@@ -185,11 +211,11 @@ export async function createOwnerCheckoutSession(input: {
       params.set("line_items[1][price_data][currency]", "usd");
       params.set(
         "line_items[1][price_data][product_data][name]",
-        pricing.subscriptionLabel,
+        `${pricing.subscriptionLabel} · ${plan.name}`,
       );
       params.set(
         "line_items[1][price_data][unit_amount]",
-        String(pricing.subscriptionAmount * 100),
+        String(plan.amountCents),
       );
       params.set("line_items[1][price_data][recurring][interval]", "month");
     } else {
