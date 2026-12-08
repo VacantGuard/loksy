@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { findUserByEmail, verifyPassword } from "@/lib/db";
 import { setSession } from "@/lib/session";
 
-export const runtime = "nodejs";
-
 export async function POST(request: Request) {
   try {
     const form = await request.formData();

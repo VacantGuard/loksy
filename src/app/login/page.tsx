@@ -4,7 +4,6 @@ export const metadata = {
   title: "Sign in",
 };
 
-export const runtime = "nodejs";
 export const instant = false;
 
 export default async function LoginPage({
