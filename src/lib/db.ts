@@ -43,77 +43,15 @@ function emptyStore(): StoreData {
   };
 }
 
-const DEMO_PASSWORD = "demo1234";
-
-/** Opt out of demo bootstrap with LOKSY_STRICT_PROD=1. */
-function allowDemoBootstrap(): boolean {
-  return process.env.LOKSY_STRICT_PROD?.trim() !== "1";
-}
-
-async function demoUsers(now: string): Promise<{
-  owner: User;
-  admin: User;
-  ownerId: string;
-}> {
-  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
-  const ownerId = randomUUID();
-  return {
-    ownerId,
-    owner: {
-      id: ownerId,
-      email: "owner@loksy.demo",
-      name: "Demo Owner",
-      passwordHash,
-      role: "owner",
-      membershipActive: true,
-      createdAt: now,
-    },
-    admin: {
-      id: randomUUID(),
-      email: "admin@loksy.demo",
-      name: "Loksy Admin",
-      passwordHash,
-      role: "admin",
-      createdAt: now,
-    },
-  };
-}
-
-/** Ensure demo owner/admin exist so published login works without signup. */
-async function ensureBootstrapUsers(store: StoreData): Promise<StoreData> {
-  if (!allowDemoBootstrap()) return store;
-
-  const now = new Date().toISOString();
-  let changed = false;
-  const users = [...store.users];
-
-  if (!users.some((u) => u.email.toLowerCase() === "admin@loksy.demo")) {
-    const { admin } = await demoUsers(now);
-    users.push(admin);
-    changed = true;
-  }
-  if (!users.some((u) => u.email.toLowerCase() === "owner@loksy.demo")) {
-    const { owner } = await demoUsers(now);
-    users.push(owner);
-    changed = true;
-  }
-
-  if (!changed) return store;
-  return { ...store, users };
-}
-
 async function seedStore(): Promise<StoreData> {
-  const now = new Date().toISOString();
-  const { owner, admin, ownerId } = await demoUsers(now);
-
-  // Production: bootstrap demo logins only (no sample lockboxes), unless strict.
+  // Never ship known demo passwords into production data.
   if (process.env.NODE_ENV === "production") {
-    if (!allowDemoBootstrap()) return emptyStore();
-    return {
-      ...emptyStore(),
-      users: [owner, admin],
-    };
+    return emptyStore();
   }
+
+  const passwordHash = await bcrypt.hash("demo1234", 10);
+  const ownerId = randomUUID();
+  const now = new Date().toISOString();
 
   const lincolnId = randomUUID();
   const wickerId = randomUUID();
@@ -129,7 +67,25 @@ async function seedStore(): Promise<StoreData> {
   const subPaidAt = new Date("2026-12-01T12:00:00.000Z").toISOString();
 
   const store: StoreData = {
-    users: [owner, admin],
+    users: [
+      {
+        id: ownerId,
+        email: "owner@loksy.demo",
+        name: "Demo Owner",
+        passwordHash,
+        role: "owner",
+        membershipActive: true,
+        createdAt: now,
+      },
+      {
+        id: randomUUID(),
+        email: "admin@loksy.demo",
+        name: "Loksy Admin",
+        passwordHash,
+        role: "admin",
+        createdAt: now,
+      },
+    ],
     lockboxes: [
       {
         id: lincolnId,
@@ -387,10 +343,8 @@ async function getStore(): Promise<StoreData> {
 
   const fromDisk = await readFromDisk();
   if (fromDisk) {
-    const ensured = await ensureBootstrapUsers(fromDisk);
-    globalThis.__loksyStore = ensured;
-    if (ensured !== fromDisk) await writeToDisk(ensured);
-    return ensured;
+    globalThis.__loksyStore = fromDisk;
+    return fromDisk;
   }
 
   const seeded = await seedStore();
@@ -977,6 +931,17 @@ export async function updateInstallRequestStatus(
   if (!request) return null;
   request.status = status;
   if (status === "completed" && request.lockboxId) {
+    const relatedOrders = store.orders.filter((o) => o.installRequestId === id);
+    for (const order of relatedOrders) {
+      const paid = store.payments.some(
+        (p) => p.orderId === order.id && p.status === "succeeded",
+      );
+      if (order.status === "open" && !paid) {
+        // Do not activate locks or fulfill unpaid orders.
+        return null;
+      }
+    }
+
     const box = store.lockboxes.find(
       (b) => b.id === request.lockboxId && b.ownerId === ownerId,
     );
@@ -989,8 +954,8 @@ export async function updateInstallRequestStatus(
       }
       box.updatedAt = new Date().toISOString();
     }
-    for (const order of store.orders) {
-      if (order.installRequestId === id && order.status === "open") {
+    for (const order of relatedOrders) {
+      if (order.status === "open") {
         order.status = "fulfilled";
       }
     }

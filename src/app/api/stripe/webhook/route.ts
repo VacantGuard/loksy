@@ -3,6 +3,7 @@ import {
   findOwnerByStripeCustomerId,
   findOwnerByStripeSubscriptionId,
   getLivePricing,
+  recordCheckoutPayment,
   recordMembershipCycle,
   setOwnerMembership,
 } from "@/lib/db";
@@ -112,20 +113,21 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (
-      event.type === "checkout.session.completed" &&
-      (obj.metadata?.checkoutKind === "membership" || obj.mode === "subscription")
-    ) {
+    if (event.type === "checkout.session.completed") {
       const ownerId = await resolveOwnerId(obj);
-      const subId = subscriptionId(obj.subscription);
-      const custId = customerId(obj.customer);
-      if (ownerId) {
+      const kind = obj.metadata?.checkoutKind;
+      const isMembership =
+        kind === "membership" || obj.mode === "subscription";
+
+      if (ownerId && isMembership) {
+        const subId = subscriptionId(obj.subscription);
+        const custId = customerId(obj.customer);
         await setOwnerMembership(ownerId, true, {
           stripeCustomerId: custId ?? null,
           stripeSubscriptionId: subId ?? null,
           cancelAtPeriodEnd: false,
         });
-        if (obj.metadata?.checkoutKind === "membership") {
+        if (kind === "membership") {
           const pricing = await getLivePricing();
           await recordMembershipCycle({
             ownerId,
@@ -136,6 +138,35 @@ export async function POST(request: Request) {
             status: "succeeded",
           });
         }
+      } else if (
+        ownerId &&
+        (obj.mode === "payment" ||
+          kind === "install" ||
+          kind === "convert" ||
+          kind === "additional")
+      ) {
+        const pricing = await getLivePricing();
+        const amountCents =
+          typeof (obj as { amount_total?: number }).amount_total === "number"
+            ? (obj as { amount_total?: number }).amount_total!
+            : null;
+        const description =
+          kind === "convert"
+            ? pricing.conversionFeeLabel
+            : kind === "additional"
+              ? `${pricing.lockboxLabel} + ${pricing.installFeeLabel}`
+              : pricing.flatFeeLabel;
+        await recordCheckoutPayment({
+          ownerId,
+          amount:
+            amountCents !== null
+              ? Math.round(amountCents) / 100
+              : pricing.flatFeeAmount,
+          description,
+          method: "stripe",
+          externalId: obj.id,
+          status: "succeeded",
+        });
       }
     }
 

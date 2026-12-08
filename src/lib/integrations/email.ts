@@ -7,6 +7,19 @@ export type EmailResult =
   | { ok: true; mode: "sample"; id: string }
   | { ok: false; error: string };
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function textToSafeHtml(text: string): string {
+  return `<p>${escapeHtml(text).replace(/\n/g, "<br/>")}</p>`;
+}
+
 export async function sendEmail(input: {
   to: string;
   subject: string;
@@ -38,7 +51,7 @@ export async function sendEmail(input: {
         to: [input.to],
         subject: input.subject,
         text: input.text,
-        html: input.html || `<p>${input.text.replace(/\n/g, "<br/>")}</p>`,
+        html: input.html || textToSafeHtml(input.text),
       }),
     });
 
