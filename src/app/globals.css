@@ -92,7 +92,7 @@ body {
   color: var(--ink);
   border: 1px solid color-mix(in oklab, var(--steel) 28%, transparent);
   font-weight: 600;
-  border-radius: 0.4rem;
+  border-radius: 0.75rem;
   padding: 0.85rem 1.25rem;
   min-height: 2.75rem;
   transition: background 0.15s ease, border-color 0.15s ease;
@@ -191,7 +191,7 @@ body {
   background: var(--brass);
   color: var(--ink);
   font-weight: 650;
-  border-radius: 0.4rem;
+  border-radius: 0.75rem;
   padding: 0.85rem 1.35rem;
   min-height: 2.75rem;
   transition: background 0.15s ease, transform 0.15s ease;
