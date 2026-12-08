@@ -49,27 +49,42 @@ export async function POST(request: Request) {
 
     let dest = "/terminal";
     if (intentDate && intentWindow && intentAddress && intentCity && intentZip) {
-      const { lockbox } = await createInstallRequest({
-        ownerId: user.id,
-        addressLine1: intentAddress,
-        city: intentCity,
-        state: intentState || "IL",
-        zip: intentZip,
-        preferredDate: intentDate,
-        preferredWindow: intentWindow,
-      });
-      await notifyInstallScheduled({
-        ownerEmail: user.email,
-        ownerName: user.name,
-        address: `${intentAddress}, ${intentCity}, ${intentState || "IL"} ${intentZip}`,
-        preferredDate: intentDate,
-        preferredWindow: intentWindow,
-      });
-      dest = `/terminal/billing?purchase=1&box=${encodeURIComponent(lockbox.id)}`;
+      try {
+        const { lockbox } = await createInstallRequest({
+          ownerId: user.id,
+          addressLine1: intentAddress,
+          city: intentCity,
+          state: intentState || "IL",
+          zip: intentZip,
+          preferredDate: intentDate,
+          preferredWindow: intentWindow,
+        });
+        await notifyInstallScheduled({
+          ownerEmail: user.email,
+          ownerName: user.name,
+          address: `${intentAddress}, ${intentCity}, ${intentState || "IL"} ${intentZip}`,
+          preferredDate: intentDate,
+          preferredWindow: intentWindow,
+        });
+        dest = `/terminal/billing?purchase=1&box=${encodeURIComponent(lockbox.id)}`;
+      } catch (scheduleErr) {
+        // Account exists — don't fail signup if install scheduling/email fails.
+        console.error("[loksy:auth:signup:schedule]", scheduleErr);
+        dest = "/terminal";
+      }
     }
 
     const response = NextResponse.redirect(new URL(dest, request.url), 303);
-    return applySessionCookie(response, { userId: user.id });
+    try {
+      return await applySessionCookie(response, { userId: user.id });
+    } catch (sessionErr) {
+      console.error("[loksy:auth:signup:session]", sessionErr);
+      // Account was created; send them to login rather than a raw 500.
+      return NextResponse.redirect(
+        new URL("/login?email=" + encodeURIComponent(email), request.url),
+        303,
+      );
+    }
   } catch (err) {
     console.error("[loksy:auth:signup]", err);
     const message = err instanceof Error ? err.message : "";

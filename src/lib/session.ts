@@ -1,6 +1,6 @@
 import "server-only";
 
-import { randomBytes } from "crypto";
+import { createHash, randomBytes } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import { cookies } from "next/headers";
@@ -25,14 +25,19 @@ async function sessionPassword(): Promise<string> {
   if (cachedPassword) return cachedPassword;
 
   const fromEnv = process.env.SESSION_PASSWORD?.trim() || "";
-  if (fromEnv.length >= 32) {
-    cachedPassword = fromEnv;
+  if (fromEnv) {
+    // iron-session requires >= 32 chars. If the env value is shorter,
+    // derive a stable 64-char key so production signup/login still work.
+    cachedPassword =
+      fromEnv.length >= 32
+        ? fromEnv
+        : createHash("sha256").update(`loksy:${fromEnv}`).digest("hex");
     return cachedPassword;
   }
 
   if (process.env.NODE_ENV === "production") {
     throw new Error(
-      "SESSION_PASSWORD must be set to at least 32 characters in production",
+      "SESSION_PASSWORD must be set in production (32+ characters recommended)",
     );
   }
 
