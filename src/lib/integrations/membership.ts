@@ -2,6 +2,7 @@ import "server-only";
 
 import { getLivePricing } from "@/lib/db";
 import { getPaymentsConfig } from "./config";
+import { resolveStripePriceId } from "./stripe-price";
 
 export type MembershipCheckoutResult =
   | { ok: true; mode: "live" | "sample"; url: string; id: string }
@@ -87,7 +88,14 @@ export async function createMembershipCheckoutSession(input: {
     params.set("line_items[0][quantity]", "1");
 
     if (config.subscriptionPriceId) {
-      params.set("line_items[0][price]", config.subscriptionPriceId);
+      const resolved = await resolveStripePriceId(
+        config.secretKey,
+        config.subscriptionPriceId,
+      );
+      if (!resolved.ok) {
+        return { ok: false, error: resolved.error };
+      }
+      params.set("line_items[0][price]", resolved.priceId);
     } else {
       params.set("line_items[0][price_data][currency]", "usd");
       params.set(

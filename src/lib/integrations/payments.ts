@@ -7,6 +7,7 @@ import {
   type CheckoutKind,
 } from "@/lib/pricing";
 import { getPaymentsConfig } from "./config";
+import { resolveStripePriceId } from "./stripe-price";
 
 export type CheckoutResult =
   | { ok: true; mode: "live"; url: string; id: string }
@@ -129,14 +130,29 @@ export async function createOwnerCheckoutSession(input: {
         String(pricing.installFeeAmount * 100),
       );
     } else if (config.flatFeePriceId && config.subscriptionPriceId) {
+      const flat = await resolveStripePriceId(
+        config.secretKey,
+        config.flatFeePriceId,
+      );
+      const sub = await resolveStripePriceId(
+        config.secretKey,
+        config.subscriptionPriceId,
+      );
+      if (!flat.ok) return { ok: false, error: flat.error };
+      if (!sub.ok) return { ok: false, error: sub.error };
       params.set("mode", "subscription");
-      params.set("line_items[0][price]", config.flatFeePriceId);
+      params.set("line_items[0][price]", flat.priceId);
       params.set("line_items[0][quantity]", "1");
-      params.set("line_items[1][price]", config.subscriptionPriceId);
+      params.set("line_items[1][price]", sub.priceId);
       params.set("line_items[1][quantity]", "1");
     } else if (config.flatFeePriceId) {
+      const flat = await resolveStripePriceId(
+        config.secretKey,
+        config.flatFeePriceId,
+      );
+      if (!flat.ok) return { ok: false, error: flat.error };
       params.set("mode", "payment");
-      params.set("line_items[0][price]", config.flatFeePriceId);
+      params.set("line_items[0][price]", flat.priceId);
       params.set("line_items[0][quantity]", "1");
     } else {
       params.set("mode", "payment");
