@@ -1,7 +1,7 @@
 export const SITE_NAME = "Loksy";
-export const SITE_TAGLINE = "Lockbox install, relocate & management";
+export const SITE_TAGLINE = "Install. Manage. Share.";
 export const SITE_DESCRIPTION =
-  "Loksy installs, relocates, and manages lockboxes across Chicagoland — Cook, DuPage, Lake, Will, and Kane counties — so you don’t have to. Live codes and virtual keys live in one owner terminal.";
+  "Loksy is property access management for Chicagoland — we install and relocate lockboxes, then you share access and manage virtual keys from one owner dashboard across Cook, DuPage, Lake, Will, and Kane counties.";
 
 /** Counties we serve (Chicagoland + suburbs). */
 export const SERVICE_COUNTIES = [

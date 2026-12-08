@@ -36,14 +36,14 @@ export function SiteHeader({ tone = "light" }: { tone?: "dark" | "light" }) {
 
         <div className="flex items-center gap-3 sm:gap-5 md:gap-7">
           <nav className="hidden items-center gap-6 text-[0.95rem] font-medium md:flex">
+            <a href="/#how" className={linkClass}>
+              How it works
+            </a>
             <a href="/#features" className={linkClass}>
               Features
             </a>
             <a href="/#pricing" className={linkClass}>
               Pricing
-            </a>
-            <a href="/#how" className={linkClass}>
-              How it works
             </a>
           </nav>
 
@@ -62,7 +62,7 @@ export function SiteHeader({ tone = "light" }: { tone?: "dark" | "light" }) {
               href="/#schedule"
               className="shrink-0 rounded-full bg-brass px-4 py-2 text-sm font-semibold text-white transition hover:bg-brass-soft"
             >
-              Activate Lock
+              Get Started
             </a>
           </div>
         </div>
