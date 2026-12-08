@@ -334,22 +334,15 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <MembershipPricingCards setupTotal={newTotal} ctaHref="#schedule" />
-
-          <div className="mt-10 rounded-2xl border border-steel/10 bg-paper/70 px-6 py-6 sm:px-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass">
-              One-time setup (per box)
-            </p>
-            <p className="font-display mt-2 text-3xl font-bold text-ink">
-              {newTotal}
-            </p>
-            <p className="mt-2 text-sm text-slate">
-              {formatMoney(pricing.lockboxAmount)} hardware +{" "}
-              {formatMoney(pricing.installFeeAmount)} installation. Convert an
-              owned lockbox for {convertWith} with membership, or {convertWithout}{" "}
-              without. Memberships starting at {membershipFrom}.
-            </p>
-          </div>
+          <MembershipPricingCards
+            setupTotal={newTotal}
+            lockboxAmount={formatMoney(pricing.lockboxAmount)}
+            installFeeAmount={formatMoney(pricing.installFeeAmount)}
+            convertWith={convertWith}
+            convertWithout={convertWithout}
+            membershipFrom={membershipFrom}
+            ctaHref="#schedule"
+          />
         </div>
       </section>
 
