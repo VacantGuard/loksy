@@ -88,6 +88,8 @@ export type InstallRequest = {
 
 export type OrderKind = "install" | "subscription";
 export type OrderStatus = "open" | "fulfilled" | "canceled";
+/** Install checkout flavor — used to resume unpaid purchase flows. */
+export type InstallCheckoutKind = "activation" | "additional" | "convert";
 
 export type Order = {
   id: string;
@@ -95,6 +97,8 @@ export type Order = {
   lockboxId?: string;
   installRequestId?: string;
   kind: OrderKind;
+  /** Present on install orders created after payment-gating landed. */
+  checkoutKind?: InstallCheckoutKind;
   description: string;
   amount: number;
   currency: string;

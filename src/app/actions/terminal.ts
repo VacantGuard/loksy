@@ -8,6 +8,7 @@ import {
   createInstallRequest,
   createSupportRequest,
   getLockbox,
+  isOwnerLockboxPaid,
   listLockboxes,
   ownerHasMembership,
   relocateLockbox,
@@ -66,7 +67,11 @@ export async function requestInstall(
     }
 
     const placement = String(formData.get("placement") || "new").trim();
-    const existingBoxes = await listLockboxes(owner.id);
+    // Count unpaid reserved locks too — otherwise a second form submit
+    // before checkout would look like a first activation.
+    const existingBoxes = await listLockboxes(owner.id, {
+      includeUnpaid: true,
+    });
     const hasMembership = await ownerHasMembership(owner.id);
     const feeKind =
       placement === "convert"
@@ -187,6 +192,12 @@ export async function relocateOwnedLockbox(
     return {
       error:
         "Active membership is required for free relocation. Subscribe under Billing first.",
+    };
+  }
+
+  if (!(await isOwnerLockboxPaid(owner.id, lockboxId))) {
+    return {
+      error: "Complete payment before relocating this virtual lock.",
     };
   }
 
@@ -335,6 +346,9 @@ export async function addAccessCode(
   }
   if (!email || !email.includes("@")) {
     return { error: "Email is required — the access code is sent by email." };
+  }
+  if (!(await isOwnerLockboxPaid(owner.id, lockboxId))) {
+    return { error: "Complete payment before managing access codes." };
   }
 
   const box = await addKeyHolder(owner.id, lockboxId, {

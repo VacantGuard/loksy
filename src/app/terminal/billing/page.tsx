@@ -3,7 +3,9 @@ import { requireOwner } from "@/lib/auth";
 import {
   getLivePricing,
   getLockbox,
+  getOpenInstallOrderForLockbox,
   getOwnerMembership,
+  isOwnerLockboxPaid,
   listLockboxes,
 } from "@/lib/db";
 import {
@@ -38,6 +40,7 @@ export default async function BillingPage({
 }) {
   const owner = await requireOwner();
   const params = await searchParams;
+  // Paid locks only — unpaid reservations stay off the owned count.
   const boxes = await listLockboxes(owner.id);
   const boxCount = boxes.length;
   const payments = getPaymentsConfig();
@@ -47,7 +50,7 @@ export default async function BillingPage({
   ]);
   const hasMembership = membership.active;
 
-  const checkoutKind: CheckoutKind | null =
+  let checkoutKind: CheckoutKind | null =
     params.purchase === "additional"
       ? "additional"
       : params.purchase === "convert"
@@ -56,10 +59,24 @@ export default async function BillingPage({
           ? "activation"
           : null;
 
-  const purchaseBox =
-    params.box && checkoutKind
-      ? await getLockbox(owner.id, params.box)
-      : null;
+  const candidateBox = params.box
+    ? await getLockbox(owner.id, params.box)
+    : null;
+
+  // Resume unpaid checkout even if purchase= was dropped from the URL.
+  if (candidateBox && !checkoutKind) {
+    const openOrder = await getOpenInstallOrderForLockbox(
+      owner.id,
+      candidateBox.id,
+    );
+    if (openOrder?.checkoutKind) {
+      checkoutKind = openOrder.checkoutKind;
+    } else if (!(await isOwnerLockboxPaid(owner.id, candidateBox.id))) {
+      checkoutKind = "activation";
+    }
+  }
+
+  const purchaseBox = candidateBox && checkoutKind ? candidateBox : null;
 
   const isConvert = checkoutKind === "convert";
   const dueNow = isConvert
@@ -156,13 +173,14 @@ export default async function BillingPage({
       {params.paid || params.checkout === "sample" ? (
         <p className="mt-4 rounded-md border border-ok/20 bg-ok/10 px-3 py-2 text-sm text-ok">
           {params.checkout === "sample"
-            ? "Sample checkout completed — no charge (Stripe not connected)."
-            : "Payment flow returned successfully."}
+            ? "Sample checkout completed — your virtual lock is now in the terminal (no charge; Stripe not connected)."
+            : "Payment received — your virtual lock is added to the terminal once the charge confirms."}
         </p>
       ) : null}
       {params.canceled ? (
         <p className="mt-4 rounded-md border border-steel/15 bg-mist/40 px-3 py-2 text-sm text-steel">
-          Checkout canceled — your lock stays on the account; you can pay anytime.
+          Checkout canceled — the virtual lock is reserved until you complete
+          payment; it will not appear in your terminal until then.
         </p>
       ) : null}
       {params.membership === "subscribed" ? (
