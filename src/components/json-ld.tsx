@@ -1,7 +1,21 @@
-import { BUSINESS, getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import {
+  BUSINESS,
+  getSiteUrl,
+  SERVICE_COUNTIES,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+} from "@/lib/site";
 
 export function HomeJsonLd() {
   const url = getSiteUrl();
+  const counties = SERVICE_COUNTIES.map((name) => ({
+    "@type": "AdministrativeArea",
+    name: `${name} County`,
+    containedInPlace: {
+      "@type": "State",
+      name: "Illinois",
+    },
+  }));
 
   const graph = {
     "@context": "https://schema.org",
@@ -14,14 +28,7 @@ export function HomeJsonLd() {
         description: BUSINESS.description,
         url,
         image: `${url}/brand/lockbox-hero.jpg`,
-        areaServed: {
-          "@type": "City",
-          name: "Chicago",
-          containedInPlace: {
-            "@type": "State",
-            name: "Illinois",
-          },
-        },
+        areaServed: counties,
         address: {
           "@type": "PostalAddress",
           addressLocality: BUSINESS.address.addressLocality,
@@ -32,8 +39,10 @@ export function HomeJsonLd() {
         knowsAbout: [
           "virtual locks",
           "digital lock access",
+          "lockbox install",
+          "lockbox relocation",
           "property access management",
-          "Chicago virtual lock service",
+          "Chicagoland lockbox service",
         ],
       },
       {
@@ -42,9 +51,9 @@ export function HomeJsonLd() {
         name: "Virtual lock activation",
         serviceType: BUSINESS.serviceType,
         provider: { "@id": `${url}/#business` },
-        areaServed: "Chicago, IL",
+        areaServed: counties,
         description:
-          "Loksy activates a virtual lock at your Chicago address and gives the account owner a terminal for live codes, virtual keys, and service.",
+          "Loksy installs, relocates, and manages lockboxes across Chicagoland and gives the account owner a terminal for live codes, virtual keys, and service.",
         url: `${url}/#schedule`,
       },
       {
@@ -69,7 +78,7 @@ export function HomeJsonLd() {
             name: "What is a Loksy virtual lock?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "A digital lock tied to a Chicago address. Owners mint a master code, issue virtual keys, and manage access from an owner-only terminal.",
+              text: "A digital lock tied to your property address. Owners mint a master code, issue virtual keys, and manage access from an owner-only terminal.",
             },
           },
           {
@@ -82,10 +91,18 @@ export function HomeJsonLd() {
           },
           {
             "@type": "Question",
+            name: "Where do you install?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: `Chicago and the surrounding suburbs across ${SERVICE_COUNTIES.join(", ")} Counties.`,
+            },
+          },
+          {
+            "@type": "Question",
             name: "How do I get a virtual lock?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Use the calendar on the Loksy website to pick a setup window and Chicago address, then create your owner account to activate the lock in your terminal.",
+              text: "Use the calendar on the Loksy website to pick a setup window and address, then create your owner account to activate the lock in your terminal.",
             },
           },
           {

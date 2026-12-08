@@ -7,17 +7,23 @@ const STEPS = [
   {
     key: "book",
     image: "/how/book-activation.jpg",
-    alt: "Book Activation — schedule a Chicago address and activation date in Loksy",
+    alt: "Book activation — pick a date for Loksy to install your lockbox",
+    title: "Book activation",
+    body: "Pick a date, we install lockbox and input code you select.",
   },
   {
     key: "live",
     image: "/how/go-live.jpg",
     alt: "Go Live — Loksy lockbox ordered, set up, and active at your address",
+    title: "Go live",
+    body: "We mount the lockbox and set it up at your address.",
   },
   {
     key: "keys",
     image: "/how/issue-keys.jpg",
     alt: "Issue Virtual Keys — mint and revoke guest, cleaner, and contractor codes",
+    title: "Issue virtual keys",
+    body: "Share live codes from your terminal — revoke anytime.",
   },
 ] as const;
 
@@ -56,6 +62,12 @@ export function HowSteps() {
               className="h-auto w-full"
               priority={index === 0}
             />
+            <h3 className="font-display mt-4 text-xl font-semibold text-ink">
+              {item.title}
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-slate md:text-base">
+              {item.body}
+            </p>
           </li>
         ))}
       </ol>

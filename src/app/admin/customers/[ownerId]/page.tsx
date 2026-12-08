@@ -268,10 +268,18 @@ export default async function AdminCustomerProfilePage({
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
             {support.map((ticket) => (
               <li key={ticket.id} className="py-3 text-sm">
-                <p className="font-medium text-ink">{ticket.subject}</p>
+                <Link
+                  href={`/admin/support/${ticket.id}`}
+                  className="font-medium text-ink hover:text-lake"
+                >
+                  {ticket.subject}
+                </Link>
                 <p className="mt-0.5 text-fog">
-                  {formatAdminDate(ticket.createdAt)} ·{" "}
+                  {formatAdminDate(ticket.updatedAt)} ·{" "}
                   <span className="capitalize">{ticket.status.replace("_", " ")}</span>
+                  {" · "}
+                  {ticket.messages.length} message
+                  {ticket.messages.length === 1 ? "" : "s"}
                 </p>
               </li>
             ))}

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireOwnerForAction } from "@/lib/auth";
 import {
   addKeyHolder,
+  addSupportMessage,
   createInstallRequest,
   createSupportRequest,
   getLockbox,
@@ -255,7 +256,7 @@ export async function schedulePublicInstall(
 
   if (!preferredDate || !preferredWindow || !addressLine1 || !city || !zip) {
     return {
-      error: "Pick a date, window, and Chicago address to continue.",
+      error: "Pick a date, window, and service-area address to continue.",
     };
   }
 
@@ -411,7 +412,7 @@ export async function submitSupport(
     return { error: "Subject and message are required." };
   }
 
-  await createSupportRequest({
+  const request = await createSupportRequest({
     ownerId: owner.id,
     subject,
     message,
@@ -431,8 +432,29 @@ export async function submitSupport(
   });
 
   revalidateOwnerAdminSurfaces();
-  return {
-    success:
-      "Support request sent to Loksy ops. Track status here — we'll also email you.",
-  };
+  redirect(`/terminal/support/${request.id}`);
+}
+
+export async function replyOwnerSupport(
+  requestId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const owner = await requireOwnerForAction();
+  const body = String(formData.get("body") || "").trim();
+  if (!body) return { error: "Write a reply before sending." };
+
+  const updated = await addSupportMessage({
+    requestId,
+    authorRole: "owner",
+    authorId: owner.id,
+    body,
+    ownerId: owner.id,
+  });
+  if (!updated) return { error: "Thread not found." };
+
+  revalidateOwnerAdminSurfaces();
+  revalidatePath(`/terminal/support/${requestId}`);
+  revalidatePath(`/admin/support/${requestId}`);
+  return { success: "Reply sent." };
 }

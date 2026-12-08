@@ -1,11 +1,11 @@
 # Loksy
 
-> Chicago virtual locks for individuals and businesses. One local brand: activate a digital lock at your address, then manage live codes and virtual keys from an owner terminal.
+> Chicagoland lockboxes for individuals and businesses. Loksy installs, relocates, and manages lockboxes so you don’t have to — then live codes and virtual keys run from one owner terminal.
 
 ## What Loksy is
 
 - Virtual locks only — not a multi-service property marketplace
-- Serves Chicago (activation tied to addresses the customer specifies)
+- Serves Chicago and suburbs across Cook, DuPage, Lake, Will, and Kane Counties
 - Same owner-account model for individuals and businesses
 - Owner-only terminal (key holders get codes; they do not sign in)
 
@@ -22,7 +22,7 @@
 
 ## How it works
 
-1. Book activation — pick date/window and Chicago address
+1. Book activation — pick date/window and address
 2. Go live — ordered → set up → active
 3. Issue virtual keys — owner shares codes; revoke anytime
 
@@ -35,7 +35,7 @@
 
 - Not a Realtor/MLS lockbox network (SentriLock/Supra)
 - Not a national multi-service boots-on-the-ground marketplace
-- Focus: Chicago-local virtual locks + ongoing owner management
+- Focus: Chicagoland lockboxes + ongoing owner management
 
 ## Legal
 
