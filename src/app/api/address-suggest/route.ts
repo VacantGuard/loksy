@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
 import { suggestChicagoAddresses } from "@/lib/address-suggest";
-import { findUserById } from "@/lib/db";
-import { getSession } from "@/lib/session";
 
+/**
+ * Public local address catalog for the homepage schedule form and owner
+ * install/relocate flows. Suggestions are Chicagoland-only and never forwarded
+ * to a third-party geocoder.
+ */
 export async function GET(request: Request) {
-  const { userId } = await getSession();
-  if (!userId || !(await findUserById(userId))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   const { searchParams } = new URL(request.url);
   const q = (searchParams.get("q") || "").trim();
 
@@ -16,6 +14,5 @@ export async function GET(request: Request) {
     return NextResponse.json({ suggestions: [] });
   }
 
-  // Local catalog only — do not forward address queries to third parties.
   return NextResponse.json({ suggestions: suggestChicagoAddresses(q) });
 }

@@ -15,27 +15,28 @@ function redirectWith(
 }
 
 export async function POST(request: Request) {
-  const form = await request.formData();
-  const email = String(form.get("email") || "").trim().toLowerCase();
-
-  if (!email || !email.includes("@")) {
-    return redirectWith(request, { error: "invalid", email });
-  }
-
-  // Without Turso, owner accounts (and reset tokens) do not persist — the
-  // lookup quietly misses and we would claim "sent" without delivering mail.
-  if (
-    process.env.VERCEL_ENV === "production" &&
-    !getTursoEnv().configured
-  ) {
-    console.error(
-      "[loksy:auth:forgot-password] missing Turso env",
-      getTursoEnv().missing,
-    );
-    return redirectWith(request, { error: "server", email });
-  }
-
+  let email = "";
   try {
+    const form = await request.formData();
+    email = String(form.get("email") || "").trim().toLowerCase();
+
+    if (!email || !email.includes("@")) {
+      return redirectWith(request, { error: "invalid", email });
+    }
+
+    // Without Turso, owner accounts (and reset tokens) do not persist — the
+    // lookup quietly misses and we would claim "sent" without delivering mail.
+    if (
+      process.env.VERCEL_ENV === "production" &&
+      !getTursoEnv().configured
+    ) {
+      console.error(
+        "[loksy:auth:forgot-password] missing Turso env",
+        getTursoEnv().missing,
+      );
+      return redirectWith(request, { error: "server", email });
+    }
+
     const created = await createPasswordResetToken(email);
     if (created) {
       const resetUrl = new URL("/reset-password", request.url);

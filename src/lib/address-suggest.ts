@@ -9,6 +9,9 @@ export type AddressSuggestion = {
 
 /** Local Chicago catalog — no third-party geocoder; queries stay on-server. */
 const CHICAGO_ADDRESSES: Omit<AddressSuggestion, "id" | "label">[] = [
+  // Demo / sample properties used across marketing + seed data
+  { addressLine1: "2140 N Halsted St", city: "Chicago", state: "IL", zip: "60614" },
+  { addressLine1: "1569 N Milwaukee Ave", city: "Chicago", state: "IL", zip: "60622" },
   { addressLine1: "2048 N Halsted St", city: "Chicago", state: "IL", zip: "60614" },
   { addressLine1: "1438 W Division St", city: "Chicago", state: "IL", zip: "60642" },
   { addressLine1: "233 S Wacker Dr", city: "Chicago", state: "IL", zip: "60606" },

@@ -14,11 +14,12 @@ function loginErrorRedirect(
 }
 
 export async function POST(request: Request) {
-  const form = await request.formData();
-  const email = String(form.get("email") || "").trim();
-  const password = String(form.get("password") || "");
-
+  let email = "";
   try {
+    const form = await request.formData();
+    email = String(form.get("email") || "").trim();
+    const password = String(form.get("password") || "");
+
     const user = await findUserByEmail(email);
     if (!user || !(await verifyPassword(user, password))) {
       return loginErrorRedirect(request, "invalid", email);
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
 
     const dest = user.role === "admin" ? "/admin" : "/terminal";
     const response = NextResponse.redirect(new URL(dest, request.url), 303);
-    return applySessionCookie(response, { userId: user.id });
+    return await applySessionCookie(response, { userId: user.id });
   } catch (err) {
     console.error("[loksy:auth:login]", err);
     return loginErrorRedirect(request, "server", email);
