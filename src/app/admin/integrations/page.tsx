@@ -6,13 +6,16 @@ export const metadata = {
   title: "Admin · Integrations",
 };
 
+/** Test-result query flags are URL-specific — allow blocking navigations. */
+export const instant = false;
+
 export default async function AdminIntegrationsPage({
   searchParams,
 }: {
   searchParams: Promise<{ email?: string; sms?: string }>;
 }) {
   const admin = await requireAdmin();
-  const params = await searchParams;
+  const params = await searchParams
   const statuses = listIntegrationStatuses();
 
   return (
