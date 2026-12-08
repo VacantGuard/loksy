@@ -25,7 +25,7 @@ const FAQS = [
   },
   {
     q: "How do I get a virtual lock?",
-    a: "Pick a setup window on the calendar, enter the address, create your owner account, and activate the lock in your terminal.",
+    a: "Pick a preferred date on the calendar, enter the address, create your owner account, and activate the lock in your terminal. Loksy confirms exact install timing afterward.",
   },
   {
     q: "Is Loksy a marketplace for other property services?",
@@ -224,8 +224,9 @@ export default async function HomePage() {
             Pick a date, we install the lockbox and input the code you select.
           </h2>
           <p className="mt-3 max-w-xl text-base text-slate md:text-lg">
-            Choose a day and window. Next you&apos;ll create your owner account so
-            the lock appears in your terminal.
+            Choose a preferred day. Next you&apos;ll create your owner account so
+            the lock appears in your terminal — we&apos;ll confirm exact install
+            timing with you.
           </p>
           <div className="mt-10">
             <Suspense

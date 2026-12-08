@@ -3,6 +3,7 @@
 import { useMemo, useState, useActionState, useEffect } from "react";
 import { schedulePublicInstall, type ActionState } from "@/app/actions/terminal";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
+import { FLEXIBLE_INSTALL_WINDOW } from "@/lib/admin-format";
 
 function startOfDay(d: Date) {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -21,12 +22,6 @@ function formatISODate(d: Date) {
   return `${y}-${m}-${day}`;
 }
 
-const WINDOWS = [
-  { value: "morning", label: "Morning · 8–12" },
-  { value: "afternoon", label: "Afternoon · 12–4" },
-  { value: "evening", label: "Evening · 4–7" },
-] as const;
-
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 export function ScheduleCalendar({
@@ -39,7 +34,6 @@ export function ScheduleCalendar({
   const [today, setToday] = useState<Date | null>(null);
   const [cursor, setCursor] = useState<Date | null>(null);
   const [selected, setSelected] = useState<string>(defaultDate || "");
-  const [windowValue, setWindowValue] = useState("morning");
   const [state, action, pending] = useActionState<ActionState, FormData>(
     schedulePublicInstall,
     {},
@@ -173,26 +167,28 @@ export function ScheduleCalendar({
           className={embedded ? "space-y-4" : "space-y-4 p-5 md:p-7"}
         >
           <input type="hidden" name="preferredDate" value={selected} />
-          <input type="hidden" name="preferredWindow" value={windowValue} />
+          <input
+            type="hidden"
+            name="preferredWindow"
+            value={FLEXIBLE_INSTALL_WINDOW}
+          />
 
           <div>
-            <p className="mb-2 text-sm font-semibold text-steel">Install window</p>
-            <div className="flex flex-col gap-2">
-              {WINDOWS.map((w) => (
-                <button
-                  key={w.value}
-                  type="button"
-                  onClick={() => setWindowValue(w.value)}
-                  className={`rounded-md border px-3 py-2.5 text-left text-sm transition ${
-                    windowValue === w.value
-                      ? "border-lake bg-lake/10 text-lake-deep"
-                      : "border-steel/15 text-steel hover:border-steel/30"
-                  }`}
-                >
-                  {w.label}
-                </button>
-              ))}
-            </div>
+            <p className="text-sm font-semibold text-steel">Preferred date</p>
+            <p className="mt-1 text-sm text-slate">
+              {selected
+                ? new Date(`${selected}T12:00:00`).toLocaleDateString("en-US", {
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })
+                : "Pick a day on the calendar"}
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-fog">
+              Exact install time is confirmed by Loksy after you book — we
+              don&apos;t promise a clock window up front.
+            </p>
           </div>
 
           <AddressAutocomplete showApt={false} showState={false} />

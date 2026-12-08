@@ -45,7 +45,7 @@ const CAPABILITIES = [
     title: "Relocate with membership",
     body: "Move a Loksy lock you already own to a new address — free when membership is active.",
     points: [
-      "Book a new setup window",
+      "Book a preferred install date",
       "Codes clear until the lock is live again",
       "No repurchase for the same unit",
       "Built for landlords and multi-site owners",

@@ -22,8 +22,12 @@ export function formatAdminDate(iso: string) {
   });
 }
 
+/** Default when no clock window is collected from the owner. */
+export const FLEXIBLE_INSTALL_WINDOW = "flexible";
+
 export const INSTALL_WINDOW_LABELS: Record<string, string> = {
-  morning: "Morning · 8–12",
-  afternoon: "Afternoon · 12–4",
-  evening: "Evening · 4–7",
+  flexible: "Time confirmed by Loksy",
+  morning: "Morning (legacy)",
+  afternoon: "Afternoon (legacy)",
+  evening: "Evening (legacy)",
 };

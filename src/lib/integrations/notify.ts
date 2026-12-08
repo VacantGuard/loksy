@@ -42,13 +42,17 @@ export async function notifyInstallScheduled(input: {
   preferredWindow: string;
 }) {
   const subject = "Loksy install scheduled";
+  const windowNote =
+    input.preferredWindow && input.preferredWindow !== "flexible"
+      ? `Preferred window (legacy): ${input.preferredWindow}`
+      : "Exact install time will be confirmed by Loksy.";
   const text = [
     `Hi ${input.ownerName},`,
     "",
     "Your Loksy lockbox install is on the calendar.",
     `Address: ${input.address}`,
-    `Date: ${input.preferredDate}`,
-    `Window: ${input.preferredWindow}`,
+    `Preferred date: ${input.preferredDate}`,
+    windowNote,
     "",
     "Loksy ops has your request in the admin terminal.",
     "Track it anytime in your owner terminal.",
@@ -68,8 +72,8 @@ export async function notifyInstallScheduled(input: {
       "",
       `Owner: ${input.ownerName} <${input.ownerEmail}>`,
       `Address: ${input.address}`,
-      `Date: ${input.preferredDate}`,
-      `Window: ${input.preferredWindow}`,
+      `Preferred date: ${input.preferredDate}`,
+      windowNote,
       "",
       "Open /admin/installs to manage the queue.",
     ].join("\n"),
@@ -79,7 +83,7 @@ export async function notifyInstallScheduled(input: {
   if (input.ownerPhone) {
     sms = await sendSms({
       to: input.ownerPhone,
-      body: `Loksy: install scheduled for ${input.preferredDate} (${input.preferredWindow}) at ${input.address}.`,
+      body: `Loksy: install preferred for ${input.preferredDate} at ${input.address}. We'll confirm timing.`,
     });
   }
 
