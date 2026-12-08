@@ -4,7 +4,7 @@ import {
   createUser,
 } from "@/lib/db";
 import { notifyInstallScheduled } from "@/lib/integrations/notify";
-import { setSession } from "@/lib/session";
+import { applySessionCookie } from "@/lib/session";
 
 function signupErrorRedirect(
   request: Request,
@@ -46,7 +46,6 @@ export async function POST(request: Request) {
 
   try {
     const user = await createUser({ name, email, password });
-    await setSession({ userId: user.id });
 
     let dest = "/terminal";
     if (intentDate && intentWindow && intentAddress && intentCity && intentZip) {
@@ -69,7 +68,8 @@ export async function POST(request: Request) {
       dest = `/terminal/billing?purchase=1&box=${encodeURIComponent(lockbox.id)}`;
     }
 
-    return NextResponse.redirect(new URL(dest, request.url), 303);
+    const response = NextResponse.redirect(new URL(dest, request.url), 303);
+    return applySessionCookie(response, { userId: user.id });
   } catch (err) {
     console.error("[loksy:auth:signup]", err);
     const message = err instanceof Error ? err.message : "";

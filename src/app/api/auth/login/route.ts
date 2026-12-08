@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { findUserByEmail, verifyPassword } from "@/lib/db";
-import { setSession } from "@/lib/session";
+import { applySessionCookie } from "@/lib/session";
 
 function loginErrorRedirect(
   request: Request,
@@ -24,9 +24,9 @@ export async function POST(request: Request) {
       return loginErrorRedirect(request, "invalid", email);
     }
 
-    await setSession({ userId: user.id });
     const dest = user.role === "admin" ? "/admin" : "/terminal";
-    return NextResponse.redirect(new URL(dest, request.url), 303);
+    const response = NextResponse.redirect(new URL(dest, request.url), 303);
+    return applySessionCookie(response, { userId: user.id });
   } catch (err) {
     console.error("[loksy:auth:login]", err);
     return loginErrorRedirect(request, "server", email);
