@@ -14,12 +14,6 @@ export const metadata = {
 
 export const instant = false;
 
-const WINDOW_LABELS: Record<string, string> = {
-  morning: "Morning · 8–12",
-  afternoon: "Afternoon · 12–4",
-  evening: "Evening · 4–7",
-};
-
 function formatDate(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return iso;
@@ -117,11 +111,10 @@ export default async function SchedulePage() {
                       {job.city}, {job.state} {job.zip}
                     </p>
                     <p className="mt-2 text-sm text-steel">
+                      Preferred date:{" "}
                       <span className="font-semibold text-ink">
                         {formatDate(job.preferredDate)}
                       </span>
-                      {" · "}
-                      {WINDOW_LABELS[job.preferredWindow] || job.preferredWindow}
                     </p>
                     {job.notes ? (
                       <p className="mt-1 text-sm text-fog">{job.notes}</p>
@@ -185,8 +178,7 @@ export default async function SchedulePage() {
                       {box?.label || job.addressLine1}
                     </p>
                     <p className="mt-1 text-sm text-slate">
-                      {formatDate(job.preferredDate)} ·{" "}
-                      {WINDOW_LABELS[job.preferredWindow] || job.preferredWindow}
+                      {formatDate(job.preferredDate)}
                     </p>
                     <p className="mt-1 text-sm text-fog">
                       {job.city}, {job.state} {job.zip}

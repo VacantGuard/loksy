@@ -13,6 +13,7 @@ import {
   formatMoney,
   newLockTotal,
 } from "@/lib/pricing";
+import { FLEXIBLE_INSTALL_WINDOW } from "@/lib/admin-format";
 
 function addDays(d: Date, n: number) {
   const next = new Date(d);
@@ -26,12 +27,6 @@ function formatISODate(d: Date) {
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 }
-
-const WINDOWS = [
-  { value: "morning", label: "Morning · 8–12" },
-  { value: "afternoon", label: "Afternoon · 12–4" },
-  { value: "evening", label: "Evening · 4–7" },
-];
 
 type OwnedLockOption = {
   id: string;
@@ -299,28 +294,15 @@ export function InstallForm({
           />
         </label>
 
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-semibold text-steel">
-            Time window
-          </legend>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {WINDOWS.map((w) => (
-              <label
-                key={w.value}
-                className="flex cursor-pointer items-center gap-2 rounded-md border border-steel/15 px-3 py-2.5 text-sm has-[:checked]:border-lake has-[:checked]:bg-lake/10"
-              >
-                <input
-                  type="radio"
-                  name="preferredWindow"
-                  value={w.value}
-                  defaultChecked={w.value === "morning"}
-                  required
-                />
-                {w.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <input
+          type="hidden"
+          name="preferredWindow"
+          value={FLEXIBLE_INSTALL_WINDOW}
+        />
+        <p className="text-sm text-fog">
+          Exact install time is confirmed by Loksy after you book — no clock
+          window up front.
+        </p>
 
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-steel">

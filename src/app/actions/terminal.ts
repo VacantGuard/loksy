@@ -57,13 +57,14 @@ export async function requestInstall(
     const state = String(formData.get("state") || "IL").trim();
     const zip = String(formData.get("zip") || "").trim();
     const preferredDate = String(formData.get("preferredDate") || "").trim();
-    const preferredWindow = String(formData.get("preferredWindow") || "").trim();
+    const preferredWindow =
+      String(formData.get("preferredWindow") || "").trim() || "flexible";
     const notes = String(formData.get("notes") || "").trim();
     const label = String(formData.get("label") || "").trim();
 
-    if (!addressLine1 || !city || !zip || !preferredDate || !preferredWindow) {
+    if (!addressLine1 || !city || !zip || !preferredDate) {
       return {
-        error: "Address, city, ZIP, date, and time window are required.",
+        error: "Address, city, ZIP, and preferred date are required.",
       };
     }
 
@@ -174,19 +175,13 @@ export async function relocateOwnedLockbox(
   const state = String(formData.get("state") || "IL").trim();
   const zip = String(formData.get("zip") || "").trim();
   const preferredDate = String(formData.get("preferredDate") || "").trim();
-  const preferredWindow = String(formData.get("preferredWindow") || "").trim();
+  const preferredWindow =
+    String(formData.get("preferredWindow") || "").trim() || "flexible";
   const notes = String(formData.get("notes") || "").trim();
   const label = String(formData.get("label") || "").trim();
 
-  if (
-    !lockboxId ||
-    !addressLine1 ||
-    !city ||
-    !zip ||
-    !preferredDate ||
-    !preferredWindow
-  ) {
-    return { error: "Address, city, ZIP, date, and time window are required." };
+  if (!lockboxId || !addressLine1 || !city || !zip || !preferredDate) {
+    return { error: "Address, city, ZIP, and preferred date are required." };
   }
 
   if (!(await ownerHasMembership(owner.id))) {
@@ -249,14 +244,15 @@ export async function schedulePublicInstall(
 ): Promise<ActionState> {
   // Public schedule CTA: create account path via signup with install intent
   const preferredDate = String(formData.get("preferredDate") || "").trim();
-  const preferredWindow = String(formData.get("preferredWindow") || "").trim();
+  const preferredWindow =
+    String(formData.get("preferredWindow") || "").trim() || "flexible";
   const addressLine1 = String(formData.get("addressLine1") || "").trim();
   const city = String(formData.get("city") || "").trim();
   const zip = String(formData.get("zip") || "").trim();
 
-  if (!preferredDate || !preferredWindow || !addressLine1 || !city || !zip) {
+  if (!preferredDate || !addressLine1 || !city || !zip) {
     return {
-      error: "Pick a date, window, and service-area address to continue.",
+      error: "Pick a preferred date and service-area address to continue.",
     };
   }
 

@@ -102,7 +102,7 @@ export function HomeJsonLd() {
             name: "How do I get a virtual lock?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Use the calendar on the Loksy website to pick a setup window and address, then create your owner account to activate the lock in your terminal.",
+              text: "Use the calendar on the Loksy website to pick a preferred date and address, then create your owner account to activate the lock in your terminal. Loksy confirms exact install timing afterward.",
             },
           },
           {
