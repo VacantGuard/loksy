@@ -4,6 +4,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
+import { cacheTag } from "next/cache";
 import {
   convertLockTotal,
   newLockTotal,
@@ -263,6 +264,9 @@ function clampMoney(amount: number): number {
 
 /** Live pricing: defaults from code, overridden by admin settings. */
 export async function getLivePricing(): Promise<LivePricing> {
+  "use cache";
+  cacheTag("pricing");
+
   const store = await getStore();
   const overrides = store.settings?.pricing ?? {};
   return {

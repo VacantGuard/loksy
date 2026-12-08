@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireAdminForAction } from "@/lib/auth";
 import {
   findUserById,
@@ -166,6 +166,7 @@ export async function saveAdminPricing(
     conversionFeeAmount: conversion as number,
   });
 
+  updateTag("pricing");
   revalidateAdminBusiness();
   return {
     ok: `Saved. Membership ${formatMoney(pricing.subscriptionAmount)}/mo (default ${formatMoney(PRICING.subscriptionAmount)}).`,
