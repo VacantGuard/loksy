@@ -70,9 +70,31 @@ export default async function SignupPage({
                 autoComplete="new-password"
               />
             </label>
+            <label className="flex items-start gap-2.5 text-sm text-steel">
+              <input
+                type="checkbox"
+                name="acceptTerms"
+                value="1"
+                required
+                className="mt-1 h-4 w-4 shrink-0 rounded border-steel/30 text-lake focus:ring-lake"
+              />
+              <span>
+                I agree to the{" "}
+                <Link
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-lake hover:text-lake-deep"
+                >
+                  Terms and Conditions
+                </Link>
+                .
+              </span>
+            </label>
             {params.error === "invalid" ? (
               <p className="text-sm text-danger" role="alert">
-                Name, email, and a password of at least 8 characters are required.
+                Name, email, a password of at least 8 characters, and accepting
+                the Terms are required.
               </p>
             ) : null}
             {params.error === "exists" ? (

@@ -37,6 +37,10 @@
 - Not a national multi-service boots-on-the-ground marketplace
 - Focus: Chicago-local virtual locks + ongoing owner management
 
+## Legal
+
+- Terms and Conditions: `/terms`
+
 ## Machine-readable
 
 - JSON catalog: `/.well-known/ai-catalog.json`

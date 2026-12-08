@@ -22,10 +22,12 @@ export async function signup(
   const name = String(formData.get("name") || "").trim();
   const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
+  const acceptTerms = String(formData.get("acceptTerms") || "") === "1";
 
-  if (!name || !email || password.length < 8) {
+  if (!name || !email || password.length < 8 || !acceptTerms) {
     return {
-      error: "Name, email, and a password of at least 8 characters are required.",
+      error:
+        "Name, email, a password of at least 8 characters, and accepting the Terms are required.",
     };
   }
 
