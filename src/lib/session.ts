@@ -5,6 +5,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { cookies } from "next/headers";
 import { sealData, unsealData } from "iron-session";
+import type { NextResponse } from "next/server";
 
 export type SessionData = {
   userId?: string;
@@ -12,6 +13,7 @@ export type SessionData = {
 
 const COOKIE_NAME = "loksy_session";
 const LOCAL_SECRET_PATH = path.join(process.cwd(), ".data", "session-secret");
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
 
 let cachedPassword: string | null = null;
 
@@ -55,6 +57,23 @@ async function sessionPassword(): Promise<string> {
   return cachedPassword;
 }
 
+function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: SESSION_TTL_SECONDS,
+  };
+}
+
+async function sealSession(data: SessionData): Promise<string> {
+  return sealData(data, {
+    password: await sessionPassword(),
+    ttl: SESSION_TTL_SECONDS,
+  });
+}
+
 export async function getSession(): Promise<SessionData> {
   try {
     const cookie = (await cookies()).get(COOKIE_NAME)?.value;
@@ -69,29 +88,31 @@ export async function getSession(): Promise<SessionData> {
   }
 }
 
+/** Server Actions / RSC: set via the Next cookie store. */
 export async function setSession(data: SessionData): Promise<void> {
-  const sealed = await sealData(data, {
-    password: await sessionPassword(),
-    ttl: 60 * 60 * 24 * 14,
-  });
+  const sealed = await sealSession(data);
   const jar = await cookies();
-  jar.set(COOKIE_NAME, sealed, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 14,
-  });
+  jar.set(COOKIE_NAME, sealed, sessionCookieOptions());
+}
+
+/**
+ * Route Handlers that return NextResponse.redirect must put the session
+ * cookie on that response — cookies().set() alone often does not stick.
+ */
+export async function applySessionCookie(
+  response: NextResponse,
+  data: SessionData,
+): Promise<NextResponse> {
+  const sealed = await sealSession(data);
+  response.cookies.set(COOKIE_NAME, sealed, sessionCookieOptions());
+  return response;
 }
 
 export async function clearSession(): Promise<void> {
   try {
     const jar = await cookies();
     jar.set(COOKIE_NAME, "", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
+      ...sessionCookieOptions(),
       maxAge: 0,
     });
   } catch {

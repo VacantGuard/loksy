@@ -32,6 +32,8 @@ const DATA_FILE = path.join(DATA_DIR, "loksy.json");
 declare global {
   // eslint-disable-next-line no-var
   var __loksyStore: StoreData | undefined;
+  // eslint-disable-next-line no-var
+  var __loksyBootstrapSynced: string | undefined;
 }
 
 function emptyStore(): StoreData {
@@ -341,25 +343,50 @@ async function writeToDisk(store: StoreData): Promise<void> {
 }
 
 /**
- * Create the first admin from host secrets (never hardcoded).
+ * Create/sync the admin from host secrets (never hardcoded).
  * Set BOOTSTRAP_ADMIN_EMAIL + BOOTSTRAP_ADMIN_PASSWORD (min 8 chars).
+ * If the admin already exists, keep the password hash aligned with the secret
+ * (once per process) so rotating the host secret actually unlocks login.
  */
 async function ensureEnvBootstrapAdmin(store: StoreData): Promise<StoreData> {
   const email = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase() || "";
   const password = process.env.BOOTSTRAP_ADMIN_PASSWORD || "";
   if (!email || password.length < 8) return store;
-  if (store.users.some((u) => u.email.toLowerCase() === email)) return store;
 
-  const now = new Date().toISOString();
-  const admin: User = {
-    id: randomUUID(),
-    email,
-    name: "Loksy Admin",
-    passwordHash: await bcrypt.hash(password, 10),
-    role: "admin",
-    createdAt: now,
+  const syncKey = `${email}:${password.length}`;
+  const existing = store.users.find((u) => u.email.toLowerCase() === email);
+
+  if (!existing) {
+    const now = new Date().toISOString();
+    const admin: User = {
+      id: randomUUID(),
+      email,
+      name: "Loksy Admin",
+      passwordHash: await bcrypt.hash(password, 10),
+      role: "admin",
+      createdAt: now,
+    };
+    globalThis.__loksyBootstrapSynced = syncKey;
+    return { ...store, users: [...store.users, admin] };
+  }
+
+  if (globalThis.__loksyBootstrapSynced === syncKey) {
+    return store;
+  }
+
+  const matches = await bcrypt.compare(password, existing.passwordHash);
+  globalThis.__loksyBootstrapSynced = syncKey;
+  if (matches) return store;
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  return {
+    ...store,
+    users: store.users.map((u) =>
+      u.id === existing.id
+        ? { ...u, passwordHash, role: "admin" as const }
+        : u,
+    ),
   };
-  return { ...store, users: [...store.users, admin] };
 }
 
 async function loadRawStore(): Promise<StoreData> {
