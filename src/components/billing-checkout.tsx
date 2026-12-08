@@ -116,17 +116,17 @@ export function BillingCheckout({
                   checked={includeMembership}
                   onChange={(e) => setIncludeMembership(e.target.checked)}
                 />
-                <span className="text-sm text-steel">
+                  <span className="text-sm text-steel">
                   <span className="font-semibold text-ink">
-                    Include {pricing.subscriptionLabel}
+                    Add membership to this total
                   </span>
                   <span className="mt-1 block text-fog">
-                    Memberships starting at{" "}
+                    First month is added to Due now (plans from{" "}
                     {formatMoney(
                       getMembershipPlan(DEFAULT_MEMBERSHIP_PLAN_ID).amount,
                     )}
-                    /month. Hardware + install stay separate. Uncheck to pay
-                    lockbox + install only.
+                    /mo). Uncheck to pay lockbox + install only — subscribe later
+                    from Billing.
                   </span>
                 </span>
               </label>
