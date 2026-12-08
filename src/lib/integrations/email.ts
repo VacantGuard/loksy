@@ -48,9 +48,15 @@ export async function sendEmail(input: {
     };
 
     if (!res.ok) {
+      const message = data.message || `Resend error (${res.status})`;
+      console.error("[loksy:email:resend]", {
+        status: res.status,
+        message,
+        to: input.to,
+      });
       return {
         ok: false,
-        error: data.message || `Resend error (${res.status})`,
+        error: message,
       };
     }
 
