@@ -68,6 +68,15 @@ export default async function BoxDetailPage({
         />
       </div>
 
+      <LockboxPhotos
+        lockboxId={box.id}
+        photos={box.photos ?? []}
+        uploadAction={uploadLockboxInstallPhoto}
+        deleteAction={deleteLockboxInstallPhoto}
+        heading="Install photos"
+        emptyLabel="Add a picture of where this lockbox is installed — owners can upload anytime."
+      />
+
       <dl className="mt-8 grid gap-4 sm:grid-cols-2">
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wide text-fog">Status</dt>
@@ -84,6 +93,12 @@ export default async function BoxDetailPage({
             Virtual keys
           </dt>
           <dd className="mt-1 text-ink">{box.keyHolders.length}</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-semibold uppercase tracking-wide text-fog">
+            Install photos
+          </dt>
+          <dd className="mt-1 text-ink">{(box.photos ?? []).length}</dd>
         </div>
       </dl>
 
@@ -106,13 +121,6 @@ export default async function BoxDetailPage({
           ))}
         </div>
       </div>
-
-      <LockboxPhotos
-        lockboxId={box.id}
-        photos={box.photos ?? []}
-        uploadAction={uploadLockboxInstallPhoto}
-        deleteAction={deleteLockboxInstallPhoto}
-      />
 
       <section className="mt-10 border-t border-steel/10 pt-8">
         <h2 className="text-xl font-semibold text-ink">Relocate</h2>
