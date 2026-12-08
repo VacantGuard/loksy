@@ -373,16 +373,27 @@ export async function createUser(input: {
   return user;
 }
 
-export async function ownerHasMembership(ownerId: string): Promise<boolean> {
-  const store = await getStore();
-  const user = store.users.find((u) => u.id === ownerId);
-  if (user?.membershipActive) return true;
-  return store.orders.some(
+function membershipActiveForUser(
+  user: User | undefined,
+  orders: Order[],
+): boolean {
+  if (!user || user.role === "admin") return false;
+  // Explicit flag wins after subscribe/unsubscribe.
+  if (user.membershipActive === true) return true;
+  if (user.membershipActive === false) return false;
+  // Legacy: no flag set — infer from fulfilled subscription orders.
+  return orders.some(
     (o) =>
-      o.ownerId === ownerId &&
+      o.ownerId === user.id &&
       o.kind === "subscription" &&
       o.status === "fulfilled",
   );
+}
+
+export async function ownerHasMembership(ownerId: string): Promise<boolean> {
+  const store = await getStore();
+  const user = store.users.find((u) => u.id === ownerId);
+  return membershipActiveForUser(user, store.orders);
 }
 
 export type OwnerMembership = {
@@ -392,24 +403,43 @@ export type OwnerMembership = {
   cancelAtPeriodEnd: boolean;
 };
 
+export type MembershipTally = {
+  active: number;
+  inactive: number;
+  cancelAtPeriodEnd: number;
+  totalOwners: number;
+};
+
 export async function getOwnerMembership(
   ownerId: string,
 ): Promise<OwnerMembership> {
   const store = await getStore();
   const user = store.users.find((u) => u.id === ownerId);
-  const active = user?.membershipActive
-    ? true
-    : store.orders.some(
-        (o) =>
-          o.ownerId === ownerId &&
-          o.kind === "subscription" &&
-          o.status === "fulfilled",
-      );
   return {
-    active: Boolean(active),
+    active: membershipActiveForUser(user, store.orders),
     stripeCustomerId: user?.stripeCustomerId,
     stripeSubscriptionId: user?.stripeSubscriptionId,
     cancelAtPeriodEnd: Boolean(user?.membershipCancelAtPeriodEnd),
+  };
+}
+
+/** Admin tally of owner memberships (active vs not). */
+export async function tallyMemberships(): Promise<MembershipTally> {
+  const store = await getStore();
+  const owners = store.users.filter((u) => (u.role ?? "owner") === "owner");
+  let active = 0;
+  let cancelAtPeriodEnd = 0;
+  for (const owner of owners) {
+    if (membershipActiveForUser(owner, store.orders)) {
+      active += 1;
+      if (owner.membershipCancelAtPeriodEnd) cancelAtPeriodEnd += 1;
+    }
+  }
+  return {
+    active,
+    inactive: owners.length - active,
+    cancelAtPeriodEnd,
+    totalOwners: owners.length,
   };
 }
 
@@ -541,15 +571,10 @@ export async function createInstallRequest(input: {
       : "activation");
   const hasMembership =
     input.hasMembership ??
-    (Boolean(
-      store.users.find((u) => u.id === input.ownerId)?.membershipActive,
-    ) ||
-      store.orders.some(
-        (o) =>
-          o.ownerId === input.ownerId &&
-          o.kind === "subscription" &&
-          o.status === "fulfilled",
-      ));
+    membershipActiveForUser(
+      store.users.find((u) => u.id === input.ownerId),
+      store.orders,
+    );
   const pricing = await getLivePricing();
   const orderAmount =
     feeKind === "convert"

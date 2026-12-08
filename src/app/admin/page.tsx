@@ -7,6 +7,7 @@ import {
   listAllPayments,
   listAllSupportRequests,
   listAllUsers,
+  tallyMemberships,
 } from "@/lib/db";
 import { formatAdminDate } from "@/lib/admin-format";
 import { formatMoney } from "@/lib/pricing";
@@ -17,14 +18,16 @@ export const metadata = {
 
 export default async function AdminOverviewPage() {
   await requireAdmin();
-  const [orders, payments, installs, boxes, support, users] = await Promise.all([
-    listAllOrders(),
-    listAllPayments(),
-    listAllInstallRequests(),
-    listAllLockboxes(),
-    listAllSupportRequests(),
-    listAllUsers(),
-  ]);
+  const [orders, payments, installs, boxes, support, users, memberships] =
+    await Promise.all([
+      listAllOrders(),
+      listAllPayments(),
+      listAllInstallRequests(),
+      listAllLockboxes(),
+      listAllSupportRequests(),
+      listAllUsers(),
+      tallyMemberships(),
+    ]);
 
   const owners = users.filter((u) => (u.role ?? "owner") === "owner");
   const openOrders = orders.filter((o) => o.status === "open");
@@ -48,7 +51,10 @@ export default async function AdminOverviewPage() {
           { label: "Open orders", value: String(openOrders.length) },
           { label: "Collected", value: formatMoney(revenue) },
           { label: "Installs queued", value: String(queuedInstalls.length) },
-          { label: "Active customers", value: String(owners.length) },
+          {
+            label: "Active memberships",
+            value: String(memberships.active),
+          },
         ].map((stat) => (
           <div key={stat.label} className="border border-steel/10 bg-loksy-white px-4 py-4">
             <dt className="text-xs font-semibold uppercase tracking-wide text-fog">
@@ -62,6 +68,23 @@ export default async function AdminOverviewPage() {
       </dl>
 
       <div className="mt-4 flex flex-wrap gap-4 text-sm text-steel">
+        <p>
+          <span className="font-semibold text-ink">{memberships.active}</span>{" "}
+          active membership
+          {memberships.active === 1 ? "" : "s"}
+          {memberships.cancelAtPeriodEnd > 0
+            ? ` (${memberships.cancelAtPeriodEnd} ending)`
+            : ""}
+        </p>
+        <p>
+          <span className="font-semibold text-ink">{memberships.inactive}</span>{" "}
+          inactive membership
+          {memberships.inactive === 1 ? "" : "s"}
+        </p>
+        <p>
+          <span className="font-semibold text-ink">{memberships.totalOwners}</span>{" "}
+          owners
+        </p>
         <p>
           <span className="font-semibold text-ink">{boxes.length}</span> lockboxes
         </p>
