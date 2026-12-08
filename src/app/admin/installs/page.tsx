@@ -26,7 +26,7 @@ export default async function AdminInstallsPage() {
   const owners = new Map(
     users.filter((u) => (u.role ?? "owner") === "owner").map((u) => [u.id, u]),
   );
-  const lockboxLabels = new Map(boxes.map((b) => [b.id, b.label]));
+  const lockboxesById = new Map(boxes.map((b) => [b.id, b]));
 
   const queued = requests.filter((r) => r.status === "scheduled");
   const other = requests.filter((r) => r.status !== "scheduled");
@@ -56,15 +56,15 @@ export default async function AdminInstallsPage() {
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
             {queued.map((job) => {
               const owner = owners.get(job.ownerId);
-              const label = job.lockboxId
-                ? lockboxLabels.get(job.lockboxId)
+              const box = job.lockboxId
+                ? lockboxesById.get(job.lockboxId)
                 : undefined;
               return (
                 <li key={job.id} className="py-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold text-ink">
-                        {label || job.addressLine1}
+                        {box?.label || job.addressLine1}
                       </p>
                       <p className="mt-1 text-sm text-slate">
                         {job.addressLine1}
@@ -91,6 +91,18 @@ export default async function AdminInstallsPage() {
                           </Link>
                         ) : (
                           job.ownerId
+                        )}
+                      </p>
+                      <p className="mt-1 text-sm text-steel">
+                        Unlock code:{" "}
+                        {box?.masterCode ? (
+                          <span className="font-mono font-semibold text-ink">
+                            {box.masterCode}
+                          </span>
+                        ) : (
+                          <span className="text-fog">
+                            Mints when install is marked completed
+                          </span>
                         )}
                       </p>
                       {job.notes ? (
@@ -152,8 +164,8 @@ export default async function AdminInstallsPage() {
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
             {[...other].reverse().map((job) => {
               const owner = owners.get(job.ownerId);
-              const label = job.lockboxId
-                ? lockboxLabels.get(job.lockboxId)
+              const box = job.lockboxId
+                ? lockboxesById.get(job.lockboxId)
                 : undefined;
               return (
                 <li
@@ -162,7 +174,7 @@ export default async function AdminInstallsPage() {
                 >
                   <div>
                     <p className="font-medium text-ink">
-                      {label || job.addressLine1}
+                      {box?.label || job.addressLine1}
                     </p>
                     <p className="mt-1 text-sm text-slate">
                       {formatAdminDate(job.preferredDate)} · {job.city}, {job.state}
@@ -179,6 +191,14 @@ export default async function AdminInstallsPage() {
                         "Unknown owner"
                       )}
                     </p>
+                    {box?.masterCode ? (
+                      <p className="mt-1 text-sm text-steel">
+                        Unlock code:{" "}
+                        <span className="font-mono font-semibold text-ink">
+                          {box.masterCode}
+                        </span>
+                      </p>
+                    ) : null}
                   </div>
                   <span
                     className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${
