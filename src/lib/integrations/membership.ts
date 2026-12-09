@@ -17,6 +17,8 @@ export type MembershipCancelResult =
       ok: true;
       mode: "live" | "sample";
       cancelAtPeriodEnd: boolean;
+      /** Stripe had no matching sub — local membership should be cleared now. */
+      alreadyGone?: boolean;
     }
   | { ok: false; error: string };
 
@@ -40,9 +42,21 @@ async function stripeForm(
     customer?: string;
     subscription?: string;
     cancel_at_period_end?: boolean;
-    error?: { message?: string };
+    error?: { message?: string; code?: string; type?: string };
   };
   return { res, data };
+}
+
+/** Stripe already deleted / wrong-mode id — treat as gone for local cleanup. */
+function isMissingStripeSubscription(data: {
+  error?: { message?: string; code?: string };
+}): boolean {
+  const code = data.error?.code || "";
+  const message = (data.error?.message || "").toLowerCase();
+  return (
+    code === "resource_missing" ||
+    message.includes("no such subscription")
+  );
 }
 
 function stripePriceIdForPlan(
@@ -180,6 +194,18 @@ export async function cancelMembershipSubscription(input: {
     );
 
     if (!res.ok) {
+      if (isMissingStripeSubscription(data)) {
+        console.warn("[loksy:membership:cancel:missing-sub]", {
+          subscriptionId: input.subscriptionId,
+          message: data.error?.message,
+        });
+        return {
+          ok: true,
+          mode: "live",
+          cancelAtPeriodEnd: false,
+          alreadyGone: true,
+        };
+      }
       return {
         ok: false,
         error: data.error?.message || `Stripe cancel failed (${res.status})`,

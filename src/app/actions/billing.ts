@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireOwnerForAction } from "@/lib/auth";
@@ -222,11 +223,25 @@ export async function cancelMembership(
     return { error: result.error };
   }
 
+  // Stale/wrong-mode Stripe id — clear local membership so billing matches reality.
+  if (result.alreadyGone) {
+    await setOwnerMembership(owner.id, false, {
+      stripeSubscriptionId: null,
+      cancelAtPeriodEnd: false,
+    });
+    revalidatePath("/terminal/billing");
+    revalidatePath("/terminal");
+    return {
+      ok: "No live Stripe subscription was found for this account — membership is cleared locally. You can subscribe again anytime.",
+    };
+  }
+
   if (result.cancelAtPeriodEnd) {
     await setOwnerMembership(owner.id, true, {
       stripeSubscriptionId: membership.stripeSubscriptionId ?? null,
       cancelAtPeriodEnd: true,
     });
+    revalidatePath("/terminal/billing");
     return {
       ok: "Membership will end after the current billing period. You keep benefits until then.",
     };
@@ -236,5 +251,7 @@ export async function cancelMembership(
     stripeSubscriptionId: null,
     cancelAtPeriodEnd: false,
   });
+  revalidatePath("/terminal/billing");
+  revalidatePath("/terminal");
   return { ok: "Membership canceled. Monthly charges have stopped." };
 }
