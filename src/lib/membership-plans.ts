@@ -81,6 +81,27 @@ export function getMembershipPlan(
   return MEMBERSHIP_PLANS[DEFAULT_MEMBERSHIP_PLAN_ID];
 }
 
+/** Rank for upgrade/downgrade checks (higher = more boxes / $). */
+export function membershipPlanRank(id: MembershipPlanId): number {
+  return MEMBERSHIP_PLAN_IDS.indexOf(id);
+}
+
+export function isMembershipUpgrade(
+  from: MembershipPlanId,
+  to: MembershipPlanId,
+): boolean {
+  return membershipPlanRank(to) > membershipPlanRank(from);
+}
+
+export function upgradePlansFrom(
+  current: MembershipPlanId,
+): MembershipPlan[] {
+  const rank = membershipPlanRank(current);
+  return MEMBERSHIP_PLAN_LIST.filter(
+    (plan) => membershipPlanRank(plan.id) > rank,
+  );
+}
+
 /** Calendar-month billing period key until Stripe period dates are wired. */
 export function currentBillingPeriodKey(date = new Date()): string {
   const y = date.getUTCFullYear();
