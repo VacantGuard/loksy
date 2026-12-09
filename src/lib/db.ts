@@ -693,19 +693,31 @@ export async function getLockboxRelocationStatus(
   lockboxId: string,
 ): Promise<{
   complimentaryAvailable: boolean;
+  /** Claimed this period but setup is still scheduled — owner can change address. */
+  pendingAmendable: boolean;
   periodKey: string;
   planName: string;
 }> {
   const store = await getStore();
   const user = store.users.find((u) => u.id === ownerId);
   const periodKey = currentBillingPeriodKey();
+  const complimentaryAvailable = complimentaryRelocationAvailable({
+    redemptions: store.relocationRedemptions ?? [],
+    ownerId,
+    lockboxId,
+    periodKey,
+  });
+  const pendingAmendable =
+    !complimentaryAvailable &&
+    store.installRequests.some(
+      (r) =>
+        r.lockboxId === lockboxId &&
+        r.ownerId === ownerId &&
+        r.status === "scheduled",
+    );
   return {
-    complimentaryAvailable: complimentaryRelocationAvailable({
-      redemptions: store.relocationRedemptions ?? [],
-      ownerId,
-      lockboxId,
-      periodKey,
-    }),
+    complimentaryAvailable,
+    pendingAmendable,
     periodKey,
     planName: ownerPlan(user).name,
   };
@@ -1073,20 +1085,29 @@ export async function relocateLockbox(input: {
 
   const periodKey = currentBillingPeriodKey();
   const redemptions = store.relocationRedemptions ?? [];
-  if (
-    !complimentaryRelocationAvailable({
-      redemptions,
-      ownerId: input.ownerId,
-      lockboxId: box.id,
-      periodKey,
-    })
-  ) {
+  const complimentaryAvailable = complimentaryRelocationAvailable({
+    redemptions,
+    ownerId: input.ownerId,
+    lockboxId: box.id,
+    periodKey,
+  });
+  const pendingRelocate = store.installRequests.find(
+    (r) =>
+      r.lockboxId === box.id &&
+      r.ownerId === input.ownerId &&
+      r.status === "scheduled",
+  );
+  // First relocate this period claims the allowance. If setup is still
+  // scheduled, allow amending the destination without a second claim
+  // (covers the NEXT_REDIRECT UI bug that looked like a failed submit).
+  if (!complimentaryAvailable && !pendingRelocate) {
     throw new Error(
       "This lockbox already used its complimentary relocation for this billing month. Another box’s unused allowance cannot cover it.",
     );
   }
 
   const now = new Date().toISOString();
+  const amending = !complimentaryAvailable && Boolean(pendingRelocate);
 
   for (const request of store.installRequests) {
     if (
@@ -1125,19 +1146,47 @@ export async function relocateLockbox(input: {
     createdAt: now,
   };
 
-  const redemption: RelocationRedemption = {
-    id: randomUUID(),
-    ownerId: input.ownerId,
-    lockboxId: box.id,
-    periodKey,
-    createdAt: now,
-    status: "claimed",
-  };
-
   store.installRequests.push(request);
-  store.relocationRedemptions = [...redemptions, redemption];
+
+  if (!amending) {
+    const redemption: RelocationRedemption = {
+      id: randomUUID(),
+      ownerId: input.ownerId,
+      lockboxId: box.id,
+      periodKey,
+      createdAt: now,
+      status: "claimed",
+    };
+    store.relocationRedemptions = [...redemptions, redemption];
+  }
+
   await saveStore(store);
   return { request, lockbox: box };
+}
+
+/** Ops: free a lockbox's complimentary relocation claim for the current period. */
+export async function releaseLockboxRelocationRedemption(
+  ownerId: string,
+  lockboxId: string,
+): Promise<{ released: number; periodKey: string }> {
+  const store = await getStore();
+  const periodKey = currentBillingPeriodKey();
+  let released = 0;
+  for (const redemption of store.relocationRedemptions ?? []) {
+    if (
+      redemption.ownerId === ownerId &&
+      redemption.lockboxId === lockboxId &&
+      redemption.periodKey === periodKey &&
+      redemption.status === "claimed"
+    ) {
+      redemption.status = "released";
+      released += 1;
+    }
+  }
+  if (released > 0) {
+    await saveStore(store);
+  }
+  return { released, periodKey };
 }
 
 /** Set or replace the 4-digit master unlock code for an owner lockbox. */
@@ -1347,9 +1396,35 @@ export async function updateInstallRequestStatus(
     }
   }
   if (status === "canceled" && request.lockboxId) {
-    store.lockboxes = store.lockboxes.filter(
-      (b) => !(b.id === request.lockboxId && b.status === "ordered"),
+    const periodKey = currentBillingPeriodKey();
+    const box = store.lockboxes.find(
+      (b) => b.id === request.lockboxId && b.ownerId === ownerId,
     );
+    const paid = lockboxHasCompletedPayment(store, request.lockboxId);
+    let releasedRelocation = false;
+    for (const redemption of store.relocationRedemptions ?? []) {
+      if (
+        redemption.ownerId === ownerId &&
+        redemption.lockboxId === request.lockboxId &&
+        redemption.periodKey === periodKey &&
+        redemption.status === "claimed"
+      ) {
+        redemption.status = "released";
+        releasedRelocation = true;
+      }
+    }
+
+    if (box && (paid || releasedRelocation)) {
+      // Keep owned/paid locks — cancel only drops the pending setup.
+      box.status = "active";
+      box.updatedAt = new Date().toISOString();
+    } else {
+      // Unpaid first activation reservation can be removed.
+      store.lockboxes = store.lockboxes.filter(
+        (b) => !(b.id === request.lockboxId && b.status === "ordered"),
+      );
+    }
+
     for (const order of store.orders) {
       if (order.installRequestId === id && order.status === "open") {
         order.status = "canceled";

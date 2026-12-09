@@ -35,6 +35,9 @@ type OwnedLockOption = {
   city: string;
   state: string;
   zip: string;
+  complimentaryAvailable?: boolean;
+  pendingAmendable?: boolean;
+  periodKey?: string;
 };
 
 type Mode = "new" | "owned" | "convert";
@@ -196,9 +199,25 @@ export function InstallForm({
 
       {usingOwned ? (
         <div className="mt-4 border border-steel/10 bg-mist/30 px-4 py-3 text-sm text-steel">
-          Membership includes 1 complimentary relocation per active lockbox per
-          billing month. Unlock codes clear until the
-          lock is live at the new address.
+          {selectedOwned?.pendingAmendable ? (
+            <>
+              This lock already has a relocation setup scheduled for{" "}
+              {selectedOwned.periodKey}. Submitting updates that destination —
+              it does not use another monthly allowance.
+            </>
+          ) : selectedOwned?.complimentaryAvailable === false ? (
+            <>
+              This lock already used its complimentary relocation for{" "}
+              {selectedOwned.periodKey}. Cancel the pending setup under Scheduled
+              setups (if any), or wait until next billing month.
+            </>
+          ) : (
+            <>
+              Membership includes 1 complimentary relocation per active lockbox
+              per billing month. Unlock codes clear until the lock is live at the
+              new address.
+            </>
+          )}
         </div>
       ) : converting ? (
         <div className="mt-4 border border-lake/20 bg-lake/5 px-4 py-3 text-sm text-steel">
@@ -362,14 +381,25 @@ export function InstallForm({
         <button
           type="submit"
           className="btn-primary"
-          disabled={pending || !selected || (usingOwned && !ownedLockId)}
+          disabled={
+            pending ||
+            !selected ||
+            (usingOwned && !ownedLockId) ||
+            (usingOwned &&
+              selectedOwned?.complimentaryAvailable === false &&
+              !selectedOwned?.pendingAmendable)
+          }
         >
           {pending
             ? usingOwned
-              ? "Relocating…"
+              ? selectedOwned?.pendingAmendable
+                ? "Updating…"
+                : "Relocating…"
               : "Continuing to checkout…"
             : usingOwned
-              ? "Relocate owned lock"
+              ? selectedOwned?.pendingAmendable
+                ? "Update relocation"
+                : "Relocate owned lock"
               : converting
                 ? `Convert lockbox · ${formatMoney(convertTotal)}`
                 : needsPurchase

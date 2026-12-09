@@ -22,7 +22,13 @@ function formatISODate(d: Date) {
   return `${y}-${m}-${day}`;
 }
 
-export function RelocateLockboxForm({ box }: { box: Lockbox }) {
+export function RelocateLockboxForm({
+  box,
+  amendPending = false,
+}: {
+  box: Lockbox;
+  amendPending?: boolean;
+}) {
   const [selected, setSelected] = useState("");
   const [min, setMin] = useState("");
   const [max, setMax] = useState("");
@@ -104,7 +110,13 @@ export function RelocateLockboxForm({ box }: { box: Lockbox }) {
         className="btn-primary"
         disabled={pending || !selected}
       >
-        {pending ? "Relocating…" : "Relocate this lock"}
+        {pending
+          ? amendPending
+            ? "Updating…"
+            : "Relocating…"
+          : amendPending
+            ? "Update relocation destination"
+            : "Relocate this lock"}
       </button>
     </form>
   );

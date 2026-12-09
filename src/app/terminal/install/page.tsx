@@ -1,5 +1,10 @@
 import { requireOwner } from "@/lib/auth";
-import { getLivePricing, listLockboxes, ownerHasMembership } from "@/lib/db";
+import {
+  getLivePricing,
+  getLockboxRelocationStatus,
+  listLockboxes,
+  ownerHasMembership,
+} from "@/lib/db";
 import { InstallForm } from "./install-form";
 
 export const metadata = {
@@ -16,6 +21,22 @@ export default async function InstallRequestPage() {
     getLivePricing(),
   ]);
   const needsPurchase = boxes.length === 0;
+  const ownedLocks = await Promise.all(
+    boxes.map(async (box) => {
+      const relocation = await getLockboxRelocationStatus(owner.id, box.id);
+      return {
+        id: box.id,
+        label: box.label,
+        addressLine1: box.addressLine1,
+        city: box.city,
+        state: box.state,
+        zip: box.zip,
+        complimentaryAvailable: relocation.complimentaryAvailable,
+        pendingAmendable: relocation.pendingAmendable,
+        periodKey: relocation.periodKey,
+      };
+    }),
+  );
 
   return (
     <InstallForm
@@ -27,14 +48,7 @@ export default async function InstallRequestPage() {
         installFeeAmount: pricing.installFeeAmount,
         conversionFeeAmount: pricing.conversionFeeAmount,
       }}
-      ownedLocks={boxes.map((box) => ({
-        id: box.id,
-        label: box.label,
-        addressLine1: box.addressLine1,
-        city: box.city,
-        state: box.state,
-        zip: box.zip,
-      }))}
+      ownedLocks={ownedLocks}
     />
   );
 }
