@@ -16,7 +16,8 @@ const COOKIE_NAME = "loksy_session";
 const LOCAL_SECRET_PATH = process.env.VERCEL
   ? path.join(os.tmpdir(), "loksy-session-secret")
   : path.join(process.cwd(), ".data", "session-secret");
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
+/** Keep owners signed in until they explicitly sign out (rolling expiry). */
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 180;
 
 let cachedPassword: string | null = null;
 

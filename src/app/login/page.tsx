@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentAccount } from "@/lib/auth";
 
 export const metadata = {
   title: "Sign in",
@@ -11,6 +13,11 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ error?: string; email?: string }>;
 }) {
+  const account = await getCurrentAccount();
+  if (account) {
+    redirect(account.role === "admin" ? "/admin" : "/terminal");
+  }
+
   const params = await searchParams;
   const email = (params.email || "").trim();
   // No client LoginForm / server-action imports — keeps GET /login free of db/Turso.
