@@ -220,6 +220,7 @@ export async function relocateOwnedLockbox(
 
     revalidateOwnerAdminSurfaces();
     revalidatePath(`/terminal/boxes/${lockboxId}`);
+    revalidatePath("/terminal/install");
     redirect(`/terminal/boxes/${lockboxId}?relocated=1`);
   } catch (err) {
     // redirect() throws NEXT_REDIRECT — must not surface as form error text.

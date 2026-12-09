@@ -138,6 +138,12 @@ export default async function BoxDetailPage({
             Complimentary relocation available this period ({relocation.planName}
             ).
           </p>
+        ) : relocation.pendingAmendable ? (
+          <p className="mt-2 text-sm text-ok">
+            A relocation setup is already scheduled for {relocation.periodKey}.
+            You can update the destination below without using another monthly
+            allowance.
+          </p>
         ) : (
           <p className="mt-2 text-sm text-danger">
             This lockbox already used its complimentary relocation for{" "}
@@ -145,7 +151,12 @@ export default async function BoxDetailPage({
             it.
           </p>
         )}
-        <RelocateLockboxForm box={box} />
+        {relocation.complimentaryAvailable || relocation.pendingAmendable ? (
+          <RelocateLockboxForm
+            box={box}
+            amendPending={relocation.pendingAmendable}
+          />
+        ) : null}
       </section>
 
       <section className="mt-10 border-t border-steel/10 pt-8">

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { releaseAdminRelocationRedemption } from "@/app/actions/admin";
 import { requireAdmin } from "@/lib/auth";
 import {
   findUserById,
+  getLockboxRelocationStatus,
   getOwnerMembership,
   listAllLockboxes,
   listAllOrders,
@@ -45,6 +47,17 @@ export default async function AdminCustomerProfilePage({
     ]);
 
   const ownerBoxes = boxes.filter((b) => b.ownerId === owner.id);
+  const relocationByBox = Object.fromEntries(
+    await Promise.all(
+      ownerBoxes.map(async (box) => [
+        box.id,
+        await getLockboxRelocationStatus(owner.id, box.id),
+      ]),
+    ),
+  ) as Record<
+    string,
+    Awaited<ReturnType<typeof getLockboxRelocationStatus>>
+  >;
   const ownerOrders = orders.filter((o) => o.ownerId === owner.id);
   const ownerPayments = payments.filter((p) => p.ownerId === owner.id);
   const collected = ownerPayments
@@ -132,13 +145,17 @@ export default async function AdminCustomerProfilePage({
           <p className="mt-4 text-sm text-fog">No lockboxes yet.</p>
         ) : (
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
-            {ownerBoxes.map((box) => (
-              <li key={box.id}>
-                <Link
-                  href={`/admin/lockboxes#${box.id}`}
-                  className="flex justify-between gap-3 py-3 text-sm transition hover:bg-loksy-white/80"
+            {ownerBoxes.map((box) => {
+              const relocation = relocationByBox[box.id];
+              return (
+                <li
+                  key={box.id}
+                  className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm"
                 >
-                  <div>
+                  <Link
+                    href={`/admin/lockboxes#${box.id}`}
+                    className="min-w-0 flex-1 transition hover:bg-loksy-white/80"
+                  >
                     <p className="font-medium text-ink">{box.label}</p>
                     <p className="mt-0.5 text-fog">
                       {box.addressLine1}, {box.city}
@@ -162,11 +179,31 @@ export default async function AdminCustomerProfilePage({
                           .join(" · ")}
                       </p>
                     ) : null}
-                  </div>
-                  <p className="capitalize text-steel">{box.status}</p>
-                </Link>
-              </li>
-            ))}
+                    <p className="mt-1 capitalize text-steel">{box.status}</p>
+                    {relocation && !relocation.complimentaryAvailable ? (
+                      <p className="mt-1 text-xs text-fog">
+                        Relocation claimed for {relocation.periodKey}
+                        {relocation.pendingAmendable
+                          ? " · pending setup (amendable)"
+                          : ""}
+                      </p>
+                    ) : null}
+                  </Link>
+                  {relocation && !relocation.complimentaryAvailable ? (
+                    <form action={releaseAdminRelocationRedemption}>
+                      <input type="hidden" name="ownerId" value={owner.id} />
+                      <input type="hidden" name="lockboxId" value={box.id} />
+                      <button
+                        type="submit"
+                        className="rounded-md border border-steel/15 px-3 py-1.5 text-xs font-semibold text-steel hover:bg-loksy-white"
+                      >
+                        Release relocate claim
+                      </button>
+                    </form>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

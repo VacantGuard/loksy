@@ -6,6 +6,7 @@ import {
   addSupportMessage,
   findUserById,
   listAllSupportRequests,
+  releaseLockboxRelocationRedemption,
   updateInstallRequestStatusAsAdmin,
   updatePricingSettings,
   updateSupportStatusAsAdmin,
@@ -91,6 +92,20 @@ export async function deleteAdminLockboxPhoto(
   await deleteUploadedLockboxPhoto({ lockboxId, photoId });
   revalidateAdminBusiness();
   revalidatePath(`/terminal/boxes/${lockboxId}`);
+}
+
+export async function releaseAdminRelocationRedemption(
+  formData: FormData,
+): Promise<void> {
+  await requireAdminForAction();
+  const ownerId = String(formData.get("ownerId") || "").trim();
+  const lockboxId = String(formData.get("lockboxId") || "").trim();
+  if (!ownerId || !lockboxId) return;
+  await releaseLockboxRelocationRedemption(ownerId, lockboxId);
+  revalidateAdminBusiness();
+  revalidatePath(`/admin/customers/${ownerId}`);
+  revalidatePath(`/terminal/boxes/${lockboxId}`);
+  revalidatePath("/terminal/install");
 }
 
 export async function setAdminInstallStatus(
