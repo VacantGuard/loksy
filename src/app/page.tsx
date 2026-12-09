@@ -8,6 +8,7 @@ import { AccessDemo } from "@/components/access-demo";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { BrandLogo } from "@/components/brand-logo";
 import { MembershipPricingCards } from "@/components/membership-pricing-cards";
+import { getCurrentAccount } from "@/lib/auth";
 import { getLivePricing } from "@/lib/db";
 import { getMembershipPlan } from "@/lib/membership-plans";
 import {
@@ -132,6 +133,23 @@ function FeatureIcon({ name }: { name: string }) {
   }
 }
 
+async function HomeSiteHeader() {
+  const account = await getCurrentAccount();
+  return (
+    <SiteHeader
+      tone="light"
+      account={
+        account
+          ? {
+              role: account.role === "admin" ? "admin" : "owner",
+              name: account.name,
+            }
+          : null
+      }
+    />
+  );
+}
+
 export default async function HomePage() {
   const pricing = await getLivePricing();
   const starter = getMembershipPlan("starter");
@@ -177,7 +195,9 @@ export default async function HomePage() {
 
       <section className="relative min-h-[100svh] overflow-hidden hero-atmosphere text-ink">
         <div className="hero-skyline pointer-events-none absolute" aria-hidden />
-        <SiteHeader tone="light" />
+        <Suspense fallback={<SiteHeader tone="light" />}>
+          <HomeSiteHeader />
+        </Suspense>
 
         <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl items-center px-4 pb-14 pt-[5.5rem] sm:px-5 md:px-8 md:pb-12 md:pt-28">
           <div className="relative max-w-xl">

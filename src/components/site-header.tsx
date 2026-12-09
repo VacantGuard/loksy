@@ -2,9 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { logout } from "@/app/actions/auth";
 import { BrandLogo } from "@/components/brand-logo";
 
-export function SiteHeader({ tone = "light" }: { tone?: "dark" | "light" }) {
+export type SiteHeaderAccount = {
+  role: "owner" | "admin";
+  name: string;
+};
+
+export function SiteHeader({
+  tone = "light",
+  account = null,
+}: {
+  tone?: "dark" | "light";
+  account?: SiteHeaderAccount | null;
+}) {
   const light = tone === "light";
   const [scrolled, setScrolled] = useState(false);
 
@@ -18,6 +30,10 @@ export function SiteHeader({ tone = "light" }: { tone?: "dark" | "light" }) {
   const linkClass = light
     ? "text-ink/80 hover:text-ink"
     : "text-white/80 hover:text-white";
+
+  const terminalHref = account?.role === "admin" ? "/admin" : "/terminal";
+  const terminalLabel =
+    account?.role === "admin" ? "Admin terminal" : "Owner terminal";
 
   return (
     <header
@@ -48,22 +64,51 @@ export function SiteHeader({ tone = "light" }: { tone?: "dark" | "light" }) {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <Link
-              href="/login"
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                light
-                  ? "border-ink/20 bg-white text-ink hover:border-ink/35"
-                  : "border-white/35 text-white hover:bg-white/10"
-              }`}
-            >
-              Log in
-            </Link>
-            <Link
-              href="/#schedule"
-              className="shrink-0 rounded-full bg-brass px-4 py-2 text-sm font-semibold text-white transition hover:bg-brass-soft"
-            >
-              Get Started
-            </Link>
+            {account ? (
+              <>
+                <Link
+                  href={terminalHref}
+                  className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                    light
+                      ? "border-ink/20 bg-white text-ink hover:border-ink/35"
+                      : "border-white/35 text-white hover:bg-white/10"
+                  }`}
+                >
+                  {terminalLabel}
+                </Link>
+                <form action={logout}>
+                  <button
+                    type="submit"
+                    className={`shrink-0 rounded-full px-3 py-2 text-sm font-semibold transition ${
+                      light
+                        ? "text-steel hover:text-ink"
+                        : "text-white/75 hover:text-white"
+                    }`}
+                  >
+                    Sign out
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                    light
+                      ? "border-ink/20 bg-white text-ink hover:border-ink/35"
+                      : "border-white/35 text-white hover:bg-white/10"
+                  }`}
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/#schedule"
+                  className="shrink-0 rounded-full bg-brass px-4 py-2 text-sm font-semibold text-white transition hover:bg-brass-soft"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
