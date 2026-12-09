@@ -22,6 +22,16 @@ export type MembershipCancelResult =
     }
   | { ok: false; error: string };
 
+type StripeApiData = Record<string, unknown> & {
+  id?: string;
+  url?: string;
+  customer?: string;
+  subscription?: string;
+  cancel_at_period_end?: boolean;
+  items?: { data?: Array<{ id?: string }> };
+  error?: { message?: string; code?: string; type?: string };
+};
+
 async function stripeForm(
   secretKey: string,
   path: string,
@@ -36,16 +46,28 @@ async function stripeForm(
     },
     body: method === "DELETE" ? undefined : params.toString(),
   });
-  const data = (await res.json().catch(() => ({}))) as Record<string, unknown> & {
-    id?: string;
-    url?: string;
-    customer?: string;
-    subscription?: string;
-    cancel_at_period_end?: boolean;
-    error?: { message?: string; code?: string; type?: string };
-  };
+  const data = (await res.json().catch(() => ({}))) as StripeApiData;
   return { res, data };
 }
+
+async function stripeGet(secretKey: string, path: string) {
+  const res = await fetch(`https://api.stripe.com/v1${path}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${secretKey}`,
+    },
+  });
+  const data = (await res.json().catch(() => ({}))) as StripeApiData;
+  return { res, data };
+}
+
+export type MembershipUpgradeResult =
+  | {
+      ok: true;
+      mode: "live" | "sample";
+      planId: MembershipPlanId;
+    }
+  | { ok: false; error: string; alreadyGone?: boolean };
 
 /** Stripe already deleted / wrong-mode id — treat as gone for local cleanup. */
 function isMissingStripeSubscription(data: {
@@ -270,6 +292,105 @@ export async function resumeMembershipSubscription(input: {
     return {
       ok: false,
       error: err instanceof Error ? err.message : "Resume failed",
+    };
+  }
+}
+
+/** Change an active subscription to a higher plan (prorated). */
+export async function upgradeMembershipSubscription(input: {
+  subscriptionId?: string;
+  planId: MembershipPlanId;
+}): Promise<MembershipUpgradeResult> {
+  const config = getPaymentsConfig();
+  const plan = getMembershipPlan(input.planId);
+
+  if (!config.configured) {
+    if (process.env.NODE_ENV === "production") {
+      return {
+        ok: false,
+        error: "Payments are not configured. Connect Stripe to upgrade.",
+      };
+    }
+    console.info("[loksy:membership:sample:upgrade]", {
+      subscriptionId: input.subscriptionId || "none",
+      planId: plan.id,
+    });
+    return { ok: true, mode: "sample", planId: plan.id };
+  }
+
+  if (!input.subscriptionId?.startsWith("sub_")) {
+    return {
+      ok: false,
+      error: "A live Stripe subscription id is required to upgrade membership.",
+    };
+  }
+
+  try {
+    const { res: getRes, data: sub } = await stripeGet(
+      config.secretKey,
+      `/subscriptions/${encodeURIComponent(input.subscriptionId)}`,
+    );
+    if (!getRes.ok) {
+      if (isMissingStripeSubscription(sub)) {
+        return {
+          ok: false,
+          error:
+            "No live Stripe subscription was found. Unsubscribe to clear, then subscribe to the new plan.",
+          alreadyGone: true,
+        };
+      }
+      return {
+        ok: false,
+        error: sub.error?.message || `Stripe lookup failed (${getRes.status})`,
+      };
+    }
+
+    const itemId = sub.items?.data?.[0]?.id;
+    if (!itemId) {
+      return { ok: false, error: "Stripe subscription has no billable item." };
+    }
+
+    const params = new URLSearchParams();
+    params.set("items[0][id]", itemId);
+    params.set("proration_behavior", "create_prorations");
+    params.set("cancel_at_period_end", "false");
+    params.set("metadata[membershipPlanId]", plan.id);
+    params.set("metadata[source]", "loksy-owner-membership-upgrade");
+
+    const configuredPriceId = stripePriceIdForPlan(config, plan.id);
+    if (!configuredPriceId) {
+      return {
+        ok: false,
+        error: `Add a Stripe Price ID for ${plan.name} before upgrading (admin Pricing / env).`,
+      };
+    }
+    const resolved = await resolveStripePriceId(
+      config.secretKey,
+      configuredPriceId,
+    );
+    if (!resolved.ok) {
+      return { ok: false, error: resolved.error };
+    }
+    params.set("items[0][price]", resolved.priceId);
+
+    const { res, data } = await stripeForm(
+      config.secretKey,
+      `/subscriptions/${encodeURIComponent(input.subscriptionId)}`,
+      params,
+    );
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data.error?.message || `Stripe upgrade failed (${res.status})`,
+      };
+    }
+
+    return { ok: true, mode: "live", planId: plan.id };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Upgrade failed",
     };
   }
 }

@@ -4,11 +4,13 @@ import { useActionState, useState } from "react";
 import {
   cancelMembership,
   startMembershipSubscribe,
+  upgradeMembership,
   type BillingActionState,
 } from "@/app/actions/billing";
 import {
   MEMBERSHIP_PLAN_LIST,
   getMembershipPlan,
+  upgradePlansFrom,
   type MembershipPlanId,
 } from "@/lib/membership-plans";
 import { formatMoney } from "@/lib/pricing";
@@ -47,15 +49,31 @@ export function MembershipManage({
     BillingActionState,
     FormData
   >(cancelMembership, {});
+  const [upgradeState, upgradeAction, upgradePending] = useActionState<
+    BillingActionState,
+    FormData
+  >(upgradeMembership, {});
   const [selectedPlanId, setSelectedPlanId] =
     useState<MembershipPlanId>(planId);
   const selected = getMembershipPlan(selectedPlanId);
+  const upgrades = upgradePlansFrom(planId);
+  const canUpgrade =
+    active && !cancelAtPeriodEnd && upgrades.length > 0;
+  const defaultUpgradeId = upgrades[0]?.id ?? planId;
+  const [upgradePlanId, setUpgradePlanId] =
+    useState<MembershipPlanId>(defaultUpgradeId);
+  const upgradeSelected = getMembershipPlan(upgradePlanId);
 
   const statusLabel = !active
     ? "Not subscribed"
     : cancelAtPeriodEnd
       ? "Active · cancels at period end"
       : "Active · auto-renews monthly";
+
+  const actionError =
+    subState.error || cancelState.error || upgradeState.error;
+  const actionOk = subState.ok || cancelState.ok || upgradeState.ok;
+  const busy = subPending || cancelPending || upgradePending;
 
   // Lockbox purchase already includes membership in Due now — avoid a second
   // Subscribe CTA that opens a separate Stripe subscription checkout.
@@ -119,14 +137,14 @@ export function MembershipManage({
         </span>
       </div>
 
-      {subState.error || cancelState.error ? (
+      {actionError ? (
         <p className="mt-3 text-sm text-danger" role="alert">
-          {subState.error || cancelState.error}
+          {actionError}
         </p>
       ) : null}
-      {subState.ok || cancelState.ok ? (
+      {actionOk ? (
         <p className="mt-3 text-sm text-ok" role="status">
-          {subState.ok || cancelState.ok}
+          {actionOk}
         </p>
       ) : null}
 
@@ -165,6 +183,44 @@ export function MembershipManage({
         </fieldset>
       ) : null}
 
+      {canUpgrade ? (
+        <fieldset className="mt-4 space-y-2">
+          <legend className="text-xs font-semibold uppercase tracking-wide text-fog">
+            Upgrade plan
+          </legend>
+          <p className="text-sm text-slate">
+            Move up for more active lockboxes. Stripe prorates the difference
+            when payments are connected.
+          </p>
+          {upgrades.map((item) => (
+            <label
+              key={item.id}
+              className={`flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5 ${
+                upgradePlanId === item.id
+                  ? "border-lake/40 bg-lake/5"
+                  : "border-steel/10"
+              }`}
+            >
+              <input
+                type="radio"
+                className="mt-1"
+                name="membershipUpgradePicker"
+                checked={upgradePlanId === item.id}
+                onChange={() => setUpgradePlanId(item.id)}
+              />
+              <span className="text-sm text-steel">
+                <span className="font-semibold text-ink">
+                  {item.name} · {formatMoney(item.amount)}/{period}
+                </span>
+                <span className="mt-0.5 block text-fog">
+                  Up to {item.maxActiveBoxes} boxes · {item.audience}
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+
       <div className="mt-4 flex flex-wrap gap-3">
         {!active || cancelAtPeriodEnd ? (
           <form action={subAction}>
@@ -176,7 +232,7 @@ export function MembershipManage({
             <button
               type="submit"
               className="btn-primary"
-              disabled={subPending || cancelPending}
+              disabled={busy}
             >
               {subPending
                 ? cancelAtPeriodEnd
@@ -191,12 +247,27 @@ export function MembershipManage({
           </form>
         ) : null}
 
+        {canUpgrade ? (
+          <form action={upgradeAction}>
+            <input
+              type="hidden"
+              name="membershipPlanId"
+              value={upgradePlanId}
+            />
+            <button type="submit" className="btn-primary" disabled={busy}>
+              {upgradePending
+                ? "Upgrading…"
+                : `Upgrade to ${upgradeSelected.name} · ${formatMoney(upgradeSelected.amount)}/${period}`}
+            </button>
+          </form>
+        ) : null}
+
         {active && !cancelAtPeriodEnd ? (
           <form action={cancelAction}>
             <button
               type="submit"
               className="rounded-md border border-steel/15 px-4 py-2 text-sm text-steel hover:bg-mist/60"
-              disabled={subPending || cancelPending}
+              disabled={busy}
             >
               {cancelPending ? "Canceling…" : "Unsubscribe"}
             </button>

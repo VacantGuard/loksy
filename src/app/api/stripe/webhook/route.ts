@@ -8,6 +8,7 @@ import {
 } from "@/lib/db";
 import { getPaymentsConfig } from "@/lib/integrations/config";
 import { fulfillCheckoutSession } from "@/lib/integrations/stripe-fulfill";
+import { parseMembershipPlanId } from "@/lib/membership-plans";
 import { verifyStripeWebhookSignature } from "@/lib/stripe-webhook";
 
 type StripeObject = {
@@ -133,7 +134,11 @@ export async function POST(request: Request) {
           obj.status === "active" ||
           obj.status === "trialing" ||
           obj.status === "past_due";
+        const planId = parseMembershipPlanId(
+          obj.metadata?.membershipPlanId,
+        );
         await setOwnerMembership(ownerId, active, {
+          planId: planId ?? undefined,
           stripeSubscriptionId: obj.id,
           cancelAtPeriodEnd: Boolean(obj.cancel_at_period_end),
           stripeCustomerId: customerId(obj.customer) ?? null,

@@ -16,15 +16,18 @@ import {
   cancelMembershipSubscription,
   createMembershipCheckoutSession,
   resumeMembershipSubscription,
+  upgradeMembershipSubscription,
 } from "@/lib/integrations/membership";
 import { createOwnerCheckoutSession } from "@/lib/integrations/payments";
 import {
   DEFAULT_MEMBERSHIP_PLAN_ID,
   getMembershipPlan,
+  isMembershipUpgrade,
   parseMembershipPlanId,
 } from "@/lib/membership-plans";
 import {
   convertLockTotal,
+  formatMoney,
   newLockTotal,
   type CheckoutKind,
 } from "@/lib/pricing";
@@ -254,4 +257,68 @@ export async function cancelMembership(
   revalidatePath("/terminal/billing");
   revalidatePath("/terminal");
   return { ok: "Membership canceled. Monthly charges have stopped." };
+}
+
+/** Upgrade an active membership to a higher plan (Stripe prorates). */
+export async function upgradeMembership(
+  _prev: BillingActionState,
+  formData: FormData,
+): Promise<BillingActionState> {
+  const owner = await requireOwnerForAction();
+  const membership = await getOwnerMembership(owner.id);
+  if (!membership.active) {
+    return { error: "Subscribe before upgrading your plan." };
+  }
+  if (membership.cancelAtPeriodEnd) {
+    return {
+      error:
+        "Resume auto-renew before upgrading, or subscribe again after the period ends.",
+    };
+  }
+
+  const planId = parseMembershipPlanId(
+    String(formData.get("membershipPlanId") || ""),
+  );
+  if (!planId) {
+    return { error: "Choose a plan to upgrade to." };
+  }
+  if (!isMembershipUpgrade(membership.planId, planId)) {
+    return {
+      error: `${getMembershipPlan(planId).name} is not an upgrade from ${membership.planName}.`,
+    };
+  }
+
+  const plan = getMembershipPlan(planId);
+  const result = await upgradeMembershipSubscription({
+    subscriptionId: membership.stripeSubscriptionId,
+    planId,
+  });
+
+  if (!result.ok) {
+    return { error: result.error };
+  }
+
+  await setOwnerMembership(owner.id, true, {
+    planId,
+    stripeSubscriptionId: membership.stripeSubscriptionId ?? null,
+    cancelAtPeriodEnd: false,
+  });
+
+  const pricing = await getLivePricing();
+  if (result.mode === "sample") {
+    await recordMembershipCycle({
+      ownerId: owner.id,
+      amount: plan.amount,
+      description: `${pricing.subscriptionLabel} · upgrade to ${plan.name} · sample`,
+      method: "sample",
+      externalId: `sample-upgrade-${owner.id}-${plan.id}-${Date.now()}`,
+      status: "succeeded",
+    });
+  }
+
+  revalidatePath("/terminal/billing");
+  revalidatePath("/terminal");
+  return {
+    ok: `Upgraded to ${plan.name} · ${formatMoney(plan.amount)}/${pricing.subscriptionPeriod}. Stripe prorates the change when live.`,
+  };
 }
