@@ -156,7 +156,7 @@ export default async function BillingPage({
       <p className="mt-4 text-sm text-steel">
         You currently own{" "}
         <strong className="font-display text-lg text-ink">{boxCount}</strong>{" "}
-        virtual lock{boxCount === 1 ? "" : "s"}.         Membership:{" "}
+        digital lock{boxCount === 1 ? "" : "s"}.         Membership:{" "}
         <strong className="text-ink">
           {membership.active
             ? membership.cancelAtPeriodEnd
@@ -227,13 +227,13 @@ export default async function BillingPage({
       {params.paid || params.checkout === "sample" ? (
         <p className="mt-4 rounded-md border border-ok/20 bg-ok/10 px-3 py-2 text-sm text-ok">
           {params.checkout === "sample"
-            ? "Sample checkout completed — your virtual lock is now in the terminal (no charge; Stripe not connected)."
-            : "Payment received — your virtual lock is added to the terminal once the charge confirms."}
+            ? "Sample checkout completed — your digital lock is now in the terminal (no charge; Stripe not connected)."
+            : "Payment received — your digital lock is added to the terminal once the charge confirms."}
         </p>
       ) : null}
       {params.canceled ? (
         <p className="mt-4 rounded-md border border-steel/15 bg-mist/40 px-3 py-2 text-sm text-steel">
-          Checkout canceled — the virtual lock is reserved until you complete
+          Checkout canceled — the digital lock is reserved until you complete
           payment; it will not appear in your terminal until then.
         </p>
       ) : null}

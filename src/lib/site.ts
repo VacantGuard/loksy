@@ -1,7 +1,7 @@
 export const SITE_NAME = "Loksy";
 export const SITE_TAGLINE = "Install. Manage. Share.";
 export const SITE_DESCRIPTION =
-  "Loksy is property access management for Chicagoland — memberships starting at $10/month, lockbox install and relocate, and virtual keys from one owner dashboard across Cook, DuPage, Lake, Will, and Kane counties.";
+  "Loksy is property access management for Chicagoland — memberships starting at $10/month, lockbox install and relocate, and digital keys from one owner dashboard across Cook, DuPage, Lake, Will, and Kane counties.";
 
 /** Counties we serve (Chicagoland + suburbs). */
 export const SERVICE_COUNTIES = [
@@ -23,10 +23,10 @@ export const SITE_KEYWORDS = [
   "Lake County IL lockbox",
   "Will County lockbox",
   "Kane County lockbox",
-  "virtual lockbox Chicagoland",
+  "digital lockbox Chicagoland",
   "digital lock access",
-  "virtual key codes",
-  "property virtual lock",
+  "digital key codes",
+  "property digital lock",
   "Loksy",
 ];
 
@@ -62,5 +62,5 @@ export const BUSINESS = {
     addressRegion: "IL",
     addressCountry: "US",
   },
-  serviceType: "Virtual lock access management",
+  serviceType: "Digital lock access management",
 } as const;

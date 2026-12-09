@@ -5,7 +5,7 @@ import { SITE_NAME } from "@/lib/site";
 export const metadata = {
   title: "Terms and Conditions",
   description:
-    "Terms and Conditions for Loksy virtual lock access, lockbox install, and owner membership across Chicagoland.",
+    "Terms and Conditions for Loksy digital lock access, lockbox install, and owner membership across Chicagoland.",
   alternates: { canonical: "/terms" },
 };
 
@@ -38,7 +38,7 @@ export default function TermsPage() {
         <p className="mt-3 text-sm text-slate">
           Last updated {UPDATED}. These Terms govern your use of {SITE_NAME}{" "}
           websites, the owner terminal, lockbox install and conversion services,
-          virtual locks, virtual keys, and membership.
+          digital locks, digital keys, and membership.
         </p>
 
         <div className="prose-terms mt-10 space-y-9 text-sm leading-relaxed text-steel">
@@ -60,8 +60,8 @@ export default function TermsPage() {
             </h2>
             <p className="mt-3">
               {SITE_NAME} provides Chicagoland lockbox install, relocation, and
-              conversion, and an owner terminal for virtual locks: live codes,
-              virtual keys, install photos, and related account tools.{" "}
+              conversion, and an owner terminal for digital locks: live codes,
+              digital keys, install photos, and related account tools.{" "}
               {SITE_NAME} is not a real-estate marketplace, MLS lockbox network,
               or general property management platform.
             </p>
@@ -88,15 +88,15 @@ export default function TermsPage() {
 
           <section>
             <h2 className="font-display text-xl font-bold text-ink">
-              4. Orders, installs, and virtual locks
+              4. Orders, installs, and digital locks
             </h2>
             <p className="mt-3">
               Scheduling an install or conversion reserves a job and may create
-              an unpaid order. A virtual lock is added to your owner terminal
+              an unpaid order. A digital lock is added to your owner terminal
               only after payment for that order succeeds (including sample
               checkout when Stripe is not connected in a non-production demo).
               Until then the lock remains reserved and is not treated as an
-              owned virtual lock in the terminal.
+              owned digital lock in the terminal.
             </p>
             <p className="mt-3">
               You confirm you have authority to grant access at the address you
@@ -135,7 +135,7 @@ export default function TermsPage() {
               6. Access codes and security
             </h2>
             <p className="mt-3">
-              Virtual locks and codes are tools for coordinating access. You
+              Digital locks and codes are tools for coordinating access. You
               decide who receives codes and when to revoke them. {SITE_NAME}{" "}
               does not guarantee that physical lockboxes, doors, or third-party
               hardware cannot be defeated, that emails always deliver, or that

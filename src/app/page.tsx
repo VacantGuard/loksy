@@ -47,7 +47,7 @@ const AUDIENCE = [
 
 const FEATURES = [
   {
-    title: "Virtual locks",
+    title: "Digital locks",
     body: "One digital lock per address — status, codes, and keys in your owner terminal.",
     icon: "lock",
   },
@@ -57,7 +57,7 @@ const FEATURES = [
     icon: "code",
   },
   {
-    title: "Virtual keys",
+    title: "Digital keys",
     body: "Issue short-lived keys by email for agents, crews, or family — revoke anytime.",
     icon: "key",
   },
@@ -165,7 +165,7 @@ export default async function HomePage() {
     },
     {
       q: "What does membership include?",
-      a: `Memberships start at ${membershipFrom} per owner account (not per lockbox), with Starter, Professional, and Business tiers. Every plan includes the owner terminal, unlimited virtual keys, live code management, and 1 complimentary relocation per active lockbox per billing month. New lockbox hardware + install (${newTotal}) is separate.`,
+      a: `Memberships start at ${membershipFrom} per owner account (not per lockbox), with Starter, Professional, and Business tiers. Every plan includes the owner terminal, unlimited digital keys, live code management, and 1 complimentary relocation per active lockbox per billing month. New lockbox hardware + install (${newTotal}) is separate.`,
     },
     {
       q: "I already own a lockbox — can I convert it?",
@@ -176,7 +176,7 @@ export default async function HomePage() {
       a: "Yes — 1 complimentary relocation per active lockbox per billing month. One box cannot use another box’s unused allowance. Additional paid relocation fees are not offered yet.",
     },
     {
-      q: "What happens when I revoke a virtual key?",
+      q: "What happens when I revoke a digital key?",
       a: "Revoking stops digital sharing from your terminal. It does not change the mechanical combination on the physical lockbox. A previously disclosed code may still open the box until someone updates it on site.",
     },
     {
@@ -185,7 +185,7 @@ export default async function HomePage() {
     },
     {
       q: "Is Loksy a marketplace for other property services?",
-      a: "No. Loksy is lock-access only: install, virtual locks, codes, and owner management on one brand and domain.",
+      a: "No. Loksy is lock-access only: install, digital locks, codes, and owner management on one brand and domain.",
     },
   ] as const;
 
@@ -225,7 +225,7 @@ export default async function HomePage() {
             </h1>
             <p className="animate-rise-delay-2 relative mt-5 max-w-md text-base font-medium leading-relaxed text-slate sm:text-lg">
               We install and relocate your lockboxes. Share property access and
-              manage virtual keys from one simple dashboard.
+              manage digital keys from one simple dashboard.
             </p>
             <div className="animate-rise-delay-2 btn-row-mobile relative mt-8 flex flex-wrap gap-3">
               <a href="#schedule" className="btn-primary cta-pulse">
@@ -315,7 +315,7 @@ export default async function HomePage() {
             Everything you need for property access.
           </h2>
           <p className="mt-3 max-w-xl text-base text-slate md:text-lg">
-            From install to virtual keys — without claiming remote changes to
+            From install to digital keys — without claiming remote changes to
             mechanical combinations.
           </p>
           <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">

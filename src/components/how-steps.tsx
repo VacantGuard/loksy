@@ -16,13 +16,13 @@ const STEPS = [
     image: "/how/go-live.jpg",
     alt: "Go live — installed lockbox appears in the Loksy owner dashboard",
     title: "Go live",
-    body: "Once installed, the lockbox appears in your owner dashboard as a virtual lock.",
+    body: "Once installed, the lockbox appears in your owner dashboard as a digital lock.",
   },
   {
     key: "keys",
     image: "/how/issue-keys.jpg",
-    alt: "Issue virtual keys — share and manage digital access permissions",
-    title: "Issue virtual keys",
+    alt: "Issue digital keys — share and manage digital access permissions",
+    title: "Issue digital keys",
     body: "Share and manage digital access permissions — revoke anytime from the terminal.",
   },
 ] as const;
@@ -54,7 +54,7 @@ export function HowSteps() {
           Install. Manage. Share.
         </h2>
         <p className="mt-3 text-base text-slate md:text-lg">
-          Three steps from booking to virtual keys — same Loksy brand end to end.
+          Three steps from booking to digital keys — same Loksy brand end to end.
         </p>
       </div>
       <ol className="grid gap-6 sm:gap-8 md:grid-cols-3 md:gap-5 lg:gap-7">

@@ -37,7 +37,7 @@ export function HomeJsonLd() {
         },
         priceRange: "$$",
         knowsAbout: [
-          "virtual locks",
+          "digital locks",
           "digital lock access",
           "lockbox install",
           "lockbox relocation",
@@ -47,13 +47,13 @@ export function HomeJsonLd() {
       },
       {
         "@type": "Service",
-        "@id": `${url}/#virtual-lock`,
-        name: "Virtual lock activation",
+        "@id": `${url}/#digital-lock`,
+        name: "Digital lock activation",
         serviceType: BUSINESS.serviceType,
         provider: { "@id": `${url}/#business` },
         areaServed: counties,
         description:
-          "Loksy installs, relocates, and manages lockboxes across Chicagoland and gives the account owner a terminal for live codes, virtual keys, and service.",
+          "Loksy installs, relocates, and manages lockboxes across Chicagoland and gives the account owner a terminal for live codes, digital keys, and service.",
         url: `${url}/#schedule`,
       },
       {
@@ -65,7 +65,7 @@ export function HomeJsonLd() {
         publisher: { "@id": `${url}/#business` },
         potentialAction: {
           "@type": "ReserveAction",
-          name: "Activate virtual lock",
+          name: "Activate digital lock",
           target: `${url}/#schedule`,
         },
       },
@@ -75,10 +75,10 @@ export function HomeJsonLd() {
         mainEntity: [
           {
             "@type": "Question",
-            name: "What is a Loksy virtual lock?",
+            name: "What is a Loksy digital lock?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "A digital lock tied to your property address. Owners mint a master code, issue virtual keys, and manage access from an owner-only terminal.",
+              text: "A digital lock tied to your property address. Owners mint a master code, issue digital keys, and manage access from an owner-only terminal.",
             },
           },
           {
@@ -99,7 +99,7 @@ export function HomeJsonLd() {
           },
           {
             "@type": "Question",
-            name: "How do I get a virtual lock?",
+            name: "How do I get a digital lock?",
             acceptedAnswer: {
               "@type": "Answer",
               text: "Use the calendar on the Loksy website to pick a preferred date and address, then create your owner account to activate the lock in your terminal. Loksy confirms exact install timing afterward.",
@@ -110,7 +110,7 @@ export function HomeJsonLd() {
             name: "Is Loksy a multi-service marketplace?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "No. Loksy is lock-access only: virtual locks, codes, and owner management on one brand and domain.",
+              text: "No. Loksy is lock-access only: digital locks, codes, and owner management on one brand and domain.",
             },
           },
         ],

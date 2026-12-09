@@ -8,7 +8,7 @@ import {
 import { InstallForm } from "./install-form";
 
 export const metadata = {
-  title: "Activate virtual lock",
+  title: "Activate digital lock",
 };
 
 export const instant = false;

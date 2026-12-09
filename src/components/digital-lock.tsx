@@ -2,19 +2,19 @@
 
 import { useEffect, useState } from "react";
 
-type VirtualLockProps = {
+type DigitalLockProps = {
   label: string;
   code?: string;
   status: "ordered" | "installed" | "active";
   compact?: boolean;
 };
 
-export function VirtualLock({
+export function DigitalLock({
   label,
   code,
   status,
   compact = false,
-}: VirtualLockProps) {
+}: DigitalLockProps) {
   const [unlocked, setUnlocked] = useState(false);
   const [copied, setCopied] = useState(false);
   const live = status === "active";
@@ -37,15 +37,15 @@ export function VirtualLock({
 
   return (
     <div
-      className={`virtual-lock-shell relative overflow-hidden border border-steel/10 ${
+      className={`digital-lock-shell relative overflow-hidden border border-steel/10 ${
         compact ? "p-4" : "p-6 sm:p-8"
       }`}
     >
-      <div className="pointer-events-none absolute inset-0 virtual-lock-grid" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 digital-lock-grid" aria-hidden />
       <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:gap-8">
         <button
           type="button"
-          className={`virtual-lock-body group relative shrink-0 ${unlocked ? "is-open" : ""} ${
+          className={`digital-lock-body group relative shrink-0 ${unlocked ? "is-open" : ""} ${
             live ? "is-live" : ""
           }`}
           onClick={() => ready && setUnlocked((v) => !v)}
@@ -56,19 +56,19 @@ export function VirtualLock({
               ? unlocked
                 ? "Hide master code"
                 : "Reveal master code"
-              : "Virtual lock not active yet"
+              : "Digital lock not active yet"
           }
         >
-          <span className="virtual-lock-shackle" aria-hidden />
-          <span className="virtual-lock-face">
-            <span className="virtual-lock-keyhole" aria-hidden />
-            {live ? <span className="virtual-lock-pulse" aria-hidden /> : null}
+          <span className="digital-lock-shackle" aria-hidden />
+          <span className="digital-lock-face">
+            <span className="digital-lock-keyhole" aria-hidden />
+            {live ? <span className="digital-lock-pulse" aria-hidden /> : null}
           </span>
         </button>
 
         <div className="min-w-0 flex-1 text-center sm:text-left">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-lake">
-            Virtual lock
+            Digital lock
           </p>
           <p className={`font-display font-bold text-ink ${compact ? "text-lg" : "text-2xl"}`}>
             {label}

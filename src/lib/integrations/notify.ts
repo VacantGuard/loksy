@@ -178,7 +178,7 @@ export async function notifyOwnerSupportStatus(input: {
   });
 }
 
-export async function notifyVirtualKeyIssued(input: {
+export async function notifyDigitalKeyIssued(input: {
   recipientEmail: string;
   recipientName: string;
   lockLabel: string;
@@ -193,7 +193,7 @@ export async function notifyVirtualKeyIssued(input: {
     text: [
       `Hi ${input.recipientName},`,
       "",
-      `${input.ownerName} issued you a Loksy virtual key.`,
+      `${input.ownerName} issued you a Loksy digital key.`,
       `Lock: ${input.lockLabel}`,
       `Address: ${input.address}`,
       `Access code: ${input.code}`,

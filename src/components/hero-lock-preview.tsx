@@ -40,7 +40,7 @@ export function HeroLockPreview() {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate">
-                  Virtual Lock
+                  Digital Lock
                 </p>
                 <p className="mt-0.5 truncate text-sm font-bold text-ink">
                   Demo — Wicker Park Storefront

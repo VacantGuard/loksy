@@ -104,11 +104,11 @@ export function InstallForm({
         </Link>
       </p>
       <h1 className="font-display mt-4 text-3xl font-bold text-ink">
-        {needsPurchase ? "Activate virtual lock" : "Add, convert, or relocate"}
+        {needsPurchase ? "Activate digital lock" : "Add, convert, or relocate"}
       </h1>
       <p className="mt-2 text-sm text-slate">
         Buy a new lockbox, convert a lockbox you already own into a Loksy
-        virtual lock, or relocate one already on your account.
+        digital lock, or relocate one already on your account.
       </p>
 
       <fieldset className="mt-6 space-y-3">
@@ -132,7 +132,7 @@ export function InstallForm({
           />
           <span>
             <span className="block font-semibold text-ink">
-              Buy a new virtual lock
+              Buy a new digital lock
             </span>
             <span className="mt-1 block text-sm text-slate">
               Lockbox at market value ({formatMoney(pricing.lockboxAmount)}) +{" "}

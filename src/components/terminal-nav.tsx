@@ -7,10 +7,10 @@ import { BrandLogo } from "@/components/brand-logo";
 import type { Owner } from "@/lib/auth";
 
 const LINKS = [
-  { href: "/terminal", label: "Virtual locks", short: "Locks" },
+  { href: "/terminal", label: "Digital locks", short: "Locks" },
   { href: "/terminal/schedule", label: "Scheduled setups", short: "Schedule" },
   { href: "/terminal/install", label: "Add or relocate", short: "Add" },
-  { href: "/terminal/access", label: "Virtual keys", short: "Keys" },
+  { href: "/terminal/access", label: "Digital keys", short: "Keys" },
   { href: "/terminal/support", label: "Support", short: "Support" },
   { href: "/terminal/billing", label: "Billing", short: "Billing" },
 ] as const;

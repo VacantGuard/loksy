@@ -77,7 +77,7 @@ export default async function SchedulePage() {
             Scheduled setups
           </h1>
           <p className="mt-2 text-sm text-slate">
-            Virtual lock activations sync to Loksy ops; status updates show here when
+            Digital lock activations sync to Loksy ops; status updates show here when
             admins complete or cancel them.
           </p>
         </div>
@@ -150,7 +150,7 @@ export default async function SchedulePage() {
                   </form>
                   <p className="w-full text-xs text-fog">
                     {unpaid
-                      ? "Virtual lock is reserved — it appears in your terminal after payment succeeds."
+                      ? "Digital lock is reserved — it appears in your terminal after payment succeeds."
                       : "Loksy ops marks installs completed after the visit."}
                   </p>
                 </div>

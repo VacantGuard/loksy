@@ -1,20 +1,20 @@
 {
   "version": "1.0",
   "name": "Loksy",
-  "description": "Chicago virtual locks for individuals and businesses, with an owner-only management terminal for codes and virtual keys.",
+  "description": "Chicago digital locks for individuals and businesses, with an owner-only management terminal for codes and digital keys.",
   "url": "/",
   "llms_txt": "/llms.txt",
   "sitemap": "/sitemap.xml",
   "primary_action": {
-    "name": "Activate virtual lock",
+    "name": "Activate digital lock",
     "url": "/#schedule",
-    "description": "Book a Chicago virtual lock activation date and address."
+    "description": "Book a Chicago digital lock activation date and address."
   },
   "services": [
     {
-      "name": "Virtual lock activation",
+      "name": "Digital lock activation",
       "area_served": "Chicago, IL",
-      "url": "/#virtual-locks"
+      "url": "/#features"
     }
   ],
   "audiences": ["individuals", "businesses", "landlords", "property owners"],
