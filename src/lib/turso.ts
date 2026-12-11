@@ -36,6 +36,17 @@ export function getTursoEnv() {
   };
 }
 
+/** Run one statement. Returns null when Turso is not configured or the client failed to load. */
+export async function tursoExecute(
+  sql: string,
+  args: Array<string | number | null> = [],
+): Promise<Array<Record<string, unknown>> | null> {
+  const db = await client();
+  if (!db) return null;
+  const result = await db.execute({ sql, args });
+  return result.rows;
+}
+
 async function client(): Promise<TursoClient | null> {
   const env = getTursoEnv();
   if (!env.configured) return null;
