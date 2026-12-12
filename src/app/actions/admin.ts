@@ -200,10 +200,6 @@ export async function saveAdminPricing(
 ): Promise<PricingActionState> {
   await requireAdminForAction();
 
-  const membership = parseAmount(
-    formData.get("membershipAmount"),
-    "Membership",
-  );
   const lockbox = parseAmount(formData.get("lockboxAmount"), "Lockbox");
   const install = parseAmount(formData.get("installFeeAmount"), "Install fee");
   const conversion = parseAmount(
@@ -211,12 +207,13 @@ export async function saveAdminPricing(
     "Conversion fee",
   );
 
-  for (const parsed of [membership, lockbox, install, conversion]) {
+  for (const parsed of [lockbox, install, conversion]) {
     if (typeof parsed === "object") return parsed;
   }
 
   const pricing = await updatePricingSettings({
-    membershipAmount: membership as number,
+    // Keep “starting at” display aligned with Starter; tiers live in code.
+    membershipAmount: PRICING.subscriptionAmount,
     lockboxAmount: lockbox as number,
     installFeeAmount: install as number,
     conversionFeeAmount: conversion as number,
@@ -225,6 +222,6 @@ export async function saveAdminPricing(
   updateTag("pricing");
   revalidateAdminBusiness();
   return {
-    ok: `Saved. Membership ${formatMoney(pricing.subscriptionAmount)}/mo (default ${formatMoney(PRICING.subscriptionAmount)}).`,
+    ok: `Saved. New lock ${formatMoney(pricing.lockboxAmount + pricing.installFeeAmount)} · convert ${formatMoney(pricing.conversionFeeAmount)}. Membership tiers stay Starter/Professional/Business.`,
   };
 }

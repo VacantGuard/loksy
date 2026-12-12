@@ -97,6 +97,10 @@ export default async function AdminCustomerProfilePage({
                 : "Membership active"
               : "No membership"}
           </span>
+          <p className="mt-2 text-sm text-steel">
+            {membership.planName} · {formatMoney(membership.planAmount)}/mo ·{" "}
+            {membership.activeBoxCount}/{membership.maxActiveBoxes} boxes
+          </p>
           <p className="font-display mt-3 text-2xl font-bold text-ink">
             {formatMoney(collected)}
           </p>
