@@ -172,7 +172,7 @@ export default async function AdminCustomerProfilePage({
                     </p>
                     {box.keyHolders.length > 0 ? (
                       <p className="mt-0.5 text-fog">
-                        {box.keyHolders.length} virtual key
+                        {box.keyHolders.length} digital key
                         {box.keyHolders.length === 1 ? "" : "s"} ·{" "}
                         {box.keyHolders
                           .map((h) => `${h.name} ${h.code}`)

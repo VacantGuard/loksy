@@ -75,7 +75,7 @@ export default async function AdminLockboxesPage() {
                       <ul className="mt-2 space-y-1 text-sm text-steel">
                         {box.keyHolders.map((holder) => (
                           <li key={holder.id}>
-                            Virtual key · {holder.name}
+                            Digital key · {holder.name}
                             {holder.email ? ` · ${holder.email}` : ""}:{" "}
                             <span className="font-mono font-semibold text-ink">
                               {holder.code}

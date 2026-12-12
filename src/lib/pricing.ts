@@ -20,7 +20,7 @@ export const PRICING = {
   conversionFeeLabel: "Convert owned lockbox",
   conversionFeeAmount: 5,
   conversionFeeNote:
-    "$5 to bring a lockbox you already own onto Loksy as a virtual lock. With membership: $5 only. Without membership: $5 + $40 install.",
+    "$5 to bring a lockbox you already own onto Loksy as a digital lock. With membership: $5 only. Without membership: $5 + $40 install.",
   subscriptionLabel: "Loksy owner membership",
   /** Starter tier — memberships start at this amount. */
   subscriptionAmount: 10,
@@ -59,7 +59,7 @@ export function newLockTotal(
   return pricing.lockboxAmount + pricing.installFeeAmount;
 }
 
-/** Convert an owner-supplied lockbox into a Loksy virtual lock. */
+/** Convert an owner-supplied lockbox into a Loksy digital lock. */
 export function convertLockTotal(
   hasMembership: boolean,
   pricing: Pick<

@@ -8,7 +8,7 @@ import {
   isOwnerLockboxPaid,
 } from "@/lib/db";
 import { StatusBadge } from "@/components/status-badge";
-import { VirtualLock } from "@/components/virtual-lock";
+import { DigitalLock } from "@/components/digital-lock";
 import { MasterCodeForm } from "@/components/master-code-form";
 import { RelocateLockboxForm } from "@/components/relocate-lockbox-form";
 import {
@@ -19,7 +19,7 @@ import {
 import { LockboxPhotos } from "@/components/lockbox-photos";
 
 export const metadata = {
-  title: "Virtual lock",
+  title: "Digital lock",
 };
 
 /** params + searchParams are URL-specific — allow blocking navigations. */
@@ -57,12 +57,12 @@ export default async function BoxDetailPage({
   return (
     <div className="mx-auto max-w-3xl">
       <Link href="/terminal" className="text-sm font-medium text-lake hover:text-lake-deep">
-        ← All virtual locks
+        ← All digital locks
       </Link>
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lake">
-            Virtual lock
+            Digital lock
           </p>
           <h1 className="font-display mt-1 text-3xl font-bold text-ink">{box.label}</h1>
           <p className="mt-2 text-slate">
@@ -82,7 +82,7 @@ export default async function BoxDetailPage({
       ) : null}
 
       <div className="mt-8">
-        <VirtualLock
+        <DigitalLock
           label={box.label}
           code={box.masterCode}
           status={box.status}
@@ -113,7 +113,7 @@ export default async function BoxDetailPage({
         </div>
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wide text-fog">
-            Virtual keys
+            Digital keys
           </dt>
           <dd className="mt-1 text-ink">{box.keyHolders.length}</dd>
         </div>
@@ -162,7 +162,7 @@ export default async function BoxDetailPage({
       <section className="mt-10 border-t border-steel/10 pt-8">
         <h2 className="text-xl font-semibold text-ink">Remove lock</h2>
         <p className="mt-2 text-sm text-slate">
-          Removes this virtual lock from your account and cancels any open setup for it.
+          Removes this digital lock from your account and cancels any open setup for it.
         </p>
         <form action={removeOwnedLockbox} className="mt-4">
           <input type="hidden" name="lockboxId" value={box.id} />
@@ -177,13 +177,13 @@ export default async function BoxDetailPage({
 
       <div className="mt-10">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold text-ink">Virtual keys</h2>
+          <h2 className="text-xl font-semibold text-ink">Digital keys</h2>
           <Link href="/terminal/access" className="text-sm font-medium text-lake">
             Mint keys
           </Link>
         </div>
         {box.keyHolders.length === 0 ? (
-          <p className="mt-3 text-sm text-slate">No virtual keys yet.</p>
+          <p className="mt-3 text-sm text-slate">No digital keys yet.</p>
         ) : (
           <ul className="mt-4 divide-y divide-steel/10 border-y border-steel/10">
             {box.keyHolders.map((holder) => (

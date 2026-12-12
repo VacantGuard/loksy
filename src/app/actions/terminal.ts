@@ -21,7 +21,7 @@ import {
 import {
   notifyInstallScheduled,
   notifySupportReceived,
-  notifyVirtualKeyIssued,
+  notifyDigitalKeyIssued,
 } from "@/lib/integrations/notify";
 import {
   deleteUploadedLockboxPhoto,
@@ -187,7 +187,7 @@ export async function relocateOwnedLockbox(
 
   if (!(await isOwnerLockboxPaid(owner.id, lockboxId))) {
     return {
-      error: "Complete payment before relocating this virtual lock.",
+      error: "Complete payment before relocating this digital lock.",
     };
   }
 
@@ -420,7 +420,7 @@ export async function addAccessCode(
     return { error: "Lockbox not found." };
   }
 
-  const mailed = await notifyVirtualKeyIssued({
+  const mailed = await notifyDigitalKeyIssued({
     recipientEmail: email,
     recipientName: name,
     lockLabel: box.label,
@@ -441,10 +441,10 @@ export async function addAccessCode(
   if (mailed.mode === "sample") {
     return {
       success:
-        "Virtual key saved — email is sample-only here (Resend not in this process env). Real sends need the published app with RESEND_API_KEY.",
+        "Digital key saved — email is sample-only here (Resend not in this process env). Real sends need the published app with RESEND_API_KEY.",
     };
   }
-  return { success: "Virtual key issued — access code emailed." };
+  return { success: "Digital key issued — access code emailed." };
 }
 
 export async function deleteAccessCode(formData: FormData): Promise<void> {

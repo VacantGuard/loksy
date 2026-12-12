@@ -31,7 +31,7 @@ export function AccessManager({ boxes }: { boxes: BoxSummary[] }) {
     return (
       <div className="space-y-3 border border-steel/10 bg-loksy-white p-5">
         <p className="text-slate">
-          You need a virtual lock before you can mint keys.
+          You need a digital lock before you can mint keys.
         </p>
         <a href="/terminal/install" className="btn-lake inline-flex">
           Schedule a lockbox install
@@ -43,13 +43,13 @@ export function AccessManager({ boxes }: { boxes: BoxSummary[] }) {
   return (
     <div className="space-y-10">
       <form action={action} className="space-y-4 border border-steel/10 bg-loksy-white p-5">
-        <h2 className="text-lg font-semibold text-ink">Mint a virtual key</h2>
+        <h2 className="text-lg font-semibold text-ink">Mint a digital key</h2>
         <p className="text-sm text-slate">
           Access codes are emailed to the key holder — no phone or SMS.
         </p>
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-steel">
-            Virtual lock
+            Digital lock
           </span>
           <select
             className="input-field"
@@ -123,7 +123,7 @@ export function AccessManager({ boxes }: { boxes: BoxSummary[] }) {
           </p>
         ) : null}
         <button type="submit" className="btn-lake" disabled={pending}>
-          {pending ? "Minting…" : "Issue virtual key · email code"}
+          {pending ? "Minting…" : "Issue digital key · email code"}
         </button>
       </form>
 
@@ -137,7 +137,7 @@ export function AccessManager({ boxes }: { boxes: BoxSummary[] }) {
             </p>
           ) : null}
           {box.keyHolders.length === 0 ? (
-            <p className="mt-3 text-sm text-fog">No virtual keys on this lock.</p>
+            <p className="mt-3 text-sm text-fog">No digital keys on this lock.</p>
           ) : (
             <ul className="mt-3 divide-y divide-steel/10 border-y border-steel/10">
               {box.keyHolders.map((holder) => (

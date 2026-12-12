@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 const CAPABILITIES = [
   {
     id: "keys",
-    chip: "Virtual keys",
-    title: "Virtual keys on demand",
+    chip: "Digital keys",
+    title: "Digital keys on demand",
     body: "Issue short-lived codes for cleaners, crews, or family — revoke without a truck roll.",
     points: [
       "Mint a key in seconds",
@@ -19,7 +19,7 @@ const CAPABILITIES = [
     id: "codes",
     chip: "Live codes",
     title: "Live master codes",
-    body: "Your virtual lock stays tied to the Chicago address you manage, with a master code you control.",
+    body: "Your digital lock stays tied to the Chicago address you manage, with a master code you control.",
     points: [
       "Instant code after activation",
       "Reveal and copy when you need it",
@@ -31,7 +31,7 @@ const CAPABILITIES = [
     id: "convert",
     chip: "Convert",
     title: "Convert a lockbox you own",
-    body: "Already have hardware? Bring it onto Loksy as a virtual lock instead of buying new.",
+    body: "Already have hardware? Bring it onto Loksy as a digital lock instead of buying new.",
     points: [
       "Low conversion fee with membership",
       "Install covered for members",

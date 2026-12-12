@@ -4,7 +4,7 @@ import { listLockboxes } from "@/lib/db";
 import { StatusBadge } from "@/components/status-badge";
 
 export const metadata = {
-  title: "Virtual locks",
+  title: "Digital locks",
 };
 
 export const instant = false;
@@ -17,7 +17,7 @@ export default async function TerminalHomePage() {
     <div className="mx-auto max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink">Your virtual locks</h1>
+          <h1 className="font-display text-3xl font-bold text-ink">Your digital locks</h1>
           <p className="mt-2 text-sm text-slate">
             Digital locks at every address — tap in to unlock codes and manage keys.
           </p>
@@ -29,7 +29,7 @@ export default async function TerminalHomePage() {
 
       {boxes.length === 0 ? (
         <div className="mt-10 border border-dashed border-steel/20 px-5 py-12 text-center">
-          <p className="text-slate">No virtual locks yet — activate your first one to purchase.</p>
+          <p className="text-slate">No digital locks yet — activate your first one to purchase.</p>
           <Link href="/terminal/install" className="btn-lake mt-4 inline-flex">
             Activate & purchase
           </Link>
@@ -54,7 +54,7 @@ export default async function TerminalHomePage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-semibold text-ink">{box.label}</p>
                       <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-lake">
-                        Virtual
+                        Digital
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-slate">

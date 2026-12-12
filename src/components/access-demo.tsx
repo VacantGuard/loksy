@@ -44,7 +44,7 @@ export function AccessDemo() {
       <div className="grid gap-0 md:grid-cols-2">
         <div className="border-b border-steel/10 p-4 sm:p-5 md:border-b-0 md:border-r">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-steel">Virtual lock</p>
+            <p className="text-sm font-semibold text-steel">Digital lock</p>
             <span className="inline-flex rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide status-active">
               Active
             </span>
@@ -66,7 +66,7 @@ export function AccessDemo() {
             </button>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-slate">
-            Revoking a virtual key stops digital sharing from the terminal. It does
+            Revoking a digital key stops digital sharing from the terminal. It does
             not change the mechanical combination on the physical lockbox — that
             code may still work until someone updates it on site.
           </p>

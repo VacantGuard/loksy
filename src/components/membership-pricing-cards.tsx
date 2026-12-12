@@ -68,7 +68,7 @@ export function MembershipPricingCards({
             Convert owned lockbox: {convertWith} with membership, or{" "}
             {convertWithout} without
           </li>
-          <li>Paid before the virtual lock appears in your terminal</li>
+          <li>Paid before the digital lock appears in your terminal</li>
         </ul>
         <Link
           href={ctaHref.startsWith("#") ? `/${ctaHref}` : ctaHref}

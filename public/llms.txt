@@ -1,34 +1,34 @@
 # Loksy
 
-> Chicagoland lockboxes for individuals and businesses. Loksy installs, relocates, and manages lockboxes so you don’t have to — then live codes and virtual keys run from one owner terminal.
+> Chicagoland lockboxes for individuals and businesses. Loksy installs, relocates, and manages lockboxes so you don’t have to — then live codes and digital keys run from one owner terminal.
 
 ## What Loksy is
 
-- Virtual locks only — not a multi-service property marketplace
+- Digital locks only — not a multi-service property marketplace
 - Serves Chicago and suburbs across Cook, DuPage, Lake, Will, and Kane Counties
 - Same owner-account model for individuals and businesses
 - Owner-only terminal (key holders get codes; they do not sign in)
 
 ## Primary action
 
-- Activate a virtual lock on the website calendar (primary CTA)
+- Activate a digital lock on the website calendar (primary CTA)
 - Then create an owner account to manage the lock
 
 ## Product surfaces
 
-- Marketing site: `/` — brand, virtual locks feature, how it works, schedule activation, pricing
-- Owner terminal: `/terminal` — virtual locks, setups, virtual keys, support, billing (auth required)
+- Marketing site: `/` — brand, digital locks feature, how it works, schedule activation, pricing
+- Owner terminal: `/terminal` — digital locks, setups, digital keys, support, billing (auth required)
 - Admin terminal: `/admin` — ops queue for activation requests (Loksy staff only)
 
 ## How it works
 
 1. Book activation — pick date/window and address
 2. Go live — ordered → set up → active
-3. Issue virtual keys — owner shares codes; revoke anytime
+3. Issue digital keys — owner shares codes; revoke anytime
 
 ## Pricing model
 
-- Flat fee for virtual lock activation (placeholder amount until finalized)
+- Flat fee for digital lock activation (placeholder amount until finalized)
 - Monthly owner subscription (placeholder amount until finalized)
 
 ## Positioning
