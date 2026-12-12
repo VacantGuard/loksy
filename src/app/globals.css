@@ -71,7 +71,7 @@ body {
   background: #eef4f8;
 }
 
-/* Full-bleed banner: lockbox right, skyline mid, soft left for copy. */
+/* Full-bleed banner: animated lockbox + skyline, soft left for copy. */
 .hero-skyline {
   inset: 0;
   width: 100%;
@@ -83,7 +83,7 @@ body {
       rgba(255, 255, 255, 0.22) 52%,
       rgba(255, 255, 255, 0) 68%
     ),
-    url("/brand/hero-skyline.jpg") right center / cover no-repeat;
+    url("/brand/hero-lockbox.gif") 68% center / cover no-repeat;
 }
 
 @media (max-width: 767px) {
@@ -96,7 +96,7 @@ body {
         rgba(255, 255, 255, 0.35) 62%,
         rgba(255, 255, 255, 0.12) 100%
       ),
-      url("/brand/hero-skyline.jpg") 72% center / cover no-repeat;
+      url("/brand/hero-lockbox.gif") center 40% / cover no-repeat;
   }
 }
 
