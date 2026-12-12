@@ -66,12 +66,13 @@ export const metadata: Metadata = {
     images: ["/brand/loksy-logo.png"],
   },
   icons: {
+    // ?v=2 busts sticky favicon caches after contrast fix (white plate).
     icon: [
-      { url: "/favicon.ico", sizes: "48x48" },
-      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+      { url: "/favicon.ico?v=2", sizes: "48x48" },
+      { url: "/icon.png?v=2", type: "image/png", sizes: "512x512" },
     ],
-    shortcut: "/favicon.ico",
-    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
+    shortcut: "/favicon.ico?v=2",
+    apple: [{ url: "/apple-icon.png?v=2", type: "image/png", sizes: "180x180" }],
   },
   robots: {
     index: true,
