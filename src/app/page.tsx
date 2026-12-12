@@ -210,10 +210,7 @@ export default async function HomePage() {
                 className="mb-3 block h-1 w-10 rounded-full bg-brass"
                 aria-hidden
               />
-              <p className="font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">
-                Loksy
-              </p>
-              <p className="mt-2 text-[0.8rem] font-bold uppercase tracking-[0.18em] text-slate">
+              <p className="text-[0.8rem] font-bold uppercase tracking-[0.18em] text-slate">
                 Install. Manage. Share.
               </p>
             </div>
