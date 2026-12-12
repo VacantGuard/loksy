@@ -68,36 +68,21 @@ body {
 }
 
 .hero-atmosphere {
-  background: #eef4f8;
+  background: linear-gradient(180deg, #ffffff 0%, #eef4f8 55%, #ffffff 100%);
 }
 
-/* Full-bleed banner: animated lockbox + skyline, soft left for copy. */
+/* Soft left wash behind copy — lockbox GIF sits to the right in the hero grid. */
 .hero-skyline {
-  inset: 0;
-  width: 100%;
   background:
     linear-gradient(
-      100deg,
-      rgba(255, 255, 255, 0.92) 0%,
-      rgba(255, 255, 255, 0.78) 28%,
-      rgba(255, 255, 255, 0.22) 52%,
-      rgba(255, 255, 255, 0) 68%
+      105deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.4) 42%,
+      rgba(255, 255, 255, 0.85) 78%,
+      #ffffff 100%
     ),
-    url("/brand/hero-lockbox.gif") 68% center / cover no-repeat;
-}
-
-@media (max-width: 767px) {
-  .hero-skyline {
-    background:
-      linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.94) 0%,
-        rgba(255, 255, 255, 0.82) 38%,
-        rgba(255, 255, 255, 0.35) 62%,
-        rgba(255, 255, 255, 0.12) 100%
-      ),
-      url("/brand/hero-lockbox.gif") center 40% / cover no-repeat;
-  }
+    url("/brand/hero-skyline.jpg") left 40% / cover no-repeat;
+  filter: saturate(0.95);
 }
 
 .hero-glass {
